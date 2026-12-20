@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contracts for Python data code: prove within bounds, or get the counterexample</title>
+<meta name="description" content="Why holds grades its verdicts by evidence, what its 12 of 12 seeded bug result does and does not show, and where the honest limits sit.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/contracts-for-python-data-code.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Contracts for Python data code: prove within bounds, or get the counterexample">
+<meta property="og:description" content="Evidence graded verdicts for Python data code, a 12 of 12 seeded bug benchmark, and the limits stated plainly.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/contracts-for-python-data-code.html">
+<link rel="icon" href="../images/PKK.jpg">
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#writing">Writing</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Contracts for Python data code: prove within bounds, or get the counterexample</h1>
+    <p class="meta">December 20, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a>, a small Python library.</p>
+
+    <p>When code is written faster than anyone can read it, line by line review stops scaling. The artifact worth reviewing is a short contract: what a function requires, and what it ensures. That is the idea behind holds. You write the contract once, in plain Python, and the library checks an implementation against it and reports exactly how strong the evidence is. It never overstates it.</p>
+
+    <p>A position cap is a good small example. The rule sounds simple, but the rounding direction is where money quietly leaks:</p>
+
+<pre><code>from holds import contract, prove_bounded
+
+@contract(
+    requires=lambda equity_cents, cap_bps: equity_cents &gt;= 0
+    and 0 &lt;= cap_bps &lt;= 10_000,
+    ensures=lambda equity_cents, cap_bps, r:
+    0 &lt;= r
+    and r * 10_000 &lt;= equity_cents * cap_bps
+    and (r + 1) * 10_000 &gt; equity_cents * cap_bps,
+)
+def cap_value_cents(equity_cents, cap_bps):
+    """Largest position value within a percentage cap, in cents."""
+    return equity_cents * cap_bps // 10_000
+
+report = prove_bounded(cap_value_cents,
+                       [range(0, 2_000), range(0, 10_001, 13)])
+print(report.summary())</code></pre>
+
+    <p>The contract says two things at once: the result never exceeds the cap, and it is the largest value that fits. An implementation that rounds the wrong way breaks the first half. One that is off by a cent breaks the second. Both failures come back as a concrete input you can paste into a debugger.</p>
+
+    <h2>Verdicts, graded by evidence</h2>
+    <p>The part I care about most is that different kinds of checking get different names. A test run is not a proof, and the report should not let anyone confuse the two.</p>
+    <table>
+      <thead>
+        <tr><th>Verdict</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>PROVED_BOUNDED</code></td><td>Exhaustive over a stated domain. A real proof over that domain, and only that domain. The domain size is in the report.</td></tr>
+        <tr><td><code>TESTED</code></td><td>Seeded random search, no counterexample in N cases. Evidence, not proof. The seed and the case count are in the report.</td></tr>
+        <tr><td><code>FAILED</code></td><td>A concrete counterexample, shrunk to a small case.</td></tr>
+        <tr><td><code>VACUOUS</code></td><td>The contract accepts every perturbed wrong output tried. It proves nothing, and the report says so instead of passing quietly.</td></tr>
+      </tbody>
+    </table>
+    <p>That last verdict matters. A weak contract can make bad code look verified. So holds probes the contract itself: if wrong outputs also satisfy it, the verdict is VACUOUS, not a pass.</p>
+
+    <h2>The seeded bug benchmark</h2>
+    <p>To check that the contracts actually catch mistakes, the repo ships a benchmark of twelve plausible but wrong implementations: rounding the wrong way, float money math, sorting away a median anchor, dropping a chunk boundary, and similar. Current result: 12 of 12 caught, each with a concrete counterexample. The variants and counterexamples are in <code>benchmarks/results.json</code>, and the benchmark reruns from a fresh clone:</p>
+<pre><code>PYTHONPATH=src:examples python3 -m unittest discover -s tests
+PYTHONPATH=src:examples python3 benchmarks/seeded_bugs.py</code></pre>
+    <p>Four case studies ship with it: the position cap above, delivery time quantile repair (p10, p50, and p90 come out ordered and nonnegative, with the median anchored), table row chunking where every extracted cell appears exactly once and in order, and a CSV field round trip that has to survive commas, quotes, and line breaks.</p>
+
+    <h2>The lesson from a weak contract</h2>
+    <p>One honest note from building it. The first quantile contract said the outputs are ordered, nonnegative, and median anchored. A tail swapping implementation satisfies that contract, so it passed. The bug was in my contract, not in the checker. The fix was a stronger contract, with the tails pinned exactly, not more test cases. That is the whole point of writing the contract down where it can be argued with: when it is too weak, you can see it, name it, and strengthen it.</p>
+
+    <h2>Honest limits</h2>
+    <p>Bounded proof is bounded. The domain is printed in the report, not implied, and nothing outside that domain has been proved. Random search can miss bugs; the seed makes a miss reproducible, not impossible. A weak contract proves a weak statement, which is why the vacuity probe exists. And statistical guarantees like coverage and calibration are not exact contracts at all. They belong in evaluation, with held out data and honest intervals, not in a checker like this one.</p>
+    <p>What holds is for is the exact components inside data pipelines: bounds and rounding rules, quantile repair, cell conservation in table extraction, encoding round trips. Standard library only, no build step. The same contract can also score an implementation it was not written against, which makes it usable as an eval harness for generated code, vendor code, or a refactor. Pass means the contract held under stated evidence. Fail means here is the input that breaks it.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/#writing">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
