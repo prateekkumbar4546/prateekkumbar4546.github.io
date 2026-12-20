@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conformal delivery intervals: honest at 0.799, until the city changes</title>
+<meta name="description" content="Split-conformal calibration on public LaDe data covers 0.799 against a 0.80 promise on future data from the same cities, then under-covers at 0.727 in a held-out city. The limit, stated plainly.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/conformal-delivery-intervals-honest-until-city-changes.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Conformal delivery intervals: honest at 0.799, until the city changes">
+<meta property="og:description" content="Split-conformal calibration on public LaDe data covers 0.799 against a 0.80 promise on future data from the same cities, then under-covers at 0.727 in a held-out city. The limit, stated plainly.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/conformal-delivery-intervals-honest-until-city-changes.html">
+<link rel="icon" href="../images/PKK.jpg">
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#writing">Writing</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Conformal delivery intervals: honest at 0.799, until the city changes</h1>
+    <p class="meta">December 20, 2026. About the conformal benchmark in <a href="https://github.com/prateekkumbar4546/delivery-time-quantiles">delivery-time-quantiles</a>, run on public LaDe data.</p>
+
+    <p>A delivery estimate is a promise. "About 40 minutes" with no interval hides the only question that matters: how often is the truth inside the range you quoted? So the toolkit I maintain predicts p10, p50, and p90, which makes the outer interval a nominal 80 percent interval, and then measures whether it actually covers 80 percent of held-out deliveries. This post is about where that measurement came out honest, and where it did not.</p>
+
+    <h2>The setup</h2>
+    <p>The benchmark runs on public LaDe-D delivery data for two cities, Jilin and Yantai, downloaded from the official Cainiao release. No data is bundled in the repository. After cleaning and sampling each city to 20,000 rows, the set is 40,000 rows. The target is delivery time minus accept time in minutes, which is accept-to-completion time for a courier task. It includes waiting, batching, and other stops, so it is much longer than a single parcel drive and must not be read as an ETA. The test mean on the chronological split is 225.6 minutes.</p>
+    <p>Three methods see identical splits. A constant quantile baseline predicts the train-set p10, p50, and p90 for every row. The uncalibrated method fits one gradient boosting regressor per quantile. The conformal method uses the same quantile models plus a split-conformal adjustment of the outer interval, calibrated on a held-out 20 percent slice of the training rows. Results are mean plus or minus standard deviation over 5 seeds. Two splits matter: chronological, train on the earliest 75 percent and test on the latest 25 percent, and cross-city, train on one city and test on the other.</p>
+
+    <h2>Same cities, future data: 0.799 against a 0.80 promise</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>MAE (min)</th><th>Coverage (nominal 0.80)</th><th>Mean width (min)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Constant quantile</td><td>119.27</td><td>0.795</td><td>374.0</td></tr>
+        <tr><td>Quantile, uncalibrated</td><td>97.11 +/- 0.33</td><td>0.770 +/- 0.004</td><td>311.4</td></tr>
+        <tr><td>Quantile, conformal</td><td>97.11 +/- 0.33</td><td>0.799 +/- 0.001</td><td>322.4</td></tr>
+      </tbody>
+    </table>
+    <p>The raw quantile interval is overconfident: it promises 0.80 and covers 0.770. Split-conformal calibration fixes that, landing at 0.799, at a cost of about 11 minutes of extra width. The same pattern holds at other levels: nominal 0.50 covers 0.509, and nominal 0.90 covers 0.897. The feature model also beats the constant baseline on MAE by about 22 minutes, 97.1 against 119.3, with a narrower interval, so the calibration is not buying coverage by giving up sharpness everywhere.</p>
+    <p>By segment on the chronological split, coverage stays close to nominal: Jilin 0.812, Yantai 0.790, rush hour 0.801, off-peak 0.796. Slightly over in one city, slightly under in the other. Per-segment calibration is the natural next step, and the benchmark reports the segments so that gap is visible instead of averaged away.</p>
+
+    <h2>New city: coverage breaks in both directions</h2>
+    <table>
+      <thead>
+        <tr><th>Held-out city</th><th>Method</th><th>MAE (min)</th><th>Coverage (nominal 0.80)</th><th>Mean width (min)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Jilin</td><td>Quantile, conformal</td><td>101.18 +/- 1.49</td><td>0.874 +/- 0.007</td><td>409.8</td></tr>
+        <tr><td>Yantai</td><td>Constant quantile</td><td>131.47</td><td>0.732</td><td>330.0</td></tr>
+        <tr><td>Yantai</td><td>Quantile, conformal</td><td>136.31 +/- 5.09</td><td>0.727 +/- 0.015</td><td>348.3</td></tr>
+      </tbody>
+    </table>
+    <p>Train on Yantai and test on Jilin, and the intervals over-cover at 0.874. Train on Jilin and test on Yantai, and they under-cover at 0.727, with MAE worse than the constant baseline, 136.3 against 131.5. The conformal adjustment still helps relative to the uncalibrated interval in Yantai, which covers only 0.702, but it does not rescue the promise.</p>
+    <p>That is the honest limit of the method, and it is worth stating exactly: conformal calibration fixes coverage under the calibration distribution. It cannot fix a city shift. The guarantee rests on calibration and test data being exchangeable, and a new city breaks that assumption in ways no adjustment computed from the old city can see. A new city needs local calibration data before its intervals can be trusted. The value of the benchmark is that it measures this failure instead of letting a chronological split, where everything looks fine, stand in for deployment.</p>
+
+    <h2>Other limits worth knowing</h2>
+    <p>LaDe carries no package weight or volume, so those features are constant here. Timestamps omit the year, so day-of-week features are approximate. The target includes waiting and batching, so these widths describe courier task completion, not driving time. And the synthetic run in the same benchmark, where chronological coverage is 0.792 and held-out-city coverage drops as low as 0.671, demonstrates the harness only. It says nothing about any real delivery network, and the docs label it that way.</p>
+    <p>Every number above reproduces from <code>benchmarks/conformal_benchmark.py</code> in the repo, with per-seed rows written to CSV. If you run it and get different numbers, that is a bug worth reporting, because the seeds, splits, and cleaning steps are all in the script.</p>
+    <p>Code and full benchmark tables: <a href="https://github.com/prateekkumbar4546/delivery-time-quantiles">github.com/prateekkumbar4546/delivery-time-quantiles</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/#writing">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

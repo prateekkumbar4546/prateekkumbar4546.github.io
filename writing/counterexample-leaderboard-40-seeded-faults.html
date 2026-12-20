@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A counterexample leaderboard: 40 seeded faults, 40 concrete counterexamples</title>
+<meta name="description" content="The holds task suite: 20 tasks, reference implementations 20/20, seeded-fault bundle 0/20, and 40 of 40 seeded faults caught with shrunk counterexamples. Plus what that does not show.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/counterexample-leaderboard-40-seeded-faults.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A counterexample leaderboard: 40 seeded faults, 40 concrete counterexamples">
+<meta property="og:description" content="The holds task suite: 20 tasks, reference implementations 20/20, seeded-fault bundle 0/20, and 40 of 40 seeded faults caught with shrunk counterexamples. Plus what that does not show.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/counterexample-leaderboard-40-seeded-faults.html">
+<link rel="icon" href="../images/PKK.jpg">
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#writing">Writing</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>A counterexample leaderboard: 40 seeded faults, 40 concrete counterexamples</h1>
+    <p class="meta">December 20, 2026. About the task suite in <a href="https://github.com/prateekkumbar4546/holds">holds</a>, a small Python library for contract checking.</p>
+
+    <p>Most code benchmarks report a score. A score tells you that something failed, but not where, and not in a form you can debug. So the leaderboard in holds reports something else first: for every failure, the smallest input found that breaks the contract. The score is there, but the counterexample is the point.</p>
+
+    <h2>What the suite is</h2>
+    <p>The suite has 20 exact data-code tasks. Each task ships with a contract, a reference implementation, seeded input generators, and two seeded faulty implementations. The tasks are the small components that quietly corrupt data pipelines: a position cap in cents, quantile repair, cent allocation, basis point normalization, dedupe that keeps the first occurrence, cumsum, top-k with ties, competition ranking, groupby sum, inner join, histogram bins, date shifting, median imputation, percentage change in basis points, latest row per id, group and time splits, feature selection, row chunking, and a CSV round trip.</p>
+    <p>Every candidate faces the same seed and the same case count per task, 400 seeded cases, so scores are comparable and every counterexample is reproducible. A task passes on a verdict of TESTED or PROVED_BOUNDED. A fail comes back with a shrunk counterexample, ready to paste into a debugger.</p>
+
+    <h2>The current numbers</h2>
+    <table>
+      <thead>
+        <tr><th>Candidate</th><th>Tasks passed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Reference implementations (seeded)</td><td>20/20</td></tr>
+        <tr><td>Seeded-fault bundle (seeded)</td><td>0/20</td></tr>
+      </tbody>
+    </table>
+    <p>Seeded faults caught: 40/40. Each fault is a plausible wrong implementation checked against its task contract, and a catch means a concrete counterexample, not just a red test. A few examples from the generated leaderboard:</p>
+    <table>
+      <thead>
+        <tr><th>Task</th><th>Fault</th><th>Counterexample args</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>cap_value_cents</code></td><td>rounds up</td><td><code>(1, 1)</code></td></tr>
+        <tr><td><code>allocate_cents</code></td><td>drops remainder</td><td><code>(1, 2)</code></td></tr>
+        <tr><td><code>normalize_bps</code></td><td>rounds each share</td><td><code>([1, 1, 1],)</code></td></tr>
+        <tr><td><code>dedupe_first</code></td><td>sorted set</td><td><code>([1, 0],)</code></td></tr>
+        <tr><td><code>rank_competition</code></td><td>dense ranking</td><td><code>([4, 0, 4],)</code></td></tr>
+        <tr><td><code>inner_join</code></td><td>first match only</td><td><code>([(1, 0)], [(1, 0), (1, 0)])</code></td></tr>
+        <tr><td><code>impute_median</code></td><td>mean fill</td><td><code>([0, -1, None],)</code></td></tr>
+        <tr><td><code>select_features</code></td><td>keeps target</td><td><code>([{'a': 8, 'b': 7, 'target': 1, 'row_id': 0}], 'a', ())</code></td></tr>
+      </tbody>
+    </table>
+    <p>Notice how small the counterexamples are. One cent split two ways already exposes a dropped remainder. That is the shrinking step doing its job: a failure found on a large random input gets reduced until removing anything makes it pass, so what is left is close to the actual mistake.</p>
+
+    <h2>What 40/40 does not show</h2>
+    <p>Three limits, stated plainly. First, both candidates on the leaderboard ship with the suite. The reference implementations and the seeded-fault bundle show that the suite discriminates, but there are no external submissions yet, and the table does not pretend otherwise. A leaderboard with only its own baselines is a harness check, not a ranking of anyone else.</p>
+    <p>Second, the faults are ones I seeded. They are plausible mistakes, rounding the wrong way, keeping the last occurrence instead of the first, letting the boundary row into train, but a suite can only catch fault classes its contracts describe. A wrong implementation that satisfies a weak contract will pass, which is why holds also probes contracts for vacuity: if perturbed wrong outputs satisfy the contract, the verdict is VACUOUS instead of a quiet pass.</p>
+    <p>Third, 400 seeded cases per task is evidence, not proof. The verdict says TESTED, with the seed and case count attached. Where a domain is small enough to enumerate, holds can prove within stated bounds and says PROVED_BOUNDED instead. The names stay different because the evidence is different.</p>
+
+    <h2>Why the runner fails loudly</h2>
+    <p>Running <code>python3 suite/run_suite.py</code> regenerates <code>suite/leaderboard.md</code> and <code>suite/results.json</code> from real runs, and it exits nonzero if a reference implementation fails or a seeded fault is missed. Either outcome means a contract is wrong, and that should break the build, not update a table quietly. Scoring your own candidate is a mapping from task name to function; missing tasks score MISSING, and every failure prints its counterexample.</p>
+    <p>That is the whole design in one line: a score without counterexamples hides exactly what a contract is for. If the number ever stops being 40/40, the leaderboard will show the input that proves it.</p>
+    <p>Code, suite, and leaderboard: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>. Background on the verdicts: <a href="contracts-for-python-data-code.html">Contracts for Python data code</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/#writing">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
