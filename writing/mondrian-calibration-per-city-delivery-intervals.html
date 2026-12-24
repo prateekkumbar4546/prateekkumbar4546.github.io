@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One pooled interval lied to both cities: Mondrian calibration in delivery-time-quantiles 0.3.0</title>
+<meta name="description" content="delivery-time-quantiles 0.3.0 adds per-segment (Mondrian) conformal calibration. On labelled synthetic data, pooled coverage of 0.422 / 0.988 / 0.984 becomes 0.756 / 0.833 / 0.802 against a 0.80 promise, with the limits stated.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/mondrian-calibration-per-city-delivery-intervals.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One pooled interval lied to both cities: Mondrian calibration in delivery-time-quantiles 0.3.0">
+<meta property="og:description" content="delivery-time-quantiles 0.3.0 adds per-segment (Mondrian) conformal calibration. On labelled synthetic data, pooled coverage of 0.422 / 0.988 / 0.984 becomes 0.756 / 0.833 / 0.802 against a 0.80 promise, with the limits stated.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/mondrian-calibration-per-city-delivery-intervals.html">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-23">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One pooled interval lied to both cities: Mondrian calibration in delivery-time-quantiles 0.3.0">
+<meta name="twitter:description" content="delivery-time-quantiles 0.3.0 adds per-segment (Mondrian) conformal calibration. On labelled synthetic data, pooled coverage of 0.422 / 0.988 / 0.984 becomes 0.756 / 0.833 / 0.802 against a 0.80 promise, with the limits stated.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"One pooled interval lied to both cities: Mondrian calibration in delivery-time-quantiles 0.3.0","description":"delivery-time-quantiles 0.3.0 adds per-segment (Mondrian) conformal calibration. On labelled synthetic data, pooled coverage of 0.422 / 0.988 / 0.984 becomes 0.756 / 0.833 / 0.802 against a 0.80 promise, with the limits stated.","url":"https://prateekkumbar4546.github.io/writing/mondrian-calibration-per-city-delivery-intervals.html","datePublished":"2026-12-23","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"delivery-time-quantiles","version":"0.3.0","codeRepository":"https://github.com/prateekkumbar4546/delivery-time-quantiles","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT"}}
+</script>
+<link rel="icon" href="../images/portrait-512.jpg">
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One pooled interval lied to both cities: Mondrian calibration in delivery-time-quantiles 0.3.0</h1>
+    <p class="meta">December 23, 2026. About <a href="https://github.com/prateekkumbar4546/delivery-time-quantiles">delivery-time-quantiles</a> 0.3.0. The new per-segment numbers below are synthetic and labelled as such; the public LaDe numbers are from the earlier benchmark.</p>
+
+    <p>An interval can be honest on average and dishonest in every city it serves. That is the failure mode behind this release. Split-conformal calibration computes one adjustment from held-out calibration rows and widens or narrows every interval by that amount. If one city is volatile and another is steady, the pooled adjustment is a compromise: too small for the volatile city, too large for the steady one. Overall coverage can still look fine, because the misses in one place cancel the slack in the other.</p>
+    <p>The earlier benchmark already hinted at this on real data. On public LaDe-D data for Jilin and Yantai, chronological-split coverage was 0.812 in Jilin and 0.790 in Yantai against a 0.80 nominal level: close, but one city over and one under, averaged into a reassuring 0.799. Cross-city coverage broke much harder, 0.874 one way and 0.727 the other. Those are accept-to-completion times for courier tasks, not single-parcel ETAs, and the full setup is in <a href="conformal-delivery-intervals-honest-until-city-changes.html">the earlier post</a>. Version 0.3.0 takes the natural next step the benchmark named: calibrate per segment.</p>
+
+    <h2>What Mondrian calibration changes</h2>
+    <p><code>QuantileDeliveryModel(segment_column="city")</code> computes the split-conformal adjustment separately for each segment instead of pooling. A volatile city gets a wider interval, a steady city a narrower one. The same works for any segment column, not just city, and <code>dtq train --segment-column city</code> enables it from the CLI. Local recalibration with <code>calibrate_on</code> recomputes the per-segment adjustments on labelled local data without refitting the model.</p>
+    <p>Two guardrails matter as much as the headline feature. First, a segment with fewer than <code>min_segment_calibration</code> calibration rows (default 100), a segment never seen in calibration, and a missing segment value all fall back to the global adjustment rather than trusting a handful of rows. Second, <code>model.calibration_summary()</code> reports each segment's calibration row count, the adjustment it actually gets, and whether that adjustment is the global fallback. A segment that is not really Mondrian-calibrated cannot quietly pass as one.</p>
+
+    <h2>The synthetic test, labelled synthetic</h2>
+    <p>The committed 0.3.0 result is a synthetic stress test, not a real network: synthetic data, seed 42, with one city's outcomes scaled by 1.8 in both calibration and test, so that city is genuinely harder to cover. Nominal coverage is 0.80.</p>
+    <table>
+      <thead>
+        <tr><th>Calibration</th><th>Per-city coverage (nominal 0.80)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>One pooled adjustment</td><td>0.422 / 0.988 / 0.984</td></tr>
+        <tr><td>Mondrian, per city</td><td>0.756 / 0.833 / 0.802</td></tr>
+      </tbody>
+    </table>
+    <p>Read the pooled row first. One city is covered only 0.422 of the time against an 0.80 promise, while the other two are covered 0.988 and 0.984, intervals far wider than promised. A single overall coverage number would hide both failures. Per-city calibration pulls all three toward nominal: 0.756, 0.833, and 0.802.</p>
+    <p>It does not land exactly on 0.80, and that belongs in the post, not in a footnote. The scaled city still under-covers at 0.756 on this seed, and another city over-covers at 0.833. This is one seed of synthetic data with an artificial 1.8x scaling. It demonstrates that per-segment adjustment fixes the pooling failure mode; it does not prove coverage on any real delivery network, and there is no per-segment LaDe result in 0.3.0 yet. That benchmark is the honest next measurement, not a claim I get to make early.</p>
+
+    <h2>What per-segment calibration cannot fix</h2>
+    <p>Per-segment coverage still only holds under that segment's calibration distribution. If a city's behaviour drifts after calibration, its adjustment goes stale the same way a global one does. That is why 0.3.0 also ships <code>rolling_coverage</code>: labelled outcomes grouped into chronological windows, each with empirical coverage, a Wilson score interval, and the share of outcomes below and above the interval. A window is flagged <code>undercovering</code> or <code>overcovering</code> only when the Wilson interval excludes the nominal level, and windows under 100 rows by default report <code>insufficient_data</code> instead of raising a drift alarm on a small sample. A sustained flag is the prompt to recalibrate on recent local data.</p>
+    <p>How much local data that takes was measured on the public LaDe sample in the calibration-set size curve: 500 labelled local rows brought cross-city coverage within about 0.01 of the 0.80 nominal level in both directions, and 2,500 rows made it stable across seeds, while 50-row sets swung widely. Calibration repairs coverage, not accuracy: it never touches the median, so a weak model in a new city stays weak, just honestly wide. Small segments have the same problem in miniature, which is exactly what the 100-row fallback floor is for, at the price of those segments getting the pooled adjustment until they have enough data.</p>
+    <p>So the claim for 0.3.0 is narrow and checkable. Pooled calibration can be badly wrong per city while looking right overall, per-segment calibration with an explicit fallback and an auditable summary fixes that specific failure on the synthetic test, and drift within a segment still needs monitoring and recalibration. Every number above is in the repository README, changelog, or benchmark docs, with synthetic and LaDe results labelled separately.</p>
+    <p>Code, changelog, and benchmark tables: <a href="https://github.com/prateekkumbar4546/delivery-time-quantiles">github.com/prateekkumbar4546/delivery-time-quantiles</a>. If you use the software, the repository carries a <code>CITATION.cff</code> and a BibTeX entry for version 0.3.0.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for notes on holds, TableLift, and delivery time calibration, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
