@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordering contracts: delivered before shipped, and every timestamp looks fine</title>
+<meta name="description" content="holds 0.13.0 adds ordering contracts: the columns of a stated chain must come out in order on every row, so a shipment delivered before it shipped fails naming the two stages that part.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/ordering-contracts-delivered-before-shipped.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Ordering contracts: delivered before shipped, and every timestamp looks fine">
+<meta property="og:description" content="holds 0.13.0 adds ordering contracts: the columns of a stated chain must come out in order on every row, so a shipment delivered before it shipped fails naming the two stages that part.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/ordering-contracts-delivered-before-shipped.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ordering contracts: delivered before shipped, and every timestamp looks fine">
+<meta name="twitter:description" content="holds 0.13.0 adds ordering contracts: the columns of a stated chain must come out in order on every row, so a shipment delivered before it shipped fails naming the two stages that part.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Ordering contracts: delivered before shipped, and every timestamp looks fine","description":"holds 0.13.0 adds ordering contracts: the columns of a stated chain must come out in order on every row, so a shipment delivered before it shipped fails naming the two stages that part.","url":"https://prateekkumbar4546.github.io/writing/ordering-contracts-delivered-before-shipped.html","datePublished":"2026-12-24","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Ordering contracts: delivered before shipped, and every timestamp looks fine</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.13.0.</p>
+    <p>Each timestamp in a shipment row can be plausible on its own while the row describes something that never happened. Delivered before shipped, after a join picked up the wrong scan. Paid before created, because one source wrote local time and another wrote UTC. Delivered a month after shipped, because a stale scan landed late. A schema check passes all three, and a value domain check passes them too, since every value sits in range. The failure only shows up downstream, as a negative duration, an absurd delivery time, or a quantile triple where p10 sits above p50. holds 0.13.0 adds ordering contracts for that failure: the columns of a stated chain must come out in order on every row, or the failure names the row and the two stages that part.</p>
+
+    <h2>One chain, stated once</h2>
+    <p>The three forms match the rest of the library: <code>ordering_ok</code> as a predicate, <code>ordering_contract</code> as a contract factory for a publish step, and <code>check_ordering</code> for rows already in hand. A chain is a sequence of column names, created before paid before shipped before delivered, p10 before p50 before p90, start before end. Or it is a dict stating <code>columns</code> plus any of <code>strict</code>, where equal neighbours fail, <code>allow_null</code>, where a stage may not have happened yet, and <code>max_gap</code>, the largest gap allowed between neighbouring stages, boundary included, in the units of the values: a number for numeric columns, a timedelta for datetimes. An order lifecycle, a quantile triple, and a booking interval do not mean the same thing by in order, so the differences are stated in the chain instead of assumed.</p>
+    <p><code>ordering_stats</code> reports per chain the comparisons made, the nulls seen, the violation count with the first violating row, and the smallest and largest stage gaps, exact Fractions for numeric columns and timedeltas for datetimes, without a verdict, so a gap approaching its stated bound is visible before it crosses. <code>ordering_contract</code> snapshots the chain statement when the contract is built, so later mutation cannot rewrite what it was stated against.</p>
+
+    <h2>Delivered before shipped, with the evidence named</h2>
+    <p>On four shipments in minutes, against a chain stating created, paid, shipped, delivered with a week at most between neighbouring stages and a stage allowed to be missing, with the first delivery scan moved before the shipment left, the counterexample names the two stages (real output):</p>
+<pre><code>&gt;&gt;&gt; check_ordering(shipments_delivered_early,
+...                SHIPMENT_CHAIN).summary()
+"check_ordering: FAILED cases=4 counterexample={'reason': 'later column is before the earlier column (the row describes an impossible sequence)', 'row': 0, 'chain': ['created_at', 'paid_at', 'shipped_at', 'delivered_at'], 'earlier_column': 'shipped_at', 'later_column': 'delivered_at', 'earlier_value': '200', 'later_value': '100', 'gap': '-100', 'stated': {'strict': False, 'max_gap': '10080'}, 'chain_violations': 1, 'rows': 4, 'chains': 1, 'violations': 1}"
+&gt;&gt;&gt; check_ordering(SHIPMENTS, SHIPMENT_CHAIN).summary()
+'check_ordering: TESTED cases=4'</code></pre>
+    <p>Every timestamp in the first batch is a plausible minute count, and the row is still impossible. The gap of -100 says by how much, which separates a scan picked up from the wrong shipment from a clock that is a few minutes off.</p>
+
+    <h2>The semantics are stated, not assumed</h2>
+    <p>With <code>allow_null</code> stated, the stages around a null still compare, so delivered before created fails even with shipped missing: a stage that has not happened yet does not excuse the stages that have. Values are numbers, compared in exact rational arithmetic so a gap stated as 0.3 means the exact binary value of 0.3, or dates and datetimes. A bool, string, NaN, or infinity fails with the row named instead of being sorted as text, values of mixed kinds, such as aware beside naive datetimes, fail as incomparable, a <code>max_gap</code> stated in the wrong units fails naming the gap, and an empty batch fails as no evidence unless <code>allow_empty=True</code> states otherwise.</p>
+    <p>A chain that contradicts itself, such as a repeated column, a chain stated twice, or strict beside a zero <code>max_gap</code>, raises ValueError when the contract is built instead of failing every batch that arrives. That split runs through the library: a broken statement is a programming error, a broken row is data, and the two should not look alike in a report.</p>
+    <p>One limit shaped the worked example. Ordered is not thereby correct, since every timestamp in a chain can be shifted together, by a timezone error say, and stay ordered, and a null stage passing says nothing about whether it should have happened by now. The report note says so. Ordering alone also accepts dropping the violating rows, or sorting each row's stages into order and destroying which stage was which, since the survivors are ordered either way. The example in <code>examples/dataframe_contracts.py</code> pairs the ordering contract with row conservation: shipments are published only while their lifecycle stages run in order, and exactly the input rows come out.</p>
+
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.13.0 shipped with 279 tests in total, up from 253 in 0.12.0, with 26 new tests for the ordering contracts. The seeded-bug benchmark gained three shipment faults, delivered before shipped, paid before created, and delivered a month late, and now catches 30 of 30 seeded faults, each with a concrete counterexample.</p>
+    <p>Those are seeded evaluations written alongside the library, not evidence from production use. An ordering check settles only what the stated chain settles: it cannot tell that a whole chain was shifted by a timezone error, or that a missing stage is overdue. A TESTED verdict is exact over the rows given and silent about the next batch. The earlier notes on <a href="value-domain-contracts-percentage-140-schema-passes.html">value domain contracts</a>, <a href="freshness-contracts-feed-stopped-schema-perfect.html">freshness contracts</a>, and <a href="contracts-for-python-data-code.html">evidence graded verdicts</a> cover the neighboring failure modes and how to read these results.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
