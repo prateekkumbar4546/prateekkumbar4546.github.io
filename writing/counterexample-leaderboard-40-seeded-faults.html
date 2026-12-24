@@ -10,7 +10,19 @@
 <meta property="og:title" content="A counterexample leaderboard: 40 seeded faults, 40 concrete counterexamples">
 <meta property="og:description" content="The holds task suite: 20 tasks, reference implementations 20/20, seeded-fault bundle 0/20, and 40 of 40 seeded faults caught with shrunk counterexamples. Plus what that does not show.">
 <meta property="og:url" content="https://prateekkumbar4546.github.io/writing/counterexample-leaderboard-40-seeded-faults.html">
-<link rel="icon" href="../images/PKK.jpg">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-20">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A counterexample leaderboard: 40 seeded faults, 40 concrete counterexamples">
+<meta name="twitter:description" content="The holds task suite: 20 tasks, reference implementations 20/20, seeded-fault bundle 0/20, and 40 of 40 seeded faults caught with shrunk counterexamples. Plus what that does not show.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"A counterexample leaderboard: 40 seeded faults, 40 concrete counterexamples","description":"The holds task suite: 20 tasks, reference implementations 20/20, seeded-fault bundle 0/20, and 40 of 40 seeded faults caught with shrunk counterexamples. Plus what that does not show.","url":"https://prateekkumbar4546.github.io/writing/counterexample-leaderboard-40-seeded-faults.html","datePublished":"2026-12-20","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<link rel="icon" href="../images/portrait-512.jpg">
 <style>
 :root{
   --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
@@ -59,7 +71,7 @@ footer{border-top:1px solid var(--line)}
     <nav aria-label="Main">
       <ul>
         <li><a href="/#projects">Projects</a></li>
-        <li><a href="/#writing">Writing</a></li>
+        <li><a href="/writing/">Writing</a></li>
         <li><a href="/#about">About</a></li>
       </ul>
     </nav>
@@ -113,6 +125,8 @@ footer{border-top:1px solid var(--line)}
     <p>Running <code>python3 suite/run_suite.py</code> regenerates <code>suite/leaderboard.md</code> and <code>suite/results.json</code> from real runs, and it exits nonzero if a reference implementation fails or a seeded fault is missed. Either outcome means a contract is wrong, and that should break the build, not update a table quietly. Scoring your own candidate is a mapping from task name to function; missing tasks score MISSING, and every failure prints its counterexample.</p>
     <p>That is the whole design in one line: a score without counterexamples hides exactly what a contract is for. If the number ever stops being 40/40, the leaderboard will show the input that proves it.</p>
     <p>Code, suite, and leaderboard: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>. Background on the verdicts: <a href="contracts-for-python-data-code.html">Contracts for Python data code</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for notes on holds, TableLift, and delivery time calibration, or the <a href="/publications.html">publications page</a>.</p>
   </article>
 </main>
 <footer>
@@ -121,7 +135,7 @@ footer{border-top:1px solid var(--line)}
     <nav aria-label="Footer">
       <a href="https://github.com/prateekkumbar4546">GitHub</a>
       <a href="/#projects">Projects</a>
-      <a href="/#writing">Writing</a>
+      <a href="/writing/">Writing</a>
     </nav>
   </div>
 </footer>

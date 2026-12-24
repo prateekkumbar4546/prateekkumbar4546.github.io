@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borderless tables, without inventing columns in prose</title>
+<meta name="description" content="TableLift added a text position fallback for borderless PDF tables, moving its borderless benchmark tier from 0.000 to 0.971 cell F1, with a guard that keeps prose as text.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/borderless-tables-without-inventing-columns.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Borderless tables, without inventing columns in prose">
+<meta property="og:description" content="TableLift added a text position fallback for borderless PDF tables, moving its borderless benchmark tier from 0.000 to 0.971 cell F1, with a guard that keeps prose as text.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/borderless-tables-without-inventing-columns.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-23">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Borderless tables, without inventing columns in prose">
+<meta name="twitter:description" content="TableLift added a text position fallback for borderless PDF tables, moving its borderless benchmark tier from 0.000 to 0.971 cell F1, with a guard that keeps prose as text.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Borderless tables, without inventing columns in prose","description":"TableLift added a text position fallback for borderless PDF tables, moving its borderless benchmark tier from 0.000 to 0.971 cell F1, with a guard that keeps prose as text.","url":"https://prateekkumbar4546.github.io/writing/borderless-tables-without-inventing-columns.html","datePublished":"2026-12-23","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Borderless tables, without inventing columns in prose</h1>
+    <p class="meta">December 23, 2026. About <a href="https://github.com/prateekkumbar4546/tablelift">TableLift</a>.</p>
+    <p>Plenty of real tables have no ruling lines. Columns exist only because words line up. A line based extractor sees no table there at all, and returns nothing. That was TableLift before the text position fallback: on the borderless tier of its benchmark, the score was 0.000. Not poor extraction. No table.</p>
+
+    <h2>Inferring columns from word alignment</h2>
+    <p>The fallback runs on pages with no ruled tables. It infers column boundaries from where words sit on the page, then checks the candidate two ways before accepting it: a shape check on the resulting grid, and a geometry check on the boundaries themselves. If the inferred boundaries cut through words on most lines, the page is running text, not a table.</p>
+    <p>That guard is the part I care about. The easy failure mode of a fallback like this is slicing prose into fake columns, especially number heavy prose, which looks tabular to a naive heuristic. A page of paragraphs should stay plain text. Returning invented columns is worse than returning text, because invented columns look like data.</p>
+
+    <h2>The benchmark numbers</h2>
+    <p>The benchmark is a fixed set of 64 synthetic PDFs with known ground truth, 8 documents each across clean ruled, borderless, multi-page, merged cells, currency formats, wrapped text, scanned image-only, and a fake PII tier. The score is cell level F1, where a predicted cell counts when its text matches a ground truth cell.</p>
+    <table>
+      <thead><tr><th>Extractor</th><th>Cell F1, all 64</th><th>Borderless tier</th><th>Scanned tier</th></tr></thead>
+      <tbody>
+        <tr><td>TableLift, ruled lines only</td><td>0.905</td><td>0.000</td><td>0.000</td></tr>
+        <tr><td>TableLift, with text fallback</td><td>0.953</td><td>0.971</td><td>0.000</td></tr>
+        <tr><td>Naive text split on whitespace</td><td>0.676</td><td>0.749</td><td>0.000</td></tr>
+      </tbody>
+    </table>
+    <p>No other tier moved when the fallback landed: clean, currency, merged, wrapped, and PII stayed at 1.000, multi-page at 0.989. The remaining borderless misses are split or merged cells in wide text columns.</p>
+
+    <h2>Honest limits</h2>
+    <p>Synthetic documents are a starting point, not a claim about real world files. Scanned image-only documents still score 0.000 on the deterministic path and raise the scanned PDF error, so they route to the optional vision path instead of returning invented cells. A page that mixes a ruled table with a borderless one only extracts the ruled table. A borderless table whose cells are mostly long sentences may be left as text lines by the shape check. That last one is a deliberate trade: when in doubt, keep the text honest.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/tablelift">github.com/prateekkumbar4546/tablelift</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -10,7 +10,19 @@
 <meta property="og:title" content="Contracts for Python data code: prove within bounds, or get the counterexample">
 <meta property="og:description" content="Evidence graded verdicts for Python data code, a 12 of 12 seeded bug benchmark, and the limits stated plainly.">
 <meta property="og:url" content="https://prateekkumbar4546.github.io/writing/contracts-for-python-data-code.html">
-<link rel="icon" href="../images/PKK.jpg">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-20">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Contracts for Python data code: prove within bounds, or get the counterexample">
+<meta name="twitter:description" content="Why holds grades its verdicts by evidence, what its 12 of 12 seeded bug result does and does not show, and where the honest limits sit.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Contracts for Python data code: prove within bounds, or get the counterexample","description":"Why holds grades its verdicts by evidence, what its 12 of 12 seeded bug result does and does not show, and where the honest limits sit.","url":"https://prateekkumbar4546.github.io/writing/contracts-for-python-data-code.html","datePublished":"2026-12-20","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<link rel="icon" href="../images/portrait-512.jpg">
 <style>
 :root{
   --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
@@ -59,7 +71,7 @@ footer{border-top:1px solid var(--line)}
     <nav aria-label="Main">
       <ul>
         <li><a href="/#projects">Projects</a></li>
-        <li><a href="/#writing">Writing</a></li>
+        <li><a href="/writing/">Writing</a></li>
         <li><a href="/#about">About</a></li>
       </ul>
     </nav>
@@ -122,6 +134,8 @@ PYTHONPATH=src:examples python3 benchmarks/seeded_bugs.py</code></pre>
     <p>Bounded proof is bounded. The domain is printed in the report, not implied, and nothing outside that domain has been proved. Random search can miss bugs; the seed makes a miss reproducible, not impossible. A weak contract proves a weak statement, which is why the vacuity probe exists. And statistical guarantees like coverage and calibration are not exact contracts at all. They belong in evaluation, with held out data and honest intervals, not in a checker like this one.</p>
     <p>What holds is for is the exact components inside data pipelines: bounds and rounding rules, quantile repair, cell conservation in table extraction, encoding round trips. Standard library only, no build step. The same contract can also score an implementation it was not written against, which makes it usable as an eval harness for generated code, vendor code, or a refactor. Pass means the contract held under stated evidence. Fail means here is the input that breaks it.</p>
     <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for notes on holds, TableLift, and delivery time calibration, or the <a href="/publications.html">publications page</a>.</p>
   </article>
 </main>
 <footer>
@@ -130,7 +144,7 @@ PYTHONPATH=src:examples python3 benchmarks/seeded_bugs.py</code></pre>
     <nav aria-label="Footer">
       <a href="https://github.com/prateekkumbar4546">GitHub</a>
       <a href="/#projects">Projects</a>
-      <a href="/#writing">Writing</a>
+      <a href="/writing/">Writing</a>
     </nav>
   </div>
 </footer>
