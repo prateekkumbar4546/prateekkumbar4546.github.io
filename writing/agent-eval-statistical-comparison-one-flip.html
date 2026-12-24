@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One flipped task is not a regression: statistical comparison in agent-eval-harness 0.2.0</title>
+<meta name="description" content="agent-eval-harness 0.2.0 puts Wilson intervals, a paired bootstrap over tasks, and an exact McNemar test around the pass rate delta, so one flipped task reads as inconclusive instead of a regression.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/agent-eval-statistical-comparison-one-flip.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="One flipped task is not a regression: statistical comparison in agent-eval-harness 0.2.0">
+<meta property="og:description" content="agent-eval-harness 0.2.0 puts Wilson intervals, a paired bootstrap over tasks, and an exact McNemar test around the pass rate delta, so one flipped task reads as inconclusive instead of a regression.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/agent-eval-statistical-comparison-one-flip.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One flipped task is not a regression: statistical comparison in agent-eval-harness 0.2.0">
+<meta name="twitter:description" content="agent-eval-harness 0.2.0 puts Wilson intervals, a paired bootstrap over tasks, and an exact McNemar test around the pass rate delta, so one flipped task reads as inconclusive instead of a regression.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"One flipped task is not a regression: statistical comparison in agent-eval-harness 0.2.0","description":"holds 0.13.0 adds ordering contracts: the columns of a stated chain must come out in order on every row, so a shipment delivered before it shipped fails naming the two stages that part.","url":"https://prateekkumbar4546.github.io/writing/agent-eval-statistical-comparison-one-flip.html","datePublished":"2026-12-24","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One flipped task is not a regression: statistical comparison in agent-eval-harness 0.2.0</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.2.0.</p>
+    <p>A pass rate from one run is one sample. On a 15 task suite, a single flipped task moves the headline by almost seven points, and a gate that treats that like losing half the suite will cry wolf until nobody reads it. Version 0.2.0 adds <code>compare --stats</code>, which puts intervals around the delta instead of reporting the delta as if it were exact.</p>
+    <h2>Three pieces, three questions</h2>
+    <p>Wilson score intervals say how well each run's own pass rate is pinned down, and they behave at the edges: 15 of 15 is a rate somewhere from 0.796 to 1.000 at 95% confidence, not a proven perfect agent. A paired bootstrap over tasks, resampling tasks with replacement while keeping each task's two outcomes together, intervals the delta itself. An exact McNemar test looks only at the tasks that flipped, because tasks that passed or failed in both runs carry no evidence about the direction of the change.</p>
+    <p>On the bundled smoke suite, good example against bad example, the output is (real output from the README, reproduced by the demo suite):</p>
+<pre><code>statistics (15 paired tasks, 95% intervals, 2000 bootstrap resamples, seed 0):
+  baseline pass rate 1.000 (Wilson 0.796 to 1.000)
+  candidate pass rate 0.000 (Wilson 0.000 to 0.204)
+  pass rate delta -1.000 (paired bootstrap -1.000 to -1.000)
+  score delta -0.759 (paired bootstrap -0.887 to -0.614)
+  flips: 15 regressions, 0 improvements, 0 unchanged pass, 0 unchanged fail
+  McNemar exact p = 0.0001
+  verdict: regression</code></pre>
+    <h2>Inconclusive is an answer</h2>
+    <p>The verdict is coarse on purpose: <code>regression</code> or <code>improvement</code> only when the whole bootstrap interval sits on one side of zero, and <code>inconclusive</code> otherwise. One flipped task in forty is inconclusive, and that is the honest answer. The suite at that size cannot tell the runs apart, and the fix is more tasks or repeated runs, not a louder threshold. <code>--fail-on-significant-regression</code> makes CI exit 1 on a regression verdict even when the threshold gate passes, for teams that would rather gate on evidence than on a hand picked drop allowance. The bootstrap is seeded, so the same reports give the same interval locally and in CI.</p>
+    <p>Repeated runs answer the other half of the variance question: which tasks are flaky. The <code>stability</code> command summarises saved reports from repeated runs and names the tasks that pass sometimes and fail sometimes, with per-task pass counts and score spread. A flaky task in a baseline makes every later comparison noisier, so it gets named instead of averaged away.</p>
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.2.0 shipped with 177 tests, and the seeded-fault benchmark grew to 31 faults, including a statistically significant regression that must be caught and one flipped task in forty that must not be called a regression. Current result: 31 of 31 caught, verified by running the demo and the test suite for this note. The bundled good and bad examples are rule based, with reported token counts, costs, and latencies baked into the example code. They are not measurements of any provider.</p>
+    <p>The limits matter as much as the intervals. One run is still one sample. The intervals quantify uncertainty from a finite task set, and repeated runs expose flaky tasks, but neither fixes a suite that does not resemble production traffic. The bootstrap treats tasks as the resampling unit, so a suite with near duplicate tasks will look more certain than it is. Compare like with like: same suite version, similar conditions. The earlier note on <a href="agent-eval-harness-graders-trajectory-cost-gates.html">grading the trajectory and the bill</a> covers the graders and cost gates this builds on.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
