@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent eval harness: grade the trajectory and the bill, not just the answer</title>
+<meta name="description" content="agent-eval-harness grades answers, tool calls, trajectories, and output contracts, accounts for cost and latency, and gates regressions against a baseline. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 28 of 28.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/agent-eval-harness-graders-trajectory-cost-gates.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Agent eval harness: grade the trajectory and the bill, not just the answer">
+<meta property="og:description" content="agent-eval-harness grades answers, tool calls, trajectories, and output contracts, accounts for cost and latency, and gates regressions against a baseline. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 28 of 28.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/agent-eval-harness-graders-trajectory-cost-gates.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Agent eval harness: grade the trajectory and the bill, not just the answer">
+<meta name="twitter:description" content="agent-eval-harness grades answers, tool calls, trajectories, and output contracts, accounts for cost and latency, and gates regressions against a baseline. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 28 of 28.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Agent eval harness: grade the trajectory and the bill, not just the answer", "description": "agent-eval-harness grades answers, tool calls, trajectories, and output contracts, accounts for cost and latency, and gates regressions against a baseline. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 28 of 28.", "url": "https://prateekkumbar4546.github.io/writing/agent-eval-harness-graders-trajectory-cost-gates.html", "datePublished": "2026-12-24", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "jobTitle": ["GenAI Engineer", "Forward Deployed Engineer", "Senior Data Scientist"], "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Agent eval harness: grade the trajectory and the bill, not just the answer</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> v0.1.0.</p>
+    <p>Most agent evals fail quietly in one of two ways. The grader is so loose that a wrong answer passes, or the score moves and nobody can tell whether quality dropped, cost tripled, or one task started crashing. <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> is built against both: graders are exact and explain themselves, and a regression gate names the tasks that newly fail and the numbers that moved.</p>
+    <h2>Grade more than the final answer</h2>
+    <p>A JSON task suite runs against any callable agent. The agent never sees the expected answer or the grader spec, so it cannot grade itself by reading the answer key. Each task can grade the answer, the tool calls, the trajectory, and the output contract together, because a right answer reached by calling the wrong tools in the wrong order is not the same system behavior as a right answer reached cleanly. Trajectory grading is what catches skipped policy checks, repeated calls, and steps taken out of order, none of which show up in a final-output diff.</p>
+    <h2>Cost and latency are regression dimensions</h2>
+    <p>Every run accounts for cost and latency alongside pass rate, and the gate compares a candidate run against a baseline. In the bundled demo, two rule based example agents both pass 15 of 15 smoke tasks, but one costs about one hundred times the other. A pass rate alone calls those runs equal. The gate fails it, naming the cost rise and the p95 latency rise against stated allowances. That is the change review question teams actually face after a prompt or model swap: same quality, at what price, and how much slower.</p>
+    <h2>What the numbers show, and what they do not</h2>
+    <p>Version 0.1.0 ships with 154 tests. On the smoke suite, the bundled good example passes 15 of 15 and the bundled bad example passes 0 of 15. A seeded fault set is caught 28 of 28. Those example agents are rule based, not models, and their token counts, costs, and latencies are reported values baked into the example code so the accounting and gates can be tried offline. They are not measurements of any provider, and the seeded faults show the graders catch the fault classes they were built for, not how often real agents produce them.</p>
+    <p>The useful test on your own system is to write tasks from your real failures, keep the baseline run in version control, and let the gate argue with every prompt and model change in CI. Standard library only, no network and no keys, so that experiment is cheap to run.</p>
+    <p>Related notes: <a href="contract-graded-agent-loops.html">contract-graded agent loops</a> for grading steps at runtime instead of after the run, and <a href="fde-eval-gates-rag-prompt-observability.html">eval gates for customer GenAI deployments</a> for the RAG and prompt version side. Code: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/">home page</a> for the projects.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

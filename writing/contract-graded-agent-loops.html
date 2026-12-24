@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract-graded agent loops: your agent does not need more logging, it needs contracts</title>
+<meta name="description" content="agent-loop-contracts grades every agent step against preconditions, postconditions, invariants, trajectory rules, and a budget governor, rolls failing steps back to a verified checkpoint, and compiles failure traces into regression evals. Synthetic seeded benchmark: 10 of 10 harms prevented, 0 of 4 false positives.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/contract-graded-agent-loops.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Contract-graded agent loops: your agent does not need more logging, it needs contracts">
+<meta property="og:description" content="agent-loop-contracts grades every agent step against preconditions, postconditions, invariants, trajectory rules, and a budget governor, rolls failing steps back to a verified checkpoint, and compiles failure traces into regression evals. Synthetic seeded benchmark: 10 of 10 harms prevented, 0 of 4 false positives.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/contract-graded-agent-loops.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Contract-graded agent loops: your agent does not need more logging, it needs contracts">
+<meta name="twitter:description" content="agent-loop-contracts grades every agent step against preconditions, postconditions, invariants, trajectory rules, and a budget governor, rolls failing steps back to a verified checkpoint, and compiles failure traces into regression evals. Synthetic seeded benchmark: 10 of 10 harms prevented, 0 of 4 false positives.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Contract-graded agent loops: your agent does not need more logging, it needs contracts", "description": "agent-loop-contracts grades every agent step against preconditions, postconditions, invariants, trajectory rules, and a budget governor, rolls failing steps back to a verified checkpoint, and compiles failure traces into regression evals. Synthetic seeded benchmark: 10 of 10 harms prevented, 0 of 4 false positives.", "url": "https://prateekkumbar4546.github.io/writing/contract-graded-agent-loops.html", "datePublished": "2026-12-24", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "jobTitle": ["GenAI Engineer", "Forward Deployed Engineer", "Senior Data Scientist"], "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Contract-graded agent loops: your agent does not need more logging, it needs contracts</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> v0.1.0.</p>
+    <p>Most agent failures that cost money are not mysterious. A refund larger than the balance. An order shipped before it was paid for. A record deleted without approval. The same paid search tool called forty times because the loop never noticed it was stuck. None of these need a better model to catch. They need a rule, checked at the moment the step tries to land.</p>
+    <p>The usual answer is observability: log every step, build a dashboard, alert on anomalies. Logging is necessary. It is also, on its own, a record of damage. By the time an alert fires, the bad state has fed into the next five steps, and unwinding it is manual work.</p>
+    <p>Ordinary software engineering solved a version of this problem decades ago with design by contract. Every function states its preconditions, postconditions, and invariants, and the runtime checks them at the boundary. A violation is caught where it happens, with the offending values attached, instead of surfacing three calls later as corrupted data.</p>
+    <p>Agent loops are boundaries all the way down. Each step takes a state and proposes the next one. That makes them a natural fit for contracts, and that is the idea behind <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a>, a small dependency free Python library: grade every step, and do not let a failing step stand.</p>
+    <h2>How it works</h2>
+    <p>The runner owns the state. Your agent step receives a copy and returns a proposed next state, the tool it used, and what it cost. The runner then grades the proposal before accepting it:</p>
+    <ol><li>Preconditions and invariants are checked on the current state.</li><li>The budget governor approves or denies the step spend. Denial happens before charging, so a denied step costs nothing.</li><li>Postconditions and invariants grade the transition.</li><li>Trajectory contracts grade the whole run so far: tool ordering, repetition limits, monotonic progress, per-tool caps.</li><li>A passing step becomes the new checkpoint. A failing step is rolled back to the last verified checkpoint, and the restored state is re-checked before the result is reported.</li></ol>
+    <p>That last detail matters. Rollback without verification is time travel to a state that might also be broken. Here, the checkpoint only exists because it passed, and the restore is proved against the contracts before anyone trusts it.</p>
+    <p>There is also an optional repair path. When a step fails, a repair callback can propose a fixed state. The harness accepts the repair only if it passes the same contracts the original step failed. A model can suggest the fix, but it cannot talk its way past the gate. That is the difference between self-healing as a slogan and self-healing as a mechanism.</p>
+    <h2>The budget governor</h2>
+    <p>Cost dashboards report overruns. A governor prevents them. The governor tracks steps, tokens, dollars, wall time, and per-tool call counts, and decides allow, warn, or deny before each step is charged. Per-tool caps are the part teams ask for first in practice, because the runaway loop is usually one expensive tool, not the whole agent. Warn thresholds give the loop a chance to wrap up gracefully instead of hitting a wall.</p>
+    <h2>Failure traces become evals</h2>
+    <p>Every team has the same scar: an incident happens, someone writes an eval case by hand, and the case slowly drifts away from the rule that would have caught the incident. The eval compiler removes the hand writing. A failure trace already contains the state before the bad step, the tool that ran, and the contract that was violated. The compiler extracts those into a regression case, and the assertion is the contract itself. A fixed agent must pass it. A still-broken agent fails it in CI, not in production.</p>
+    <h2>Diff the trajectory, not just the answer</h2>
+    <p>Prompt and model changes are usually judged by final output. Two runs can reach the same answer by very different paths, one of them three times the cost, or reach different answers for reasons nobody can see. Trajectory diffing treats a run like a version of a file: first divergence, added and removed tools, final state changes, budget deltas, and which violations appeared or disappeared. Reviewing an agent change starts to feel like reviewing a code diff, which is exactly the habit teams already have.</p>
+    <h2>What the benchmark shows, and what it does not</h2>
+    <p>The repo ships a seeded fault benchmark: ten faulty agents, each planting one known fault, and four clean agents. The faults cover a negative balance, a missing receipt, token and cost overruns, a repeated tool, shipping before payment, an unapproved delete, state type corruption, progress going backwards, and a per-tool cap breach. A plain loop with no contracts lets the harm stand in all ten cases. The contracted loop detects all ten, prevents the harm in all ten, verifies every rollback, and raises no false positives on the clean agents.</p>
+    <p>Those numbers need honest framing. The faults are synthetic and seeded. The agents are deterministic functions. No real model is involved, and the contracts were written knowing the faults. So the benchmark shows the harness catches the classes of fault it was built for, and does not block clean runs of the same shape. It does not show how often real agents produce these faults, how well a team will write contracts for a messy production workflow, or anything about model quality. Anyone quoting 100 percent without that context is overselling, including me if I ever do it.</p>
+    <p>The useful next step for a real deployment is to plant faults in your own agent, or replay your own incident traces through the compiler, and measure detection there. The library is built so that is an afternoon of work, not a research project.</p>
+    <h2>Limits worth stating plainly</h2>
+    <p>Contracts are only as good as the invariants you write. The library enforces rules; it does not invent them. Writing the five invariants that actually protect your workflow is the real work, and it is domain work, not library work.</p>
+    <p>Rollback restores local state. It cannot unsend an email, uncharge a card, or unship a parcel. Irreversible tools need an approval contract that runs before the call. Put the approval flag in state, gate the tool on it, and let rollback handle everything reversible.</p>
+    <p>State is a plain dict with deep-copied checkpoints. That fits most agent state and fits very large state badly. Keep big blobs outside the contracted state and reference them by id.</p>
+    <p>The eval compiler replays cases by calling your step function, so it fits agents you can run locally. A hosted agent you cannot call from a test harness needs a different replay path.</p>
+    <p>Token and cost accounting trusts the numbers your step reports. Wire them to provider usage data, or the governor is governing fiction.</p>
+    <h2>Why build it this small</h2>
+    <p>The whole library is standard library Python, with no dependencies, no network calls, and no framework lock-in. That is a deliberate trade. A reliability layer that requires adopting a framework will be adopted by nobody who already has a framework. A layer that wraps a function can be tried in an afternoon and removed in an hour. For infrastructure that asks to sit between an agent and production state, easy removal is a feature: it is how trust gets earned.</p>
+    <p>If you run agents that touch money, records, or customers, the question is not whether a step will eventually propose a bad state. It will. The question is whether anything in your stack is authorised to say no, at that moment, with evidence. Contracts are a simple, old, proven way to give something that authority.</p>
+    <p>The code, the benchmark, and 104 tests are in the repo. Plant a fault in your own agent and see if your current stack catches it before the state stands. That experiment is worth more than any claim in this article.</p>
+    <p>Related notes: <a href="agent-eval-harness-graders-trajectory-cost-gates.html">grading answers, tool calls, trajectories, and cost in an eval harness</a>, <a href="fde-eval-gates-rag-prompt-observability.html">eval gates for customer GenAI deployments</a>, and <a href="contracts-for-python-data-code.html">contracts for Python data code</a>, the data layer underneath this idea. Code: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/">home page</a> for the projects.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
