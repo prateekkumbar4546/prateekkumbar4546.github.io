@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referential integrity contracts: the order the inner join dropped</title>
+<meta name="description" content="holds 0.9.0 adds foreign key contracts: every child row must reference a parent row, so an orphan order fails with its key named instead of vanishing in an inner join.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/referential-integrity-contracts-order-inner-join-dropped.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Referential integrity contracts: the order the inner join dropped">
+<meta property="og:description" content="holds 0.9.0 adds foreign key contracts: every child row must reference a parent row, so an orphan order fails with its key named instead of vanishing in an inner join.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/referential-integrity-contracts-order-inner-join-dropped.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Referential integrity contracts: the order the inner join dropped">
+<meta name="twitter:description" content="holds 0.9.0 adds foreign key contracts: every child row must reference a parent row, so an orphan order fails with its key named instead of vanishing in an inner join.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Referential integrity contracts: the order the inner join dropped","description":"holds 0.9.0 adds foreign key contracts: every child row must reference a parent row, so an orphan order fails with its key named instead of vanishing in an inner join.","url":"https://prateekkumbar4546.github.io/writing/referential-integrity-contracts-order-inner-join-dropped.html","datePublished":"2026-12-24","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Referential integrity contracts: the order the inner join dropped</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.9.0.</p>
+    <p>An order that points at a deleted customer does not raise an error in most pipelines. It joins to nothing, an inner join drops it, and every total after that point is short by one order with nothing in the output saying so. The same thing happens when an id is cast to a string upstream: "99" and 99 look alike in a spreadsheet and match nothing in a join. holds 0.9.0 adds referential integrity contracts for that failure: every child row must reference a parent row, or the failure names the orphan key.</p>
+
+    <h2>Three forms, and the arithmetic without a verdict</h2>
+    <p>The three forms match the rest of the library: <code>foreign_key_ok</code> as a predicate, <code>foreign_key_contract</code> as a contract factory for a function that publishes child rows, and <code>check_foreign_key</code> for two tables already in hand. Composite keys are supported, and <code>parent_key</code> names the parent columns when they differ from the child columns, as in orders.customer_id referencing customers.id. <code>foreign_key_stats</code> reports matched, orphan, and null counts, the distinct orphan keys in first-seen order, duplicated and unreferenced parent keys, and the most child rows pointing at one parent, without a verdict, for anyone who wants the arithmetic first.</p>
+    <p><code>foreign_key_contract</code> snapshots the parent table when the contract is built, so later mutation cannot rewrite what the contract was stated against. A malformed, null-keyed, or duplicated parent raises ValueError at that point, instead of failing every check later for a reason that was knowable up front.</p>
+
+    <h2>One orphan order, with the evidence named</h2>
+    <p>With four orders for customers 10, 20, and 30, one order for customer 99, and a customer table holding only the first three, the check fails on the row an inner join would have dropped (real output):</p>
+<pre><code>&gt;&gt;&gt; check_foreign_key(orders, customers, "customer_id",
+...                   parent_key="id",
+...                   allow_null=False).summary()
+"check_foreign_key: FAILED cases=8 counterexample={'reason': 'orphan child key references no parent row (an inner join would drop the row silently)', 'side': 'child', 'row': 4, 'key': {'customer_id': '99'}, 'distinct_orphan_keys': 1, 'max_orphan_fraction': '0.0', 'child_rows': 5, 'parent_rows': 3, 'matched_rows': 4, 'orphan_rows': 1, 'orphan_fraction': '0.2'}"</code></pre>
+    <p>The counterexample carries the row, the orphan key, and the matched and orphan counts, so a reviewer can see how much of the child table is affected without rerunning anything.</p>
+
+    <h2>The semantics are stated, not assumed</h2>
+    <p>A child key containing None references nothing, SQL style: it passes by default, matching a nullable foreign key, and fails with <code>allow_null=False</code>, matching a NOT NULL one. A parent key containing None always fails, because no child can reference it. The parent key must be unique unless <code>require_parent_unique=False</code> states that existence is all that is checked and a join against the parent can still fan out. Orphans fail when their fraction of referencing (non-null) child rows exceeds a stated <code>max_orphan_fraction</code>, zero by default, computed exactly, with a value at the bound passing.</p>
+    <p>Key values compare by repr, so 1, True, 1.0, and "1" are four different keys, which is what catches the id cast to a string upstream. Unhashable key values work, and a NaN key fails on either side instead of matching another NaN.</p>
+    <p>One limit shaped the worked example. Referential integrity alone accepts quietly dropping child rows, since the survivors still reference real parents. The example in <code>examples/dataframe_contracts.py</code> pairs the foreign key contract with row conservation, publishing orders only when each one references a known customer and none were lost on the way. The library's vacuity probe caught the weaker version during development, and that behavior is pinned by the contract search test.</p>
+
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.9.0 shipped with 171 tests in total, up from 146 in 0.8.0, with 25 new tests for the foreign key contracts. The seeded-bug benchmark gained three referential faults, order ids cast to string, orders for a deleted customer, and an order customer blanked, and now catches 18 of 18 seeded faults, each with a concrete counterexample.</p>
+    <p>Those are seeded evaluations written alongside the library, not evidence from production use. Whether the parent table itself is complete is outside the check, and the report note says so: if the customer table is missing half its rows, the contract can only report the orphans that creates, not which side is wrong. A TESTED verdict is exact over the rows given and silent about tomorrow's. The earlier notes on <a href="distribution-drift-contracts-schema-passes-data-moved.html">distribution drift contracts</a>, <a href="dedupe-and-idempotency-contracts-for-retried-pipelines.html">dedupe and idempotency contracts</a>, and <a href="contracts-for-python-data-code.html">evidence graded verdicts</a> cover the neighboring failure modes and how to read these results.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -8,7 +8,7 @@
   </url>
   <url>
     <loc>https://prateekkumbar4546.github.io/writing/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -57,6 +57,12 @@
   <url>
     <loc>https://prateekkumbar4546.github.io/writing/distribution-drift-contracts-schema-passes-data-moved.html</loc>
     <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://prateekkumbar4546.github.io/writing/referential-integrity-contracts-order-inner-join-dropped.html</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
