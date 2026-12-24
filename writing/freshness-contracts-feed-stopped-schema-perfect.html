@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freshness contracts: the feed stopped, the schema is still perfect</title>
+<meta name="description" content="holds 0.11.0 adds freshness contracts: the latest row overall and per expected group must be within a stated maximum age as of a stated time, so a store that stopped reporting fails by name.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/freshness-contracts-feed-stopped-schema-perfect.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Freshness contracts: the feed stopped, the schema is still perfect">
+<meta property="og:description" content="holds 0.11.0 adds freshness contracts: the latest row overall and per expected group must be within a stated maximum age as of a stated time, so a store that stopped reporting fails by name.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/freshness-contracts-feed-stopped-schema-perfect.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Freshness contracts: the feed stopped, the schema is still perfect">
+<meta name="twitter:description" content="holds 0.11.0 adds freshness contracts: the latest row overall and per expected group must be within a stated maximum age as of a stated time, so a store that stopped reporting fails by name.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Freshness contracts: the feed stopped, the schema is still perfect","description":"holds 0.11.0 adds freshness contracts: the latest row overall and per expected group must be within a stated maximum age as of a stated time, so a store that stopped reporting fails by name.","url":"https://prateekkumbar4546.github.io/writing/freshness-contracts-feed-stopped-schema-perfect.html","datePublished":"2026-12-24","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Freshness contracts: the feed stopped, the schema is still perfect</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.11.0.</p>
+    <p>A feed can stop sending and leave a table that still passes every schema check. The columns are right, the types are right, and the newest row is from yesterday. Worse, one busy store can keep the table looking current while another store has not reported at all, so a check on the latest row overall passes and the quiet store is missing from every number downstream. holds 0.11.0 adds freshness contracts for that failure: the latest row, overall and per group, must be no older than a stated maximum age as of a stated time, or the failure names the group that went quiet.</p>
+
+    <h2>Three forms, and the ages without a verdict</h2>
+    <p>The three forms match the rest of the library: <code>freshness_ok</code> as a predicate, <code>freshness_contract</code> as a contract factory for a publish step, and <code>check_freshness</code> for rows already in hand. The <code>as_of</code> time is always stated, never read from a clock, so a check is reproducible and a backfill is judged as of its own time. <code>max_age</code> has no default, because the bound is the contract: an hourly feed and a daily feed state different numbers, in the units of the times themselves, numbers or timedeltas for datetimes, with a value exactly at the bound passing. <code>freshness_stats</code> reports the earliest and latest times, the overall and per-group ages, the missing and unexpected groups, the future rows, and the stalest group, without a verdict, so a group approaching its bound is visible before it crosses.</p>
+    <p><code>freshness_contract</code> snapshots <code>as_of</code> and the expected groups when the contract is built, so later mutation cannot rewrite what it was stated against. Bad arguments raise ValueError at that point, instead of failing every check later. A recurring job builds a new contract per run with that run's <code>as_of</code>, because the time is part of the contract.</p>
+
+    <h2>One store goes quiet, with the evidence named</h2>
+    <p>On an hourly store feed judged as of minute 1000 with a 60 minute bound, where store a reported at minute 990 and store b at 975 and store c sent nothing, the overall age is only 10 minutes and the feed is still broken (real output):</p>
+<pre><code>&gt;&gt;&gt; check_freshness(events, "event_time", 1000, 60,
+...                 group_cols="store",
+...                 expected_groups=["a", "b", "c"],
+...                 max_future_skew=5).summary()
+"check_freshness: FAILED cases=2 counterexample={'reason': 'expected group has no rows (the group has stopped reporting, or never started)', 'group': {'store': \"'c\"}, 'expected_groups': 3, 'rows': 2, 'as_of': '1000', 'latest': '990', 'age': '10', 'groups': 2, 'missing_groups': 1, 'future_rows': 0}"
+&gt;&gt;&gt; check_freshness(events_with_c, "event_time", 1000, 60,
+...                 group_cols="store",
+...                 expected_groups=["a", "b", "c"],
+...                 max_future_skew=5).summary()
+'check_freshness: TESTED cases=3'</code></pre>
+    <p>The counterexample carries the missing group, the stated time, and the overall age, so a reviewer can see that the table looked fresh and still failed. A group present but stale fails naming that group the same way.</p>
+
+    <h2>The semantics are stated, not assumed</h2>
+    <p>Older rows do not hurt, since freshness judges the latest row, not every row. An empty table fails, because no latest row is not fresh. <code>expected_groups</code> states who must report, as scalars for a single group column or tuples and dicts for composite columns. Groups beyond the expected list pass by default, since a new store opening is not a freshness failure; <code>allow_extra_groups=False</code> states that only the expected groups may report.</p>
+    <p>No row may be dated more than <code>max_future_skew</code> ahead of <code>as_of</code>, zero by default with the boundary included, so one future-dated row cannot make a stale table look fresh. Stating no bound with None is explicit, and <code>freshness_stats</code> reports the future rows either way. A None group value is a group like any other, group values compare by repr, so 1, True, 1.0, and "1" are four different groups, and a NaN group value fails. A missing, None, bool, NaN, string, or non-finite time, or a time that cannot be compared with <code>as_of</code>, fails with the row named, because unknown timing is not evidence of freshness.</p>
+    <p>One limit shaped the worked example. Freshness alone accepts dropping every old row, or keeping only the latest row per store, since the survivors are still fresh. The example in <code>examples/dataframe_contracts.py</code> pairs the freshness contract with row conservation: a store event feed is published only while every expected store has reported within the stated hour, and exactly the input rows come out, so the rows judged fresh are the rows that were given.</p>
+
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.11.0 shipped with 227 tests in total, up from 199 in 0.10.0, with 28 new tests for the freshness contracts. The seeded-bug benchmark gained three feed faults, a feed that drops a store, a feed that stalls and the data goes stale, and a feed whose clock runs ahead, and now catches 24 of 24 seeded faults, each with a concrete counterexample.</p>
+    <p>Those are seeded evaluations written alongside the library, not evidence from production use. Freshness says nothing about whether the timestamps tell the truth about the source system, or whether individual events went missing inside the stated window, and the report note says so. A TESTED verdict is exact over the rows given as of the stated time and silent about the next batch. The earlier notes on <a href="reconciliation-contracts-grand-total-matches-stores-wrong.html">reconciliation contracts</a>, <a href="referential-integrity-contracts-order-inner-join-dropped.html">referential integrity contracts</a>, and <a href="contracts-for-python-data-code.html">evidence graded verdicts</a> cover the neighboring failure modes and how to read these results.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
