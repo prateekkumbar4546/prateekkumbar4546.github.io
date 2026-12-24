@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconciliation contracts: the grand total matches, both stores are wrong</title>
+<meta name="description" content="holds 0.10.0 adds reconciliation contracts: two independently produced tables must agree per key, so swapped store totals fail naming the key instead of passing a grand total check.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/reconciliation-contracts-grand-total-matches-stores-wrong.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Reconciliation contracts: the grand total matches, both stores are wrong">
+<meta property="og:description" content="holds 0.10.0 adds reconciliation contracts: two independently produced tables must agree per key, so swapped store totals fail naming the key instead of passing a grand total check.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/reconciliation-contracts-grand-total-matches-stores-wrong.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Reconciliation contracts: the grand total matches, both stores are wrong">
+<meta name="twitter:description" content="holds 0.10.0 adds reconciliation contracts: two independently produced tables must agree per key, so swapped store totals fail naming the key instead of passing a grand total check.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Reconciliation contracts: the grand total matches, both stores are wrong","description":"holds 0.10.0 adds reconciliation contracts: two independently produced tables must agree per key, so swapped store totals fail naming the key instead of passing a grand total check.","url":"https://prateekkumbar4546.github.io/writing/reconciliation-contracts-grand-total-matches-stores-wrong.html","datePublished":"2026-12-24","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Reconciliation contracts: the grand total matches, both stores are wrong</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.10.0.</p>
+    <p>A load can land the right grand total and still be wrong. If store a is short by 50 and store b is over by 50, the total reconciles, the dashboard for either store does not, and nothing in the output says which store moved. The same shape shows up whenever two independently produced tables should agree: a source ledger against the rows that landed in the warehouse, or order detail against control totals from the finance system. holds 0.10.0 adds reconciliation contracts for that failure: the two tables must agree per key, or the failure names the key where they part.</p>
+
+    <h2>Three forms, and the arithmetic without a verdict</h2>
+    <p>The three forms match the rest of the library: <code>reconciliation_ok</code> as a predicate, <code>reconciliation_contract</code> as a contract factory for a load step, and <code>check_reconciliation</code> for two tables already in hand. Each side is summed per key over the stated measures, so detail rows reconcile against a control table carrying one row per key, and two detail tables reconcile against each other. Measures are a column name, a sequence of names present on both sides, or a dict mapping a left column to the right column carrying the same measure, and <code>right_key</code> names the right key columns when they differ. <code>reconciliation_stats</code> reports row and key counts per side, matched and one-sided keys, per-measure grand totals with their difference, the largest per-key difference, and the mismatched key count, without a verdict, for anyone who wants the arithmetic first.</p>
+    <p><code>reconciliation_contract</code> snapshots the right table when the contract is built, so later mutation cannot rewrite what the contract was stated against. A malformed right table raises ValueError at that point, instead of failing every check later for a reason that was knowable up front.</p>
+
+    <h2>Swapped stores, with the evidence named</h2>
+    <p>With detail rows holding store a orders of 100 and 50 and a store b order of 200, and control totals carrying the two stores swapped at 200 for a and 150 for b, the grand total still matches at 350. The per-key check fails on store a (real output):</p>
+<pre><code>&gt;&gt;&gt; check_reconciliation(detail, swapped, "store",
+...                      {"amount_cents":
+...                       "total_cents"}).summary()
+"check_reconciliation: FAILED cases=5 counterexample={'reason': 'measure sum for the key does not reconcile between the two tables within the stated tolerance', 'key': {'store': \"'a\"'}, 'column': 'amount_cents', 'right_column': 'total_cents', 'left_total': '150', 'right_total': '200', 'difference': '-50', 'abs_tol': '0', 'rel_tol': '0', 'left_rows_in_key': 2, 'right_rows_in_key': 1, 'left_rows': 3, 'right_rows': 2, 'matched_keys': 2, 'keys_only_left': 0, 'keys_only_right': 0, 'mismatched_keys': 2}"
+&gt;&gt;&gt; check_reconciliation(detail, control, "store",
+...                      {"amount_cents":
+...                       "total_cents"}).summary()
+'check_reconciliation: TESTED cases=5'</code></pre>
+    <p>The counterexample carries the key, both totals, the difference, and the stated tolerance, so a reviewer can see how far apart the two sides are without rerunning anything. A grand-total check passes the first pair.</p>
+
+    <h2>The semantics are stated, not assumed</h2>
+    <p>A key present on only one side fails however small its total, because rows landed on one side only. Row counts per key compare only with <code>compare_counts=True</code>, since detail against control totals legitimately has different counts, and a count-only reconciliation states no measures at all. The tolerance is part of the contract and zero by default: a per-key difference passes when it is at most <code>abs_tol</code> plus <code>rel_tol</code> times the larger side, boundary included, computed exactly. A stated tolerance hides differences inside it by design, with the stated values carried in the report note so the hiding is visible. Arithmetic is exact rational arithmetic, so 0.1 + 0.2 against 0.3 fails at zero tolerance and passes under a stated one.</p>
+    <p>Key values compare by repr, so 1, True, 1.0, and "1" are four different keys. A None key is a group like any other and reconciles against a None key on the other side, and a NaN key fails on either side instead of matching another NaN. A None, NaN, bool, or string in a measure column fails with the side, row, and column named instead of being skipped.</p>
+    <p>One limit shaped the worked example. Reconciliation alone accepts an output that copies the right table regardless of its input, since the copy agrees with itself. The example in <code>examples/dataframe_contracts.py</code> pairs the reconciliation contract with order-id conservation: an order load must reconcile per store against the source ledger, and exactly the input order ids must come out, in order, so the rows reconciled are the rows that were given.</p>
+
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.10.0 shipped with 199 tests in total, up from 171 in 0.9.0, with 28 new tests for the reconciliation contracts. The seeded-bug benchmark gained three load faults, a load that drops a store, a load that converts cents to dollars, and a load that runs twice and duplicates the batch, and now catches 21 of 21 seeded faults, each with a concrete counterexample.</p>
+    <p>Those are seeded evaluations written alongside the library, not evidence from production use. Agreement is not correctness: both sides can be wrong the same way through a shared upstream bug, and the report note says so. If the ledger export and the load share the bug, the contract reports agreement and cannot say which side, if either, is right. A TESTED verdict is exact over the rows given and silent about tomorrow's. The earlier notes on <a href="referential-integrity-contracts-order-inner-join-dropped.html">referential integrity contracts</a>, <a href="distribution-drift-contracts-schema-passes-data-moved.html">distribution drift contracts</a>, and <a href="contracts-for-python-data-code.html">evidence graded verdicts</a> cover the neighboring failure modes and how to read these results.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
