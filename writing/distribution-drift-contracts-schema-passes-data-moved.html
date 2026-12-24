@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribution drift contracts: the schema passes, the data moved</title>
+<meta name="description" content="holds 0.8.0 adds distribution drift contracts: PSI over reference quantile bins plus a normalized quantile shift bound, with the threshold stated as part of the contract.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/distribution-drift-contracts-schema-passes-data-moved.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Distribution drift contracts: the schema passes, the data moved">
+<meta property="og:description" content="holds 0.8.0 adds distribution drift contracts: PSI over reference quantile bins plus a normalized quantile shift bound, with the threshold stated as part of the contract.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/distribution-drift-contracts-schema-passes-data-moved.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-23">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Distribution drift contracts: the schema passes, the data moved">
+<meta name="twitter:description" content="holds 0.8.0 adds distribution drift contracts: PSI over reference quantile bins plus a normalized quantile shift bound, with the threshold stated as part of the contract.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Distribution drift contracts: the schema passes, the data moved","description":"holds 0.8.0 adds distribution drift contracts: PSI over reference quantile bins plus a normalized quantile shift bound, with the threshold stated as part of the contract.","url":"https://prateekkumbar4546.github.io/writing/distribution-drift-contracts-schema-passes-data-moved.html","datePublished":"2026-12-23","author":{"@type":"Person","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"},"publisher":{"@type":"Person","name":"Prateek Kumar Kumbar"},"image":"https://prateekkumbar4546.github.io/images/portrait-512.jpg","isPartOf":{"@type":"WebSite","name":"Prateek Kumar Kumbar","url":"https://prateekkumbar4546.github.io/"}}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Distribution drift contracts: the schema passes, the data moved</h1>
+    <p class="meta">December 23, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.8.0.</p>
+    <p>A column can keep its name, its type, and its row count while its meaning changes underneath. A unit change upstream turns minutes into something else, or a filter quietly drops the slow tail, and every schema check still passes. holds 0.8.0 adds distribution drift contracts for that failure: a current batch must stay within a stated distance of a reference batch, column by column, or the failure names the column and the evidence.</p>
+
+    <h2>Two distances, because each one has a blind spot</h2>
+    <p>The first distance is population stability index (PSI) over reference quantile bins, 10 bins by default and fewer effective bins when reference values repeat. PSI catches mass moving between bins. It cannot see movement inside a bin, so there is an optional second bound: the largest p10 to p90 quantile shift, divided by the reference interquartile range. That catches a top decile that moves far away while its bin share stays put. <code>drift_stats</code> reports the per-column PSI, bin edges and shares, and quantile shifts without a verdict, for anyone who wants the arithmetic before choosing a bound.</p>
+    <p>The three forms match the rest of the library: <code>drift_ok</code> as a predicate, <code>drift_contract</code> as a contract factory for a function that publishes a batch, and <code>check_drift</code> for two batches already in hand. <code>drift_contract</code> snapshots the reference batch when the contract is built, so later mutation of the caller's rows cannot rewrite what the contract was stated against.</p>
+
+    <h2>A unit change, with the evidence named</h2>
+    <p>With a reference batch of minutes from 0 to 99 and a current batch shifted by 30, the schema is perfect and the drift is not subtle (real output):</p>
+<pre><code>&gt;&gt;&gt; check_drift(reference, current, "minutes").counterexample["psi"]
+'2.486142565446914'
+&gt;&gt;&gt; check_drift(reference, reference, "minutes").summary()
+'check_drift: TESTED cases=200'</code></pre>
+    <p>The stated maximum PSI is 0.25 by default, so the shifted batch fails with the column, both medians (49.5 against 79.5), the quantile shifts, and the bin shares in the counterexample. A reviewer does not have to take the verdict on faith; the numbers that produced it are in the report.</p>
+
+    <h2>The threshold is the contract, not a significance test</h2>
+    <p>Whoever writes the contract states how much drift is too much for their data. PSI above the stated maximum is a failed contract. No p-value is computed and none is implied. That distinction matters because a drift bound is an operational decision, closer to an error budget than to a hypothesis test, and dressing it up as statistics would claim more than the check knows.</p>
+    <p>Small batches get the same treatment as the rest of the library. Below <code>min_rows</code> (20 by default), a batch fails as insufficient evidence instead of passing quietly. A constant reference column has no bins and no PSI; if the current batch moves off that constant, the failure names the constant and the fraction of rows that moved. A None, NaN, bool, or string value fails with the side, row, and column named instead of being skipped.</p>
+
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.8.0 shipped with 146 tests in total, up from 121 in 0.7.0, with 25 new tests for the drift contracts and CI green. The seeded-bug benchmark gained three drift faults, a batch shifted by a unit change, the slow half dropped, and a column replaced by its median, and now catches 15 of 15 seeded faults, each with a concrete counterexample.</p>
+    <p>Those are seeded evaluations written alongside the library, not evidence from production use. The check is univariate, so joint drift across columns is not seen, and the report note says so. A TESTED verdict is exact over the two batches given and silent about the next one. The project also has no external users yet and no stars, so nothing here has been validated by anyone else's pipeline. The earlier notes on <a href="contracts-for-python-data-code.html">evidence graded verdicts</a> and <a href="dedupe-and-idempotency-contracts-for-retried-pipelines.html">dedupe and idempotency contracts</a> cover how to read these results and the retry failures that sit next to drift in the same library.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
