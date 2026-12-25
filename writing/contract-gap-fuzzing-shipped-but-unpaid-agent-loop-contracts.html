@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipped but not paid, and every contract passed: contract gap fuzzing in agent-loop-contracts 0.5.0</title>
+<meta name="description" content="agent-loop-contracts 0.5.0 fuzzes seed states and trajectories against a forbidden-state oracle to find bad inputs every contract accepts. Seeded example: 300 candidates, 86 forbidden, only 37 blocked by a balance-only contract set, 1 gap shrunk to a two-key reproducer, and 86 of 86 blocked once the missing invariant is added. Seeded cases: 7 of 7 planted gaps detected, 0 false positives on 6 clean contract sets. 217 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Shipped but not paid, and every contract passed: contract gap fuzzing in agent-loop-contracts 0.5.0">
+<meta property="og:description" content="agent-loop-contracts 0.5.0 fuzzes seed states and trajectories against a forbidden-state oracle to find bad inputs every contract accepts. Seeded example: 300 candidates, 86 forbidden, only 37 blocked by a balance-only contract set, 1 gap shrunk to a two-key reproducer, and 86 of 86 blocked once the missing invariant is added. Seeded cases: 7 of 7 planted gaps detected, 0 false positives on 6 clean contract sets. 217 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Shipped but not paid, and every contract passed: contract gap fuzzing in agent-loop-contracts 0.5.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.5.0 fuzzes seed states and trajectories against a forbidden-state oracle to find bad inputs every contract accepts. Seeded example: 300 candidates, 86 forbidden, only 37 blocked by a balance-only contract set, 1 gap shrunk to a two-key reproducer, and 86 of 86 blocked once the missing invariant is added. Seeded cases: 7 of 7 planted gaps detected, 0 false positives on 6 clean contract sets. 217 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Shipped but not paid, and every contract passed: contract gap fuzzing in agent-loop-contracts 0.5.0", "description": "agent-loop-contracts 0.5.0 fuzzes seed states and trajectories against a forbidden-state oracle to find bad inputs every contract accepts. Seeded example: 300 candidates, 86 forbidden, only 37 blocked by a balance-only contract set, 1 gap shrunk to a two-key reproducer, and 86 of 86 blocked once the missing invariant is added. Seeded cases: 7 of 7 planted gaps detected, 0 false positives on 6 clean contract sets. 217 tests.", "url": "https://prateekkumbar4546.github.io/writing/contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "contract gap fuzzing", "fuzzing", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Shipped but not paid, and every contract passed: contract gap fuzzing in agent-loop-contracts 0.5.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.5.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the rule nobody wrote: the bad state your contract set waves through because no contract names it.</p>
+    <p>Contract coverage, which I wrote about in <a href="contract-coverage-vacuous-contracts-agent-loop-contracts.html">the 0.3.0 note</a>, asks whether each contract can fail near the inputs a suite produced. That still only audits the rules you have. A contract set that guards the balance and says nothing about shipping can have perfect coverage of its one rule while an order ships unpaid. Gap fuzzing in 0.5.0 asks the harder question: is there an input that should never be accepted, and that every contract accepts anyway?</p>
+    <h2>You supply the oracle, the fuzzer supplies the search</h2>
+    <p>The missing half is yours to name. You write an oracle for the bad states, and <code>fuzz_contracts</code> mutates seed states looking for candidates the oracle condemns but every contract accepts. Each such candidate is a contract gap, reported with a concrete reproducer instead of a warning that coverage might be thin.</p>
+<pre><code>from agent_loop_contracts import fuzz_contracts, non_negative
+
+report = fuzz_contracts(
+    [non_negative("balance")],
+    [{"balance": 50, "paid": True, "shipped": True}],
+    forbidden=lambda s: bool(s.get("shipped")) and not s.get("paid"),
+    iterations=300,
+)
+print(report.summary())</code></pre>
+    <p>Two deterministic phases run in order. Systematic single mutations come first: a key removed, a boolean flipped, a number pushed to a boundary, a string or container emptied or grown, a value swapped for None or another type, an unexpected key added. Then seeded random multi-mutations, one to three chained, run up to the candidate budget, which reaches gaps that need two changes at once. Same seed, same report. <code>fuzz_trajectory</code> does the same over record lists, dropping, duplicating, swapping, and renaming records, mutating arguments and resulting states, and blowing up token counts, so a repeated refund or a ship moved before its payment is reachable in one step.</p>
+    <p>Findings are shrunk before they are reported. Keys or records are removed and values simplified while the smaller input is still forbidden and still passes, so reproducers are 1-minimal for removal, and distinct shrunk gaps are reported once, up to <code>max_findings</code>. Grading mirrors the runner and never re-runs the step function, so fuzzing repeats no side effects. A warn-severity contract does not close a gap, because a warning would not have stopped the run either. An oracle that raises counts as an oracle error, never as a finding. The report separates forbidden candidates the contracts blocked from gaps they waved through, and says when the budget or the candidate space ran out.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/fuzz.py</code> for this note. With only the balance guarded, 300 candidates (22 systematic, 278 random) produced 86 forbidden states, and the contracts blocked just 37 of them. One distinct gap was reported, shrunk to a two-key reproducer, <code>{'balance': 0, 'shipped': 1}</code>, found by removing the <code>paid</code> key from the seed. The report also states plainly that the candidate budget was exhausted before the search finished.</p>
+    <p>Adding the missing paid-before-ship invariant and re-running the same 300 candidates blocks all 86 of 86 forbidden candidates, with no gap found. The wording matters: the report says that is evidence, not proof. Across the seeded cases, <code>evaluate_fuzzer</code> detects 7 of 7 planted gaps with 0 false positives on 6 clean contract sets. The full test suite is 217 tests, which I re-ran before writing this.</p>
+    <h2>What fuzzing does not prove</h2>
+    <p>Read the result honestly. The oracle is yours, so the fuzzer finds gaps relative to the bad states you named. It cannot name a bad state you did not think of, and that blind spot is exactly where the next missing rule lives. A bounded run that finds no gap is evidence with a stated budget, not a proof that the contract set is complete, and the report says when the budget ran out so you cannot mistake the two. The seeded numbers above are synthetic by construction: they show the fuzzer catches the classes it was built for, not how often real contract sets have gaps. Run it on your own seeds and your own oracle for numbers that mean anything.</p>
+    <p>The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">counterexample minimisation</a>, <a href="contract-coverage-vacuous-contracts-agent-loop-contracts.html">contract coverage</a>, and <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a> cover the runtime contracts, the failure shrinking, the vacuity probing, and the duplicate effect grading that sit either side of this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
