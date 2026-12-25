@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every state was legal and the loop went nowhere: stall and cycle detection in agent-loop-contracts 0.6.0</title>
+<meta name="description" content="agent-loop-contracts 0.6.0 detects agent loops cycling through legal states. Seeded example: an alternating search and summarise loop burns a 10,000 token budget over 20 steps, 9,000 tokens on steps returning to a state already stood in; adding no_state_cycle stops it at step 4 after 2,500 tokens charged. Seeded cases: 7 of 7 planted stalls detected, 0 false positives on 8 clean trajectories. 243 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/stall-cycle-detection-legal-states-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Every state was legal and the loop went nowhere: stall and cycle detection in agent-loop-contracts 0.6.0">
+<meta property="og:description" content="agent-loop-contracts 0.6.0 detects agent loops cycling through legal states. Seeded example: an alternating search and summarise loop burns a 10,000 token budget over 20 steps, 9,000 tokens on steps returning to a state already stood in; adding no_state_cycle stops it at step 4 after 2,500 tokens charged. Seeded cases: 7 of 7 planted stalls detected, 0 false positives on 8 clean trajectories. 243 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/stall-cycle-detection-legal-states-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every state was legal and the loop went nowhere: stall and cycle detection in agent-loop-contracts 0.6.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.6.0 detects agent loops cycling through legal states. Seeded example: an alternating search and summarise loop burns a 10,000 token budget over 20 steps, 9,000 tokens on steps returning to a state already stood in; adding no_state_cycle stops it at step 4 after 2,500 tokens charged. Seeded cases: 7 of 7 planted stalls detected, 0 false positives on 8 clean trajectories. 243 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Every state was legal and the loop went nowhere: stall and cycle detection in agent-loop-contracts 0.6.0", "description": "agent-loop-contracts 0.6.0 detects agent loops cycling through legal states. Seeded example: an alternating search and summarise loop burns a 10,000 token budget over 20 steps, 9,000 tokens on steps returning to a state already stood in; adding no_state_cycle stops it at step 4 after 2,500 tokens charged. Seeded cases: 7 of 7 planted stalls detected, 0 false positives on 8 clean trajectories. 243 tests.", "url": "https://prateekkumbar4546.github.io/writing/stall-cycle-detection-legal-states-agent-loop-contracts.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "stall detection", "cycle detection", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Every state was legal and the loop went nowhere: stall and cycle detection in agent-loop-contracts 0.6.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.6.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the loop failure that breaks no rule: search, summarise, search, summarise, until the budget is gone.</p>
+    <p>The earlier contracts in this library grade states and tool order. A refund larger than the balance fails an invariant. A ship before a payment fails a trajectory rule. But a stalled loop can pass all of that. Every state it stands in is legal, every tool call is allowed, no tool runs twice in a row, and the run still makes no progress. The budget governor eventually ends it, which caps the damage only after the spend it was meant to prevent.</p>
+    <h2>Two cycle shapes, graded differently</h2>
+    <p>0.6.0 adds two trajectory contracts and one offline grader. <code>no_state_cycle</code> fingerprints each accepted state, with dict order ignored and types kept distinct, so 1, 1.0, True, and "1" are different states. It fails when one fingerprint stands more times than the allowance, which defaults to 2: one revisit for a retry or a backtrack is tolerated, and the third standing fails, whatever tools produced it. <code>ignore_keys</code> excludes volatile fields such as timestamps, which would otherwise make every state look new and hide the cycle.</p>
+    <p><code>no_tool_cycle</code> covers the case where the state keeps changing while the behaviour repeats, for example a scratchpad that grows while draft and critique alternate. It fails when a tool sequence of period 2 to 4 repeats consecutively at least 3 times. On its own a tool cycle is only a warning in the offline report, because iterative refinement is legitimate. Name a <code>progress_key</code> and it becomes an error when that key does not move across the cycle, and info when it does. Period 1 is excluded by default, since one tool in a row is what <code>no_repeated_tool</code> already covers, and polling and batch work do it legitimately.</p>
+<pre><code>from agent_loop_contracts import detect_stalls, no_state_cycle, no_tool_cycle
+
+trajectory_contracts = [
+    no_state_cycle(),                          # same state 3rd time fails
+    no_state_cycle(ignore_keys=["ts"]),        # timestamps hide cycles
+    no_tool_cycle(progress_key="score"),       # draft/critique, score stuck
+]
+print(detect_stalls(result).summary())         # grade a recorded run</code></pre>
+    <p><code>detect_stalls</code> grades a recorded run, trace, or record list without re-running anything, so it repeats no side effects. The report carries distinct states, novelty rate, the longest run with no new state, and the spend that landed on steps returning to a state the run had already stood in. Denied, violated, and errored steps are excluded by default, since their state never stood. The CLI grades trace files the same way, with <code>--ignore-keys</code>, <code>--progress-key</code>, <code>--max-repeats</code>, and <code>--json</code> options, and exit code 1 when the run is stalled.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/stall.py</code> for this note. The example agent alternates search and summarise at 500 tokens a step, under a 10,000 token budget, with only a repetition contract watching. No tool runs twice in a row, so that contract sees nothing. The run ends as <code>budget_denied</code> after 20 accepted steps and the full 10,000 tokens. Grading that recorded run offline reports 2 distinct states, a novelty rate of 10%, 18 repeat steps, 9,000 tokens spent on steps returning to a state already stood in, and a longest run of 18 steps with no new state. Two state cycle errors and one tool cycle warning name the period 2 pattern.</p>
+    <p>Adding <code>no_state_cycle()</code> to the same loop stops it at step 4, the step where a state stands for the third time, with 2,500 tokens charged and the last verified checkpoint restored. Against the 10,000 tokens the unguarded run burned, that is 7,500 tokens not spent in this synthetic example, and the stop happens at the step that confirms the cycle rather than at the budget wall.</p>
+    <table>
+      <tr><th>Run</th><th>Outcome</th><th>Steps</th><th>Tokens charged</th></tr>
+      <tr><td>Repetition contract only</td><td>budget_denied</td><td>20 accepted</td><td>10,000</td></tr>
+      <tr><td>State cycle contract added</td><td>violation at step 4</td><td>4 accepted</td><td>2,500</td></tr>
+    </table>
+    <p>Across the seeded cases, <code>evaluate_stall_detector</code> detects 7 of 7 planted stalls with 0 false positives on 8 clean trajectories. The planted set covers a self-loop, an oscillation, a three-cycle, a tool cycle with a stagnant progress key, progress followed by a stall, a cycle hidden by a timestamp, and a long stall. The clean set includes polling with an attempt counter, a single backtrack, a retry then success, and a refinement loop whose progress key moves. One clean case is a tool cycle with no progress key named: it draws a warning for review and is not counted as stalled, which is the designed behaviour, not a miss. The seeded fault benchmark also gains an alternating-loop scenario and now stands at 12 of 12 faulty scenarios detected and prevented, 0 of 6 clean false positives. The full test suite is 243 tests, which I re-ran before writing this.</p>
+    <h2>What a cycle does not prove</h2>
+    <p>Read the result honestly. A repeated state is evidence of a stall, not proof. Polling until a job finishes, retrying after a timeout, and backtracking in a search all revisit states on purpose, which is why the allowance, <code>ignore_keys</code>, and <code>progress_key</code> exist: name what progress means for your loop, or read warnings as findings to review. A cycle hidden in state kept outside the contracted dict is invisible here, and progress that no key records can make a working loop look stalled. The seeded numbers above are synthetic by construction: they show the detector catches the classes it was built for, not how often real loops stall, and the token saving is from a 500 token a step toy loop, not a production workload. Grade your own recorded traces for numbers that mean anything.</p>
+    <p>The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">counterexample minimisation</a>, <a href="contract-coverage-vacuous-contracts-agent-loop-contracts.html">contract coverage</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, and <a href="contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html">contract gap fuzzing</a> cover the runtime contracts, the failure shrinking, the vacuity probing, the duplicate effect grading, and the missing-rule search that sit either side of this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
