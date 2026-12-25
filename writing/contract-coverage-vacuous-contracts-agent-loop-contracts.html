@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 of 6 contracts could bite: contract coverage and vacuity probing in agent-loop-contracts 0.3.0</title>
+<meta name="description" content="agent-loop-contracts 0.3.0 reports which contracts a suite actually exercised, using perturbation probing to separate exercised rules from vacuous ones. Seeded example: 2 of 6 contracts exercised or violated (33%), 4 vacuous for four different reasons, 4 of 6 never checked on a budget-denied run, and an eval suite compiled from the broken run targeting 1 of 6 contracts.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/contract-coverage-vacuous-contracts-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="2 of 6 contracts could bite: contract coverage and vacuity probing in agent-loop-contracts 0.3.0">
+<meta property="og:description" content="agent-loop-contracts 0.3.0 reports which contracts a suite actually exercised, using perturbation probing to separate exercised rules from vacuous ones. Seeded example: 2 of 6 contracts exercised or violated (33%), 4 vacuous for four different reasons, 4 of 6 never checked on a budget-denied run, and an eval suite compiled from the broken run targeting 1 of 6 contracts.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/contract-coverage-vacuous-contracts-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2 of 6 contracts could bite: contract coverage and vacuity probing in agent-loop-contracts 0.3.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.3.0 reports which contracts a suite actually exercised, using perturbation probing to separate exercised rules from vacuous ones. Seeded example: 2 of 6 contracts exercised or violated (33%), 4 vacuous for four different reasons, 4 of 6 never checked on a budget-denied run, and an eval suite compiled from the broken run targeting 1 of 6 contracts.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "2 of 6 contracts could bite: contract coverage and vacuity probing in agent-loop-contracts 0.3.0", "description": "agent-loop-contracts 0.3.0 reports which contracts a suite actually exercised, using perturbation probing to separate exercised rules from vacuous ones. Seeded example: 2 of 6 contracts exercised or violated (33%), 4 vacuous for four different reasons, 4 of 6 never checked on a budget-denied run, and an eval suite compiled from the broken run targeting 1 of 6 contracts.", "url": "https://prateekkumbar4546.github.io/writing/contract-coverage-vacuous-contracts-agent-loop-contracts.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "contract coverage", "vacuity probing", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>2 of 6 contracts could bite: contract coverage and vacuity probing in agent-loop-contracts 0.3.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.3.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a quieter failure than a broken contract: a contract that passes because nothing ever gave it a chance to fail.</p>
+    <p>A green contract suite feels like evidence. Often it is only evidence that the runs were easy. A ship-before-pay rule in a suite where nothing ships, a step limit of 50 on three step runs, a receipt rule keyed on a flag the state never carries, and a plain tautology all report the same green as a rule that held under pressure. Coverage reporting in 0.3.0 grades recorded traces against a contract set and separates those cases, so the green has to say which kind it is.</p>
+    <h2>Five statuses, not one pass rate</h2>
+    <p>Each contract gets one status across the traces you hand it:</p>
+    <table>
+      <tr><th>Status</th><th>Meaning</th></tr>
+      <tr><td><code>violated</code></td><td>Checked, and failed at least once. It fired.</td></tr>
+      <tr><td><code>exercised</code></td><td>Checked, never failed, but a one-step perturbation of a checked input makes it fail. The suite reached states where the contract could bite, and it held.</td></tr>
+      <tr><td><code>vacuous</code></td><td>Checked, never failed, and no one-step perturbation of any checked input makes it fail.</td></tr>
+      <tr><td><code>passed</code></td><td>Checked and never failed, sensitivity unknown because probing was disabled or the probe budget ran out.</td></tr>
+      <tr><td><code>never_checked</code></td><td>The predicate was never invoked, for example a postcondition in runs where the budget governor denied every step before grading.</td></tr>
+    </table>
+<pre><code>from agent_loop_contracts import contract_coverage, suite_coverage
+
+report = contract_coverage(contracts, [run_a, run_b], trajectory_contracts)
+print(report.summary())
+print(suite_coverage(cases, contracts, trajectory_contracts).summary())</code></pre>
+    <h2>Perturbation probing is the vacuity test</h2>
+    <p>Counting checks cannot tell an exercised rule from a vacuous one, because both were invoked and both passed. So the reporter perturbs the checked inputs one step at a time and asks whether the contract can fail near where the suite actually went. Checked states are varied one key at a time: a key removed, a boolean flipped, a number pushed negative or very large, a container emptied or grown, an unexpected key added. Checked trajectory prefixes are varied one record at a time: a record dropped, duplicated, renamed to another tool the run used, charged a huge token count, or its state perturbed. If some perturbation fails, the contract is exercised. If none can, the passes were vacuous.</p>
+    <p>Grading mirrors the runner and never re-runs the step function, so the report is deterministic and repeats no side effects. Denied and errored steps were never graded past their preconditions, so their postconditions and trajectory contracts do not count as checked. That detail is what makes <code>never_checked</code> visible instead of letting a budget-denied run inflate the denominator.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>The seeded example in <code>examples/coverage.py</code> runs six contracts over a broken run and a clean run. I re-ran it for this note. It reports 2 of 6 contracts exercised or violated (33%), with 6 of 6 checked across 2 traces and 3 records. The balance rule is violated, the account id rule is exercised, and four contracts are vacuous for four different reasons: a tautology, a receipt rule whose guard key no state carries, a ship-before-pay rule where nothing ships, and a step limit of 50 that three step runs never approach. The probe counts are part of the output, for example 36 probes with no failure for the tautology and 53 each for the two trajectory rules, so a vacuous verdict shows how hard it looked.</p>
+    <p>Over one budget-denied run, 4 of the 6 contracts are never checked at all, and only 1 of 6 is exercised or violated (17%). The eval suite compiled from the broken run targets 1 of 6 contracts (17%) with 1 case, and <code>suite_coverage</code> names the five untargeted contracts. That last check runs the other way as well: a case name matching no current contract means the suite was compiled against a rule that has since been renamed or removed, which is a stale eval waiting to pass for the wrong reason.</p>
+    <h2>What probing does not prove</h2>
+    <p>Read the statuses honestly. Probing shows a contract can fail near the checked inputs. It does not prove a guarded rule engaged. A receipt rule guarded by a <code>charged</code> flag that is present but always false probes as exercised, because flipping the flag is a one-key perturbation, even though no run ever charged anything. A guard key absent from every checked state cannot be flipped, so that case does report vacuous. Treat vacuous and never_checked as findings and exercised as a floor, not a guarantee. The seeded numbers above are from the synthetic scenario in the example, not from a real workload, and the full test suite at the current release is 191 tests, which I re-ran before writing this. Run the reporter on your own traces for numbers that mean anything.</p>
+    <p>The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">counterexample minimisation</a>, and <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a> cover the runtime contracts, the failure shrinking, and the duplicate effect grading that sit either side of this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
