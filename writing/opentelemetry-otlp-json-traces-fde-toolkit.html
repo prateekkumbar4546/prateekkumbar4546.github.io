@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your traces already exist, they are just in OTLP: the OpenTelemetry adapter in fde-toolkit 0.2.0</title>
+<meta name="description" content="fde-toolkit 0.2.0 converts OpenTelemetry OTLP JSON exports into trace records using GenAI semantic convention attributes, so existing instrumentation feeds the priced trace summarizer with no vendor SDK. Synthetic check: 4 spans in, 2 traces kept, 1 non-GenAI span skipped, 1 malformed span counted, never silent. 76 tests, up from 67.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/opentelemetry-otlp-json-traces-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Your traces already exist, they are just in OTLP: the OpenTelemetry adapter in fde-toolkit 0.2.0">
+<meta property="og:description" content="fde-toolkit 0.2.0 converts OpenTelemetry OTLP JSON exports into trace records using GenAI semantic convention attributes, so existing instrumentation feeds the priced trace summarizer with no vendor SDK. Synthetic check: 4 spans in, 2 traces kept, 1 non-GenAI span skipped, 1 malformed span counted, never silent. 76 tests, up from 67.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/opentelemetry-otlp-json-traces-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Your traces already exist, they are just in OTLP: the OpenTelemetry adapter in fde-toolkit 0.2.0">
+<meta name="twitter:description" content="fde-toolkit 0.2.0 converts OpenTelemetry OTLP JSON exports into trace records using GenAI semantic convention attributes, so existing instrumentation feeds the priced trace summarizer with no vendor SDK. Synthetic check: 4 spans in, 2 traces kept, 1 non-GenAI span skipped, 1 malformed span counted, never silent. 76 tests, up from 67.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Your traces already exist, they are just in OTLP: the OpenTelemetry adapter in fde-toolkit 0.2.0", "description": "fde-toolkit 0.2.0 converts OpenTelemetry OTLP JSON exports into trace records using GenAI semantic convention attributes, so existing instrumentation feeds the priced trace summarizer with no vendor SDK. Synthetic check: 4 spans in, 2 traces kept, 1 non-GenAI span skipped, 1 malformed span counted, never silent. 76 tests, up from 67.", "url": "https://prateekkumbar4546.github.io/writing/opentelemetry-otlp-json-traces-fde-toolkit.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "jobTitle": ["GenAI Engineer", "Forward Deployed Engineer", "Senior Data Scientist"], "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["OpenTelemetry", "OTLP", "GenAI observability", "LLM traces", "forward deployed engineering", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Your traces already exist, they are just in OTLP: the OpenTelemetry adapter in fde-toolkit 0.2.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.2.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a deployment detail that decides whether observability numbers exist at all: getting the traces the customer already emits into a shape you can price and group.</p>
+    <p>The <a href="fde-eval-gates-rag-prompt-observability.html">0.1.0 note</a> covered the trace summarizer in fde-toolkit: latency percentiles, cost, tokens, and error rate, grouped by model, prompt, prompt version, operation, or status. It read a JSON lines file in its own shape. That is fine for a demo and awkward on a customer site, where the application is usually already instrumented with OpenTelemetry and nobody wants a second, parallel logging format just so a review tool can read it. Version 0.2.0 closes that gap with an adapter, <code>fde_toolkit.otel</code>, that converts OTLP JSON exports into the same trace records the summarizer already consumes. Standard library only, no vendor SDK, no API keys.</p>
+    <h2>What the adapter reads</h2>
+    <p>The input is the <code>resourceSpans</code> shape produced by the OpenTelemetry collector file exporter and most SDK JSON exporters. GenAI semantic convention attributes do the mapping: <code>gen_ai.response.model</code> wins over <code>gen_ai.request.model</code> when both are present, <code>gen_ai.operation.name</code> names the operation, and <code>gen_ai.usage.input_tokens</code> and <code>gen_ai.usage.output_tokens</code> carry the token counts, with the older prompt and completion token spellings accepted too. Span start and end times become latency, the status code and any exception event become status and error type, and the service name from the resource attributes rides along in metadata with the span and parent span ids. If a span carries a cost attribute it is kept; otherwise cost still comes from a price table you supply, and unpriced traces are counted, never treated as free.</p>
+<pre><code>from fde_toolkit.otel import load_traces_otlp
+from fde_toolkit.traces import summarize_traces
+
+report = load_traces_otlp("traces-otlp.json")
+summary = summarize_traces(report["traces"], group_by=("model", "prompt"))
+print(report["skipped_non_genai"], report["skipped_malformed"])</code></pre>
+    <h2>Dropped spans are counted, never silent</h2>
+    <p>Two kinds of span do not become traces, and both are reported instead of quietly vanishing. A span with no model attribute cannot be grouped by model, so it is skipped by default and counted in <code>skipped_non_genai</code>; pass <code>include_non_genai=True</code> to keep such spans under their span name when you want the database and HTTP spans in the same summary. A malformed span, for example one missing its end time or ending before it starts, raises an error naming its position in the payload, down to the resource, scope, and span index. If you would rather convert what you can, <code>skip_malformed=True</code> counts those spans in <code>skipped_malformed</code> and carries on. Either way, the counts are in the report, so a summary built on half the export cannot pretend it saw all of it.</p>
+    <h2>A small synthetic check, with its numbers</h2>
+    <p>I ran a synthetic four-span payload through the adapter for this note: two model spans, one plain database span with no model attribute, and one span missing its end time. With malformed spans counted rather than raised, the result was 2 traces kept, 1 skipped as non-GenAI, and 1 counted as malformed. The kept traces mapped to 250 ms and 400 ms of latency with 120 input and 45 output tokens each; the second carried an error status with the exception type from its event, and the summary over the pair reported 2 traces, 1 error, and a p95 latency of 400 ms. Without the skip flag, the same payload raised an error pointing at the fourth span by position. These numbers are synthetic and only prove the mapping mechanics. They say nothing about any real workload, and the test suite is the stronger evidence: 9 new adapter tests, 76 tests in total, up from 67 in 0.1.0, all passing when I re-ran them for this note.</p>
+    <h2>What this does not do</h2>
+    <p>Read the limits plainly. This is an OTLP JSON reader, not a collector: it does not receive live telemetry, speak the protobuf encoding, or sample, batch, or retry anything. It reads the attributes listed above and keeps the rest as metadata, so a deployment that invents its own attribute names for model or tokens will need those names mapped before the numbers mean anything. Latency is span duration, which includes whatever the span wrapped, not just model time. And the summary downstream still only prices what you give it a price for. What 0.2.0 does is remove one excuse: if the customer already emits OpenTelemetry spans, the priced, grouped trace review from 0.1.0 now starts from that export instead of from a new logging format.</p>
+    <p>Related notes: <a href="fde-eval-gates-rag-prompt-observability.html">FDE eval gates in fde-toolkit 0.1.0</a> for the RAG eval, prompt registry, and readiness gates around this adapter, and <a href="agent-eval-harness-graders-trajectory-cost-gates.html">grading trajectories and cost in an eval harness</a> for the offline side of the same numbers. Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
