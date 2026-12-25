@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pass@3 is 1.000, pass^3 is 0.100: capability is not reliability in agent-eval-harness 0.3.0</title>
+<meta name="description" content="agent-eval-harness 0.3.0 reports pass@k and pass^k from repeated attempts, with the observed cost attached. On the synthetic smoke suite a sometimes-right example scores pass@3 1.000 and pass^3 0.100, so a lucky sample cannot be quoted as a reliable system.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="pass@3 is 1.000, pass^3 is 0.100: capability is not reliability in agent-eval-harness 0.3.0">
+<meta property="og:description" content="agent-eval-harness 0.3.0 reports pass@k and pass^k from repeated attempts, with the observed cost attached. On the synthetic smoke suite a sometimes-right example scores pass@3 1.000 and pass^3 0.100, so a lucky sample cannot be quoted as a reliable system.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="pass@3 is 1.000, pass^3 is 0.100: capability is not reliability in agent-eval-harness 0.3.0">
+<meta name="twitter:description" content="agent-eval-harness 0.3.0 reports pass@k and pass^k from repeated attempts, with the observed cost attached. On the synthetic smoke suite a sometimes-right example scores pass@3 1.000 and pass^3 0.100, so a lucky sample cannot be quoted as a reliable system.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "pass@3 is 1.000, pass^3 is 0.100: capability is not reliability in agent-eval-harness 0.3.0", "description": "agent-eval-harness 0.3.0 reports pass@k and pass^k from repeated attempts, with the observed cost attached. On the synthetic smoke suite a sometimes-right example scores pass@3 1.000 and pass^3 0.100, so a lucky sample cannot be quoted as a reliable system.", "url": "https://prateekkumbar4546.github.io/writing/agent-eval-pass-at-k-pass-pow-k-capability-reliability.html", "datePublished": "2026-12-24", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evaluation", "pass@k", "pass^k", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>pass@3 is 1.000, pass^3 is 0.100: capability is not reliability in agent-eval-harness 0.3.0</h1>
+    <p class="meta">December 24, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.3.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this is the eval question I keep coming back to in deployment work: can it do the task at all, and will it do it every time?</p>
+    <p>A single pass rate answers neither question cleanly. Give an agent k attempts and count any success, and you measure capability: pass@k. Run it k times in production and require every run to pass, and you measure reliability: pass^k. Version 0.3.0 of agent-eval-harness reports both from repeated attempts, plain and weighted by task weight, with the tasks solved at least once, always passed, and never passed named, and the observed cost of all attempts attached to the estimate.</p>
+    <h2>The demo number, with its label</h2>
+    <p>The bundled demo gained a deterministic sometimes-right example agent that passes 3 of 5 attempts per task on the 15 task smoke suite. It is synthetic, rule based, with reported costs baked into the example code. It is not a measurement of any model or provider. Real output from the demo, reproduced for this note:</p>
+<pre><code>sometimes on smoke v1: 5 attempts per task, 15 tasks
+  mean pass rate 0.600 (solved at least once: 15, always passed: 0, never passed: 0)
+  k=1: pass@1 0.600 (weighted 0.600), pass^1 0.600 (weighted 0.600)
+  k=3: pass@3 1.000 (weighted 1.000), pass^3 0.100 (weighted 0.100)
+  k=5: pass@5 1.000 (weighted 1.000), pass^5 0.000 (weighted 0.000)
+  observed cost $0.0009 for all attempts ($0.0002 per run)</code></pre>
+    <p>Read that as a deployment decision. With three tries and a checker that can pick the good answer, this agent solves everything in the suite. Run it three times unattended and all three runs pass only a tenth of the time. Both statements are true about the same agent on the same tasks. Quoting only pass@3 is how a lucky sample gets sold as a reliable system, and quoting only the 0.600 mean hides that retries plus verification would close the gap. The cost line matters for the same reason: a pass@5 bought with five attempts is a different product decision than a pass@1, so the summary also reports cost per task solved at least once.</p>
+    <h2>How the estimate is computed</h2>
+    <p>With n attempts at a task and c passes, the estimators are the standard combinatorial ones: pass@k = 1 - C(n-c, k) / C(n, k) and pass^k = C(c, k) / C(n, k), averaged over tasks. They use every attempt instead of splitting n attempts into disjoint groups of k and discarding the remainder, and they are computed as a product of fractions so large n cannot overflow. Two guardrails are deliberate. A task that never passed earns no pass@k credit for being retried in the estimator. And k larger than the attempts actually run is an error, never an extrapolation: five attempts say nothing direct about pass@10.</p>
+    <p>The <code>sample</code> command runs a suite n times per task and returns every attempt report for audit. The <code>passk</code> command computes the same summary from saved repeated runs, and it refuses to mix runs whose suite name, version, or task set differ. That refusal is the point. Sampling numbers computed across different suites look precise and mean nothing.</p>
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.3.0 shipped with 203 tests, standard library only, and the seeded-fault benchmark grew to 34 faults. The three new faults are the failure modes of this feature itself: a lucky pass presented as reliable, a never passing task credited by retries, and pass@k extrapolated past the attempts run. Current result: 34 of 34 caught, verified by running the test suite, the benchmark, and the demo for this note.</p>
+    <p>The limits are stated in the README and they bind here too. The estimators treat attempts as independent draws at a fixed per task pass probability. Shared state between attempts, retries that change the prompt, or an agent that adapts between attempts break that assumption, and the number should say so next to itself when they do. The smoke suite is 15 synthetic tasks, so these figures demonstrate the reporting, not the quality of any real agent. A suite that does not resemble production traffic gives precise pass@k and pass^k values for the wrong distribution. The earlier notes on <a href="agent-eval-statistical-comparison-one-flip.html">statistical comparison between runs</a> and <a href="agent-eval-harness-graders-trajectory-cost-gates.html">grading the trajectory and the bill</a> cover the comparison and grading layers this builds on, and <a href="fde-eval-gates-rag-prompt-observability.html">FDE eval gates</a> covers where numbers like these sit in a customer deployment.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -139,7 +139,7 @@ footer{border-top:1px solid var(--line)}
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a></h4>
-        <p>Evals for agents that fail loudly. Grades the answer, tool calls, trajectory, and output contract, accounts for cost and latency, and gates regressions against a baseline run. Version 0.2.0 adds statistical comparison (Wilson intervals, paired bootstrap, exact McNemar) and flaky-task stability, so one flipped task reads as inconclusive, not a regression. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 31 of 31. 177 tests.</p>
+        <p>Evals for agents that fail loudly. Grades the answer, tool calls, trajectory, and output contract, accounts for cost and latency, and gates regressions against a baseline run. Version 0.3.0 adds pass@k and pass^k sampling, so capability and reliability are reported as different numbers with the observed cost attached. Version 0.2.0 added statistical comparison (Wilson intervals, paired bootstrap, exact McNemar) and flaky-task stability. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 34 of 34. 203 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Agent evals</span><span class="tag">CI gates</span></div>
       </li>
       <li class="project">
@@ -158,7 +158,7 @@ footer{border-top:1px solid var(--line)}
     <ul class="projects">
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/holds">holds</a></h4>
-        <p>Contracts for Python data code, the layer under the agent work. Prove a function within stated bounds, or get the counterexample. Verdicts are graded by evidence, so a bounded proof, a seeded search, and a vacuous contract are never reported as the same thing. Version 0.14.0 adds cross-field implication contracts (delivered implies a delivery time, a refund no larger than the amount paid). 304 tests, 33 of 33 seeded faults caught.</p>
+        <p>Contracts for Python data code, the layer under the agent work. Prove a function within stated bounds, or get the counterexample. Verdicts are graded by evidence, so a bounded proof, a seeded search, and a vacuous contract are never reported as the same thing. Version 0.15.0 adds interval overlap and coverage gap contracts (no double-booked room, no two prices in force on one day, no unpriced day past a stated gap). 330 tests, 36 of 36 seeded faults caught.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Contracts</span><span class="tag">Verification</span></div>
       </li>
     </ul>
@@ -219,6 +219,11 @@ footer{border-top:1px solid var(--line)}
     <h2 id="writing-h">Writing</h2>
     <p class="sub">Notes from building the projects above, with the limits stated next to the results. <a href="writing/">All writing</a>.</p>
     <ul class="projects">
+      <li class="project">
+        <h3><a href="writing/agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">pass@3 is 1.000, pass^3 is 0.100: capability is not reliability in agent-eval-harness 0.3.0</a></h3>
+        <p>agent-eval-harness 0.3.0 reports pass@k and pass^k from repeated attempts, with observed cost attached. Synthetic smoke suite: a sometimes-right example scores pass@3 1.000 and pass^3 0.100. 203 tests, seeded faults 34 of 34. December 24, 2026.</p>
+        <div class="tags"><span class="tag">GenAI</span><span class="tag">Evals</span><span class="tag">Reliability</span></div>
+      </li>
       <li class="project">
         <h3><a href="writing/agent-eval-statistical-comparison-one-flip.html">One flipped task is not a regression: statistical comparison in agent-eval-harness 0.2.0</a></h3>
         <p>Wilson intervals, a paired bootstrap over tasks, and an exact McNemar test around the pass rate delta, plus repeated-run stability that names flaky tasks. 177 tests, seeded faults 31 of 31. December 24, 2026.</p>
