@@ -133,6 +133,11 @@ footer{border-top:1px solid var(--line)}
     <h3 class="group">Flagship GenAI: agents, evals, deployment</h3>
     <ul class="projects">
       <li class="project">
+        <h3><a href="writing/exactly-once-effects-rollback-cannot-uncharge-a-card.html">Rollback cannot uncharge a card: exactly-once effect contracts in agent-loop-contracts 0.4.0</a></h3>
+        <p>agent-loop-contracts 0.4.0 adds exactly-once effect contracts for retried tool calls, with offline ledger grading and replay safety. Seeded idempotency eval: 8 of 8 planted faults detected, 0 of 8 clean false positives. Duplicate-charge benchmark: 11 of 11 detected and prevented, verified rollback 11 of 11, 0 of 5 clean false positives. 191 tests. December 25, 2026.</p>
+        <div class="tags"><span class="tag">GenAI</span><span class="tag">Evals</span><span class="tag">Reliability</span></div>
+      </li>
+      <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a></h4>
         <p>Contract-graded agent loops. Every step is graded against preconditions, postconditions, invariants, trajectory rules, and a budget governor before it stands. A failing step rolls back to the last verified checkpoint, and the failure trace compiles into a regression eval. Synthetic seeded benchmark: 10 of 10 harms prevented, rollback verified 10 of 10, 0 of 4 false positives on clean agents. 104 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Agent loops</span><span class="tag">Contracts</span><span class="tag">Guardrails</span></div>

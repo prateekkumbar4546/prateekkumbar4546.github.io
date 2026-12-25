@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollback cannot uncharge a card: exactly-once effect contracts in agent-loop-contracts 0.4.0</title>
+<meta name="description" content="agent-loop-contracts 0.4.0 adds exactly-once effect contracts for retried tool calls. Seeded idempotency eval: 8 of 8 planted faults detected, 0 of 8 false positives on clean cases. Duplicate-charge benchmark: 11 of 11 faulty cases detected and harm prevented, verified rollback 11 of 11, 0 of 5 clean false positives.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/exactly-once-effects-rollback-cannot-uncharge-a-card.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Rollback cannot uncharge a card: exactly-once effect contracts in agent-loop-contracts 0.4.0">
+<meta property="og:description" content="agent-loop-contracts 0.4.0 adds exactly-once effect contracts for retried tool calls. Seeded idempotency eval: 8 of 8 planted faults detected, 0 of 8 false positives on clean cases. Duplicate-charge benchmark: 11 of 11 faulty cases detected and harm prevented, verified rollback 11 of 11, 0 of 5 clean false positives.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/exactly-once-effects-rollback-cannot-uncharge-a-card.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Rollback cannot uncharge a card: exactly-once effect contracts in agent-loop-contracts 0.4.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.4.0 adds exactly-once effect contracts for retried tool calls. Seeded idempotency eval: 8 of 8 planted faults detected, 0 of 8 false positives on clean cases. Duplicate-charge benchmark: 11 of 11 faulty cases detected and harm prevented, verified rollback 11 of 11, 0 of 5 clean false positives.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Rollback cannot uncharge a card: exactly-once effect contracts in agent-loop-contracts 0.4.0", "description": "agent-loop-contracts 0.4.0 adds exactly-once effect contracts for retried tool calls. Seeded idempotency eval: 8 of 8 planted faults detected, 0 of 8 false positives on clean cases. Duplicate-charge benchmark: 11 of 11 faulty cases detected and harm prevented, verified rollback 11 of 11, 0 of 5 clean false positives.", "url": "https://prateekkumbar4546.github.io/writing/exactly-once-effects-rollback-cannot-uncharge-a-card.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "exactly-once effects", "idempotency", "idempotency keys", "replay safety", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Rollback cannot uncharge a card: exactly-once effect contracts in agent-loop-contracts 0.4.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.4.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the failure that state rollback cannot fix: the same good effect applied twice.</p>
+    <p>Earlier versions of agent-loop-contracts grade every step of a loop against contracts and roll a failing step back to a verified checkpoint. That restores local state. It cannot uncharge a card, unsend an email, or unship a parcel. The expensive version of a retry is not a wrong answer. It is a correct charge issued twice because the first attempt timed out, the loop retried, and nothing in the trace said whether the second call was a retry of one logical operation or a second intended effect. Version 0.4.0 adds exactly-once effect contracts, so that question is graded from the recorded calls instead of argued about after the invoice arrives.</p>
+    <h2>The contract</h2>
+    <p>Two trajectory contracts cover the common shapes. <code>exactly_once(tool)</code> grades one tool: an idempotency key is required and repeats are violations, unless the tool is declared key-aware, meaning the server dedupes by key and a same-key retry is safe. <code>idempotent_effects(tools)</code> applies the same grading across a set of tools. The key rides in the step arguments, for example <code>args={"amount": 50, "idempotency_key": "pay-1"}</code>.</p>
+<pre><code>from agent_loop_contracts import exactly_once, idempotent_effects
+
+trajectory_contracts = [
+    exactly_once("charge"),                     # key required, no repeats
+    exactly_once("send_email", key_aware=True), # server dedupes by key
+    idempotent_effects(["ship", "refund"], require_key=True),
+]</code></pre>
+    <p>The distinction the key buys is intent. The same arguments under different keys are two intended effects and pass, because two customers can legitimately be charged the same amount. The same key with the same arguments is one logical operation seen twice, and whether that is safe depends entirely on whether the server dedupes by key. Effects are fingerprinted from tool and arguments with dict order ignored and types kept distinct, so <code>1</code>, <code>1.0</code>, <code>True</code>, and <code>"1"</code> do not collapse into one fingerprint. Volatile fields such as timestamps or attempt counters can be named in <code>ignore_fields</code> so a retry that differs only there still matches.</p>
+    <h2>Five findings, not one boolean</h2>
+    <p>A single pass or fail would hide the fix, because each duplicate shape needs a different repair. The ledger reports five finding kinds:</p>
+    <table>
+      <tr><th>Finding</th><th>What happened</th><th>The fix it points at</th></tr>
+      <tr><td><code>duplicate_effect</code></td><td>Same key and arguments again, on a tool that does not dedupe by key. The effect applied twice.</td><td>Make the server key-aware, or stop the retry from re-issuing.</td></tr>
+      <tr><td><code>key_reuse_conflict</code></td><td>One key reused with different arguments. A key names one logical operation, so this is an error whether the tool is key-aware or not.</td><td>Fix key generation. Two operations are sharing a name.</td></tr>
+      <tr><td><code>duplicate_args</code></td><td>Same tool and arguments again with no key, so a retry cannot be told from a second intended effect.</td><td>Add keys, or set <code>duplicate_args="warn"</code> or <code>"ignore"</code> where identical unkeyed calls are legitimate.</td></tr>
+      <tr><td><code>missing_key</code></td><td>A tool that requires a key ran without one.</td><td>Key the call before it leaves the loop.</td></tr>
+      <tr><td><code>safe_retry</code></td><td>Same key and arguments on a key-aware tool. Recorded for visibility, never an error.</td><td>None. This is the retry working as designed.</td></tr>
+    </table>
+    <p>The <code>safe_retry</code> row matters as much as the errors. A checker that flags every repeat trains people to ignore it, and retries after timeouts are normal behaviour on a key-aware API. Recording the safe case keeps the ledger complete without crying wolf.</p>
+    <h2>Offline grading and the stricter replay question</h2>
+    <p>Contracts grade a live loop. Two helpers grade records after the fact, without re-running anything. <code>effect_ledger()</code> takes a recorded run, trace, or raw record list and reports the findings above, which makes it usable on traces captured before the contract existed. <code>replay_safety()</code> answers a stricter question: could this trace be replayed without repeating an effect? That needs every effect keyed and every tool key-aware, because replaying an unkeyed effect repeats it even if it ran exactly once the first time. A trace can pass the ledger and still fail replay safety, and that gap is exactly the one that bites during incident recovery, when replaying a trace feels like the safe move.</p>
+<pre><code>from agent_loop_contracts import effect_ledger, replay_safety
+
+print(effect_ledger(result, tools=["charge"]).summary())
+print(replay_safety(result, tools=["charge"],
+                    key_aware_tools=["charge"]).summary())</code></pre>
+    <p>Denied, violated, and errored steps are excluded by default, since their state never stood. When a violated step may still have fired its external effect before failing, <code>include_statuses</code> brings those steps back into the ledger. The CLI grades trace files the same way: <code>agent-loop-contracts effects trace.json --tools charge --require-key</code>, with <code>--replay</code> and <code>--json</code> options and exit code 1 on error findings, so the check can sit in CI next to the trace artifacts.</p>
+    <h2>What was tested, and what it does not show</h2>
+    <p>The test suite grew from 156 to 191 tests in this release. Two seeded evaluations carry the numbers, and both are synthetic with planted faults. The seeded idempotency eval detects 8 of 8 planted faults, covering shapes such as a double charge, key reuse with a different amount, a duplicate email, and a missing key, with 0 of 8 false positives on clean cases. The duplicate-charge benchmark scenario detects and prevents harm in 11 of 11 faulty cases, with verified rollback in 11 of 11 and 0 of 5 false positives on clean cases. Planted faults show the checker catches the classes it was built for. They do not show how often real loops duplicate effects, and no production workload stands behind these numbers.</p>
+    <p>The limits are structural, not tuning. The ledger grades recorded calls, so a call a step made but did not record in its arguments is invisible to it. Declaring a tool key-aware is a trusted declaration: if the server does not actually dedupe by key, a duplicate becomes a <code>safe_retry</code> on paper only, and the contract will happily certify the double charge it was meant to catch. That declaration has to be verified against the real API, ideally with a deliberate same-key retry in a sandbox, before it is believed. And exactly-once here is a grading property over a trace, not a distributed systems guarantee. It detects and blocks the second application inside the loop. It does not make an external system transactional.</p>
+    <p>The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">counterexample minimisation</a>, and <a href="dedupe-and-idempotency-contracts-for-retried-pipelines.html">dedupe and idempotency contracts for retried pipelines</a> cover the runtime contracts, the failure shrinking, and the data pipeline version of this same problem.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
