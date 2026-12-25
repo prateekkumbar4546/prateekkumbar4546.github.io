@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 steps to 1: counterexample minimisation in agent-loop-contracts 0.2.0</title>
+<meta name="description" content="agent-loop-contracts 0.2.0 shrinks a failing trace to a verified 1-minimal reproducer. In the synthetic test scenario a 21 step trace with one bad refund shrinks to the single violating step, with state keys cut from 12 to 1 in 42 grading evaluations, without re-running the step function.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="21 steps to 1: counterexample minimisation in agent-loop-contracts 0.2.0">
+<meta property="og:description" content="agent-loop-contracts 0.2.0 shrinks a failing trace to a verified 1-minimal reproducer. In the synthetic test scenario a 21 step trace with one bad refund shrinks to the single violating step, with state keys cut from 12 to 1 in 42 grading evaluations, without re-running the step function.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="21 steps to 1: counterexample minimisation in agent-loop-contracts 0.2.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.2.0 shrinks a failing trace to a verified 1-minimal reproducer. In the synthetic test scenario a 21 step trace with one bad refund shrinks to the single violating step, with state keys cut from 12 to 1 in 42 grading evaluations, without re-running the step function.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "21 steps to 1: counterexample minimisation in agent-loop-contracts 0.2.0", "description": "agent-loop-contracts 0.2.0 shrinks a failing trace to a verified 1-minimal reproducer. In the synthetic test scenario a 21 step trace with one bad refund shrinks to the single violating step, with state keys cut from 12 to 1 in 42 grading evaluations, without re-running the step function.", "url": "https://prateekkumbar4546.github.io/writing/counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "counterexample minimisation", "delta debugging", "regression evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>21 steps to 1: counterexample minimisation in agent-loop-contracts 0.2.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.2.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the least glamorous part of deployment work: turning a long failing trace into a case small enough to debug.</p>
+    <p>Version 0.1.0 graded every step of an agent loop against contracts, rolled a failing step back to a verified checkpoint, and compiled the failure trace into a regression eval. That last step had a flaw. A trace with twenty clean steps and one bad refund compiles into an eval that carries all twenty clean steps with it, so the regression case is almost as hard to read as the original failure. Version 0.2.0 adds counterexample minimisation: shrink the failing trace to the smallest reproducer it can find, verify that removing anything else breaks the reproduction, and compile that into one small eval case.</p>
+    <h2>The scenario, with its label</h2>
+    <p>The test scenario is synthetic and deterministic, with no model involved. Twenty clean work steps update a progress counter and a note, then a refund step subtracts 150 from a balance of 100 and breaks a <code>non_negative(balance)</code> invariant. The state also carries an account id, a region, and a refunded flag that the failure does not need. Real output from running the minimiser on that trace for this note:</p>
+<pre><code>minimized 21 steps to 1 (95% removed), contracts non_negative(balance), reproduced: True, 1-minimal: True, evaluations: 42
+state keys on the violating step: 12 to 1
+surviving step: refund, state_after {'balance': -1}</code></pre>
+    <p>Three details in that output are the design. The balance shrank from -50 towards zero and stopped at -1, the smallest negative value the simplifier tried that still breaks the rule, so the reproducer shows the shape of the bug and not the size of one incident. The state keys went from 12 across the before and after states to 1, because the account id, region, note, and progress counter were all removable without losing the failure. And the whole shrink took 42 grading evaluations of recorded states. The step function is never re-run, so minimisation is deterministic and cannot repeat a side effect such as a second refund call. <code>compile_minimized</code> then turns the shrunk trace into a single regression eval case named for the contract it broke, starting from the minimized state.</p>
+    <h2>What counts as the same failure</h2>
+    <p>Shrinking is easy if any failure counts. It is only useful if the small case is the same bug. Reproduction here means the same failure signature: contract, phase, and message template must match an original violation, with numbers in the message normalised so a shrunk value still counts. Deleting the balance key also fails the contract, but that is a different bug wearing the same contract name, so it does not count as reproduction and the negative value is kept. The test suite pins that behaviour directly.</p>
+    <p>The shrink itself runs in two passes. Step removal, delta debugging style chunk removal followed by greedy single step removal, drops every step the failure does not need while preserving the order of the survivors. State shrinking then removes keys from the violating step and simplifies values, numbers towards zero, strings and containers towards empty, whenever the failure still reproduces. The passes alternate to a fixpoint, since shrinking state can make further steps removable. Trajectory rules keep what they need: in a monotonic progress test where the values run 1, 2, 3, 2, 4, the minimiser keeps the pair of steps where progress goes backwards and drops the rest, because one step alone cannot break a monotonicity rule.</p>
+    <p>Two guardrails keep the result honest. When a trace broke several rules, <code>contract_name</code> minimises for one rule at a time, so each small case names one bug instead of a bundle. And <code>max_evaluations</code> caps the grading work: a result that ran out of budget still reproduces, but reports <code>one_minimal</code> as false instead of claiming a proof it did not finish. The <code>evaluate_minimizer</code> helper runs the minimiser over labelled cases and counts failures instead of dropping them. In its test, three cases give two minimized, one failed and named, 15 original steps down to 2 minimized steps, a step reduction of 0.866667. A helper that silently dropped the failed case would flatter every number next to it.</p>
+    <h2>What was tested, and what it does not show</h2>
+    <p>Version 0.2.0 shipped with 25 new tests, 129 total, standard library only, verified by running the full suite and the scenario above for this note. The seeded fault benchmark from 0.1.0 is unchanged: 10 of 10 synthetic faults detected and prevented, 0 of 4 clean scenarios blocked. Those faults are planted and deterministic, so the benchmark shows the harness catches the classes of fault it was built for. It does not show how often real agents produce them.</p>
+    <p>The limits bind here too. 1-minimal is a local minimum: removing any single surviving step or state key stops the failure reproducing, which is not a proof that no smaller reproducer exists. Value simplification is best effort and sits outside that guarantee. Because minimisation grades recorded states and never re-runs the step function, a shrunk state is a grading reproducer, not a claim that the loop would reach that state from the initial state. Warn severity findings are not minimised, since they do not block a step and are not counterexamples. And the 21 to 1 figure is one synthetic scenario with one bad step at the end; a failure that genuinely needs twelve steps of setup will keep twelve steps, which is the correct answer, not a worse score. The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a> and the <a href="counterexample-leaderboard-40-seeded-faults.html">counterexample leaderboard</a> cover the runtime contracts and the seeded fault method this builds on.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
