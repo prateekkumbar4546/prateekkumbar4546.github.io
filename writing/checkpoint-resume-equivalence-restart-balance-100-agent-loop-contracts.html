@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The restart restored balance 100, the checkpoint said 60: checkpoint and resume contracts in agent-loop-contracts 0.11.0</title>
+<meta name="description" content="agent-loop-contracts 0.11.0 adds checkpoint and resume contracts: a resumed run is the same run. Seeded example: a restart restoring balance 100 instead of the checkpointed 60 rolls back at step 0, the exact resume stands, and the split run grades equivalent with 900 of 1,000 tokens counted across the restart. Seeded cases: 12 of 12 planted resume faults caught, 0 false positives on 12 clean near misses. Benchmark: 17 of 17 faulty scenarios detected, 0 false positives on 11 clean scenarios. 64 new tests, 482 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/checkpoint-resume-equivalence-restart-balance-100-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The restart restored balance 100, the checkpoint said 60: checkpoint and resume contracts in agent-loop-contracts 0.11.0">
+<meta property="og:description" content="agent-loop-contracts 0.11.0 adds checkpoint and resume contracts: a resumed run is the same run. Seeded example: a restart restoring balance 100 instead of the checkpointed 60 rolls back at step 0, the exact resume stands, and the split run grades equivalent with 900 of 1,000 tokens counted across the restart. Seeded cases: 12 of 12 planted resume faults caught, 0 false positives on 12 clean near misses. Benchmark: 17 of 17 faulty scenarios detected, 0 false positives on 11 clean scenarios. 64 new tests, 482 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/checkpoint-resume-equivalence-restart-balance-100-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The restart restored balance 100, the checkpoint said 60: checkpoint and resume contracts in agent-loop-contracts 0.11.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.11.0 adds checkpoint and resume contracts: a resumed run is the same run. Seeded example: a restart restoring balance 100 instead of the checkpointed 60 rolls back at step 0, the exact resume stands, and the split run grades equivalent with 900 of 1,000 tokens counted across the restart. Seeded cases: 12 of 12 planted resume faults caught, 0 false positives on 12 clean near misses. Benchmark: 17 of 17 faulty scenarios detected, 0 false positives on 11 clean scenarios. 64 new tests, 482 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The restart restored balance 100, the checkpoint said 60: checkpoint and resume contracts in agent-loop-contracts 0.11.0", "description": "agent-loop-contracts 0.11.0 adds checkpoint and resume contracts: a resumed run is the same run. Seeded example: a restart restoring balance 100 instead of the checkpointed 60 rolls back at step 0, the exact resume stands, and the split run grades equivalent with 900 of 1,000 tokens counted across the restart. Seeded cases: 12 of 12 planted resume faults caught, 0 false positives on 12 clean near misses. Benchmark: 17 of 17 faulty scenarios detected, 0 false positives on 11 clean scenarios. 64 new tests, 482 total.", "url": "https://prateekkumbar4546.github.io/writing/checkpoint-resume-equivalence-restart-balance-100-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["checkpoint and resume contracts", "resume equivalence", "idempotency", "budget carryover", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The restart restored balance 100, the checkpoint said 60: checkpoint and resume contracts in agent-loop-contracts 0.11.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.11.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the failure where every resumed state looks legal and the resumed run is quietly not the run that was checkpointed.</p>
+    <p>Loops crash, deploy, and restart, and the resume path is where quiet damage happens. The checkpoint restores a state that is almost the state the run left, so a refund is computed against a balance that was already reserved. The step counter restarts, so steps replay or skip. The budget starts fresh, so a run that had spent most of its envelope gets a second full envelope. The effect ledger is empty, so a charge that already stood is issued again under the same idempotency key. No state invariant sees any of this, because each resumed state is legal on its own. The harm lives at the seam.</p>
+    <h2>A checkpoint is a claim, and the resume is held to it</h2>
+    <p>0.11.0 adds <code>Checkpoint</code> and <code>resume_contract(checkpoint)</code>. A checkpoint is a claim about a run at a point in it: run id, next step, state, tokens and cost already spent, and the idempotency keys of effects that already stood. The claim carries a fingerprint over all of it, chained to the previous checkpoint fingerprint, so editing stored state or counters after capture breaks verification instead of quietly redefining where the run left off. <code>Checkpoint.from_run</code> captures where a recorded run ended, <code>checkpoint.advance(segment)</code> captures the next checkpoint in the chain, and checkpoints serialise with <code>to_dict</code> and <code>Checkpoint.from_dict</code>, with unknown fields rejected rather than ignored.</p>
+    <p>The resumed segment is held to the claim. The first step must start from the checkpoint state, key for key and type for type, apart from volatile keys you name such as a clock, and each later step must start where the previous ended. In global index mode the first resumed index must be exactly the checkpoint next step: lower is a replay, higher is a skip. Local mode offsets runner indexes that restart at zero. Budget and effect history carry across the restart. Token, cost, and step caps are whole-run totals with checkpoint spend included, cumulative counters recorded in step arguments must agree with checkpoint plus segment, and a step must not re-issue an idempotency key the checkpoint says already stood, unless that key is declared safe to replay because the server dedupes it. A step recording a different run id is a finding.</p>
+<pre><code>from agent_loop_contracts import Checkpoint, resume_contract
+
+checkpoint = Checkpoint.capture(
+    run_id="order-7",
+    next_step=2,
+    state={"balance": 60, "paid": True, "refunded": False},
+    tokens_spent=800,
+    cost_spent_usd=0.8,
+    effect_keys=("charge-1",),
+)
+trajectory_contracts = [
+    resume_contract(checkpoint, max_total_tokens=1000)
+]
+# caps are whole-run totals, checkpoint spend included,
+# not a fresh envelope after the restart</code></pre>
+    <p><code>check_resume</code> grades a recorded resumed segment without re-running it. <code>check_resume_equivalence</code> grades the whole split: the checkpoint must match where the first segment ended in state, counters, effect keys, and next step, and the resumed segment must continue it. That is the statement worth making. The split run is equivalent to the uninterrupted run at every recorded seam. <code>verify_checkpoint_chain</code> grades a chain for broken links, forgotten effects, and counters going backwards. The CLI gains <code>checkpoint</code> and <code>resume</code> commands for trace and checkpoint JSON files, with <code>--max-total-tokens</code>, <code>--max-total-cost-usd</code>, <code>--max-total-steps</code>, <code>--volatile-keys</code>, <code>--allow-replay</code>, <code>--index-mode</code>, and <code>--json</code>. Exit code is 1 on an error finding, so it can gate a pipeline the same way the other graders do.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/resume.py</code> for this note. The checkpoint says run order-7, next step 2, balance 60, paid, not refunded, 800 of 1,000 tokens spent, and charge-1 already standing. In the first run the restart restores balance 100, as if the reservation never happened, and refunds 80: violation at step 0, 0 of 1 recorded steps accepted, rollback verified, because the resumed state differs from the checkpoint state on balance. In the second run the resume starts from the checkpoint state and a 40 refund stands: completed, 1 of 1 steps accepted, final balance 20. Grading the whole split for equivalence reports 1 resumed step checked, 100 tokens in the segment and 900 total, cost 0.1 in the segment and 0.9 total, 0 findings. The budget did not reset at the restart. That is the point.</p>
+    <p>Across the seeded cases, 12 of 12 planted resume faults are caught with 0 false positives on 12 clean near misses. The seeded fault benchmark gains a resume effect replay scenario, a restart re-issuing a charge that already stood before its checkpoint, and now stands at 17 faulty and 11 clean trajectories, with 17 of 17 faulty scenarios detected and harm prevented, rollback verified on 17 of 17 detected runs, and 0 false positives on the 11 clean scenarios. The release added 64 tests for 482 total, and I re-ran the full suite while writing this: 482 tests, all passing.</p>
+    <table>
+      <tr><th>Run</th><th>Outcome</th><th>Why</th></tr>
+      <tr><td>Restart restores balance 100, refunds 80</td><td>violation at step 0, rollback verified</td><td>checkpoint state says balance 60</td></tr>
+      <tr><td>Resume from the checkpoint state, refunds 40</td><td>completed, 1 of 1 steps accepted</td><td>final balance 20, no findings</td></tr>
+      <tr><td>Whole split run graded for equivalence</td><td>0 findings, ok</td><td>900 of 1,000 tokens counted across the restart, not reset</td></tr>
+    </table>
+    <h2>What a resume contract does not prove</h2>
+    <p>Read the limits honestly. The fingerprint is tamper evidence, not a signature. Anyone who can edit the checkpoint can recompute it, so store checkpoints where the loop cannot rewrite its own history, or sign the fingerprint outside this library. Equivalence is over recorded steps, counters, and keys, so an effect fired without a recorded key is invisible, the same way an unrecorded tool call is invisible to the effect ledger. State comparison is exact apart from named volatile keys, so a state that legitimately changes shape across a deploy needs those keys named, or a migration recorded as a step. And the seeded numbers are synthetic by construction. They show the rules behave as stated, not how often real resumes drift.</p>
+    <p>The earlier notes on <a href="delegation-contracts-authority-only-narrows-agent-loop-contracts.html">delegation contracts</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, <a href="provenance-contracts-untrusted-flow-privileged-tools-agent-loop-contracts.html">provenance contracts</a>, <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, and <a href="temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html">temporal deadline contracts</a> cover the authority, duplicate effect, untrusted flow, state, and deadline checks that sit beside this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
