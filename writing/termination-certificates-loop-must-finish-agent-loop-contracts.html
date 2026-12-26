@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The budget ran out is not a finish: termination certificates in agent-loop-contracts 0.13.0</title>
+<meta name="description" content="agent-loop-contracts 0.13.0 adds termination certificates: finishing as a checked proof obligation, not a budget running out. Seeded example: a certificate over items_left starting at 3 carries an exact bound of 3 steps, the clean run 3, 2, 1, 0 terminates, and the faulty run 3, 2, 2, 2 is violated at step 2 with no progress and grace exhausted. Seeded cases: 5 planted breaks caught, 0 false positives on 4 clean near misses. 18 new tests, 585 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/termination-certificates-loop-must-finish-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The budget ran out is not a finish: termination certificates in agent-loop-contracts 0.13.0">
+<meta property="og:description" content="agent-loop-contracts 0.13.0 adds termination certificates: finishing as a checked proof obligation, not a budget running out. Seeded example: a certificate over items_left starting at 3 carries an exact bound of 3 steps, the clean run 3, 2, 1, 0 terminates, and the faulty run 3, 2, 2, 2 is violated at step 2 with no progress and grace exhausted. Seeded cases: 5 planted breaks caught, 0 false positives on 4 clean near misses. 18 new tests, 585 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/termination-certificates-loop-must-finish-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The budget ran out is not a finish: termination certificates in agent-loop-contracts 0.13.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.13.0 adds termination certificates: finishing as a checked proof obligation, not a budget running out. Seeded example: a certificate over items_left starting at 3 carries an exact bound of 3 steps, the clean run 3, 2, 1, 0 terminates, and the faulty run 3, 2, 2, 2 is violated at step 2 with no progress and grace exhausted. Seeded cases: 5 planted breaks caught, 0 false positives on 4 clean near misses. 18 new tests, 585 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The budget ran out is not a finish: termination certificates in agent-loop-contracts 0.13.0", "description": "agent-loop-contracts 0.13.0 adds termination certificates: finishing as a checked proof obligation, not a budget running out. Seeded example: a certificate over items_left starting at 3 carries an exact bound of 3 steps, the clean run 3, 2, 1, 0 terminates, and the faulty run 3, 2, 2, 2 is violated at step 2 with no progress and grace exhausted. Seeded cases: 5 planted breaks caught, 0 false positives on 4 clean near misses. 18 new tests, 585 total.", "url": "https://prateekkumbar4546.github.io/writing/termination-certificates-loop-must-finish-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["termination certificates", "ranking measures", "agent loop termination", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The budget ran out is not a finish: termination certificates in agent-loop-contracts 0.13.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.13.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the loop that never finishes and never breaks a rule either.</p>
+    <p>Most loops end for one of three reasons. The work is done. The budget runs out. Or someone kills the process. Only the first one is a finish, and in most systems nothing checks which one happened. A queue draining loop that retries without draining holds every state invariant, stays inside its budget for a long time, and looks healthy in every log line. The budget governor eventually stops it, and the stop reads like a result. It is not a result. It is an admission that nobody stated why the loop had to end.</p>
+    <h2>A certificate names the measure that must fall</h2>
+    <p>0.13.0 adds termination certificates. <code>issue_certificate(initial_state, keys, floors, grace_steps)</code> names a ranking measure: an ordered tuple of numeric state keys with floors. <code>check_termination</code> grades recorded states, records, or a run. Every accepted step must strictly decrease the measure in lexicographic order, apart from a bounded number of grace steps that may hold it equal. Grace never permits growth. The verdicts are <code>terminated</code>, <code>progressing</code>, and <code>violated</code>, and findings name the breaking step: equal measure, growth, below floor, a missing or non-numeric key, booleans and non-finite floats included, and an initial state that does not match the certificate. <code>termination_contract(cert)</code> packages the check as a trajectory contract for the runner, so the proof obligation is graded while the loop runs, not reconstructed after it stops.</p>
+    <p>The bound is where honesty matters most. A single integer key carries an exact <code>bound_steps</code>: start at 3 with a floor of 0 and the loop must finish within 3 decreasing steps, plus whatever grace was declared. Float and multi-key measures report no bound rather than an invented one. A decreasing float sequence above a floor can still be endless, halving forever, and later lexicographic keys are unbounded from the certificate alone. A tool that prints a bound it cannot prove is worse than one that prints none, because the number gets quoted.</p>
+<pre><code>from agent_loop_contracts import check_termination, issue_certificate
+
+cert = issue_certificate({"items_left": 3}, ["items_left"])
+# cert bound_steps is 3, exactly, because the key is a single integer
+
+clean = [{"items_left": n} for n in (3, 2, 1, 0)]
+check_termination(clean, cert).verdict  # terminated
+
+faulty = [{"items_left": n} for n in (3, 2, 2, 2)]
+check_termination(faulty, cert).verdict  # violated, no progress at step 2</code></pre>
+    <p>Certificates serialise with <code>to_dict</code> and <code>TerminationCertificate.from_dict</code>. Unknown fields are rejected, and the fingerprint and bound are verified against the contents, so a certificate edited after issue does not quietly redefine what finishing meant.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/termination.py</code> for this note. The certificate over <code>items_left</code> starting at 3, floor 0, no grace, carries <code>bound_steps</code> 3. The clean run, 3, 2, 1, 0, grades <code>terminated</code>. The faulty run, 3, 2, 2, 2, grades <code>violated</code>, with findings naming step 2 and step 3: the measure did not decrease and grace is exhausted. The retry loop is caught at the first step where it stops draining, not when the budget finally gives out.</p>
+    <p>Across the seeded cases, 5 planted breaks are caught with 0 false positives on 4 clean near misses. The release added 18 tests for 585 total.</p>
+    <table>
+      <tr><th>Run</th><th>Verdict</th><th>Why</th></tr>
+      <tr><td>items_left 3, 2, 1, 0</td><td>terminated</td><td>strict decrease to the floor, inside the exact bound of 3 steps</td></tr>
+      <tr><td>items_left 3, 2, 2, 2</td><td>violated</td><td>no progress at step 2, grace exhausted, growth never permitted</td></tr>
+      <tr><td>Float measure halving toward its floor</td><td>progressing, no bound reported</td><td>a decreasing float sequence can be endless, so no bound is invented</td></tr>
+    </table>
+    <h2>What a termination certificate does not prove</h2>
+    <p>Read the limits honestly. The proof covers the measure named. A loop can decrease it while doing useless work, draining the queue into the wrong place, and the certificate will grade that terminated. Choosing a measure that tracks real progress is still the engineering judgement, and no checker makes it for you. A key reset from outside the contracted state voids the proof in practice: if another process refills <code>items_left</code>, the certificate sees growth and reports it, but it cannot tell a legitimate refill from a broken loop. That distinction belongs in the contract, as a new certificate for the new batch. And the seeded numbers are synthetic by construction. They show the rules behave as stated, not how often real loops stall.</p>
+    <p>The earlier notes on <a href="checkpoint-resume-equivalence-restart-balance-100-agent-loop-contracts.html">checkpoint and resume contracts</a>, <a href="delegation-contracts-authority-only-narrows-agent-loop-contracts.html">delegation contracts</a>, <a href="stall-cycle-detection-legal-states-agent-loop-contracts.html">stall and cycle detection</a>, <a href="temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html">temporal deadline contracts</a>, and <a href="contract-graded-agent-loops.html">contract-graded agent loops</a> cover the restart, authority, stall, deadline, and state checks that sit beside this release. Stall detection notices a loop going nowhere. A termination certificate states, before the run, why it cannot.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
