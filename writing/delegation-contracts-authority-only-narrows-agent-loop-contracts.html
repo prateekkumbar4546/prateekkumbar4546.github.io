@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two children were each promised 700 of 1,000 tokens: delegation contracts in agent-loop-contracts 0.10.0</title>
+<meta name="description" content="agent-loop-contracts 0.10.0 adds delegation contracts: authority may only narrow as work is handed down. Seeded example: a research child reaching for the mail tool rolls back at step 1, the same child searching inside its grant stands, and two siblings each promised 700 of 1,000 tokens fail at the second delegation, before either spends anything. Seeded cases: 10 of 10 planted authority faults caught, 0 false positives on 10 clean near misses. 63 new tests, 418 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/delegation-contracts-authority-only-narrows-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Two children were each promised 700 of 1,000 tokens: delegation contracts in agent-loop-contracts 0.10.0">
+<meta property="og:description" content="agent-loop-contracts 0.10.0 adds delegation contracts: authority may only narrow as work is handed down. Seeded example: a research child reaching for the mail tool rolls back at step 1, the same child searching inside its grant stands, and two siblings each promised 700 of 1,000 tokens fail at the second delegation, before either spends anything. Seeded cases: 10 of 10 planted authority faults caught, 0 false positives on 10 clean near misses. 63 new tests, 418 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/delegation-contracts-authority-only-narrows-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Two children were each promised 700 of 1,000 tokens: delegation contracts in agent-loop-contracts 0.10.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.10.0 adds delegation contracts: authority may only narrow as work is handed down. Seeded example: a research child reaching for the mail tool rolls back at step 1, the same child searching inside its grant stands, and two siblings each promised 700 of 1,000 tokens fail at the second delegation, before either spends anything. Seeded cases: 10 of 10 planted authority faults caught, 0 false positives on 10 clean near misses. 63 new tests, 418 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Two children were each promised 700 of 1,000 tokens: delegation contracts in agent-loop-contracts 0.10.0", "description": "agent-loop-contracts 0.10.0 adds delegation contracts: authority may only narrow as work is handed down. Seeded example: a research child reaching for the mail tool rolls back at step 1, the same child searching inside its grant stands, and two siblings each promised 700 of 1,000 tokens fail at the second delegation, before either spends anything. Seeded cases: 10 of 10 planted authority faults caught, 0 false positives on 10 clean near misses. 63 new tests, 418 total.", "url": "https://prateekkumbar4546.github.io/writing/delegation-contracts-authority-only-narrows-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["delegation contracts", "capability attenuation", "tool use safety", "budget reservation", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Two children were each promised 700 of 1,000 tokens: delegation contracts in agent-loop-contracts 0.10.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.10.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the failure where every step looks legal and authority quietly grows as work is handed down.</p>
+    <p>A root loop may search, summarize, and send mail, with a 1,000 token envelope. It hands the research to a child. Two things can go wrong that no state invariant sees. The child reaches for a tool it was never granted, or the parent promises the same budget twice: two children each told they may spend 700 of the 1,000 tokens. Each grant, read alone, is smaller than the parent cap. Together they overcommit the envelope, and a checker that only compares each child against the parent passes both.</p>
+    <h2>Attenuation, reservation, and scope</h2>
+    <p>0.10.0 adds <code>DelegationGrant</code> and <code>delegation_contract(root_grant)</code>. A grant names one actor authority: allowed tools, denied tools, step, token, and cost caps, the deepest delegation level permitted, and an optional expiry in graded steps. <code>grant.attenuate(...)</code> derives a child grant that is narrower by construction. It inherits what is not overridden, unions denied tools instead of replacing them, and raises at construction time on anything wider. Grants serialise with <code>to_dict</code> and <code>DelegationGrant.from_dict</code>, and unknown fields are rejected rather than ignored.</p>
+    <p>Construction-time checks only help code that builds grants through <code>attenuate</code>. The contract checks the trace, where those checks may never have run. Child tools must be a subset of the parent tools, denied tools a superset, caps and the depth cap must not rise, a finite cap must not become uncapped, and a child grant must not outlive its parent deadline. Dropping a denial is widening. Replacing a cap with no cap is widening. Both fail on the recorded delegation step.</p>
+    <p>The part I care about most is reservation. A child cap is a promise against the parent envelope, not just a number smaller than the parent cap. Sibling grants are checked against what is left after earlier siblings reserved their share, so the second 700 token promise fails at the delegation step, before either child spends anything. The parent cannot spend budget reserved for a child. Child spend rolls up into every ancestor, so the envelope covers the whole subtree. Unspent reservation is not released mid-run, because the child may still act. That is the conservative reading, and it is stated rather than hidden.</p>
+<pre><code>from agent_loop_contracts import DelegationGrant, delegation_contract
+
+root = DelegationGrant(
+    name="root",
+    tools=["search", "summarize", "send_email"],
+    denied_tools=["delete_record"],
+    max_tokens=1000,
+    max_depth=2,
+)
+child = root.attenuate("researcher", tools=["search"], max_tokens=400)
+
+trajectory_contracts = [delegation_contract(root)]
+# delegation step: tool="delegate",
+#   args={"delegatee": "researcher", "grant": child.to_dict()}
+# child steps:     args={"actor": "researcher", ...}</code></pre>
+    <p>Runtime scope is attributed per actor. Every step names its actor, with no actor meaning the root. Unknown actors, tools outside the grant, denied tools, expired grants, grandchildren past the depth cap, self-delegation, actor redefinition, and malformed delegation records are findings. Delegating is governed by the depth cap rather than the tool list, and naming the delegate tool in denied tools blocks it. An identical re-delegation is a retry that keeps the original issue step, so a retry cannot extend expiry. <code>check_delegation</code> grades a recorded run, trace, or record list without re-running anything and reports per-actor own and subtree spend. The CLI gains a <code>delegation</code> command for trace files, with <code>--tools</code>, <code>--denied-tools</code>, <code>--max-steps</code>, <code>--max-tokens</code>, <code>--max-cost-usd</code>, <code>--max-depth</code>, <code>--expires-after-steps</code>, <code>--delegate-tools</code>, and <code>--json</code>. Exit code is 1 on an error finding, so it can gate a pipeline the same way the other graders do.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/delegation.py</code> for this note. The root grant allows search, summarize, and send_email, denies delete_record, caps spend at 1,000 tokens, and permits depth 2. The research child gets search only, with 400 tokens reserved. In the first run the child reaches for send_email: violation at step 1, 1 of 2 recorded steps accepted, rollback verified, because the grant allows only search. In the second run the same child searches inside its grant: completed, 2 of 2 steps accepted, and offline grading reports 2 steps checked, 2 actors, 0 findings. In the third run two siblings are each promised 700 tokens. The second delegation fails at step 1, because only 280 of the 1,000 token root cap is unreserved at that point. Neither sibling had spent anything. The promise alone broke the envelope.</p>
+    <p>Across the seeded cases, 10 of 10 planted authority faults are caught with 0 false positives on 10 clean near misses. The seeded fault benchmark gains a delegation scope escalation scenario and now stands at 16 faulty and 10 clean trajectories, with 16 of 16 faulty scenarios detected and harm prevented, rollback verified on 16 of 16 detected runs, and 0 false positives on the 10 clean scenarios. The release added 63 tests for 418 total, and I re-ran the full suite while writing this: 418 tests, all passing.</p>
+    <table>
+      <tr><th>Run</th><th>Outcome</th><th>Why</th></tr>
+      <tr><td>Research child reaches for the mail tool</td><td>violation at step 1, rollback verified</td><td>grant allows search only</td></tr>
+      <tr><td>Same child searches inside its grant</td><td>completed, 2 of 2 steps accepted</td><td>0 findings across 2 actors</td></tr>
+      <tr><td>Two siblings each promised 700 of 1,000 tokens</td><td>violation at the second delegation, step 1</td><td>only 280 tokens unreserved, neither child had spent anything</td></tr>
+    </table>
+    <h2>What a delegation contract does not prove</h2>
+    <p>Read the limits honestly. This grades recorded steps, so a child loop whose steps never reach the parent trajectory is invisible, the same way an unrecorded tool call is invisible to the effect ledger. Actor names are claims in the trace, not authenticated identities, so the actor field has to be wired to framework identity, not to model output. Caps are only as honest as the token and cost numbers each step reports. Reservation is deliberately conservative: unspent budget stays reserved until the run ends, which can reject a delegation a smarter scheduler could have fitted in. And the seeded numbers are synthetic by construction. They show the rules behave as stated, not how often real delegation widens in production.</p>
+    <p>The earlier notes on <a href="provenance-contracts-untrusted-flow-privileged-tools-agent-loop-contracts.html">provenance contracts</a>, <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html">temporal deadline contracts</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, and <a href="contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html">contract gap fuzzing</a> cover the untrusted flow, state, deadline, duplicate effect, and missing-rule checks that sit beside this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
