@@ -139,7 +139,7 @@ footer{border-top:1px solid var(--line)}
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a></h4>
-        <p>Contract-graded agent loops. Every step is graded against preconditions, postconditions, invariants, trajectory rules, and a budget governor before it stands. A failing step rolls back to the last verified checkpoint, and the failure trace compiles into a regression eval. Version 0.13.0 adds termination certificates: finishing is a checked proof obligation, not a budget running out. Every accepted step must strictly decrease a named ranking measure, apart from bounded grace steps that may hold it equal and never grow it, and a single integer key carries an exact step bound. Version 0.12.0 added fork-join branch contracts, 0.11.0 checkpoint and resume contracts, and 0.10.0 delegation contracts. Seeded termination cases: 5 planted breaks caught, 0 false positives on 4 clean near misses. 585 tests.</p>
+        <p>Contract-graded agent loops. Every step is graded against preconditions, postconditions, invariants, trajectory rules, and a budget governor before it stands. A failing step rolls back to the last verified checkpoint, and the failure trace compiles into a regression eval. Version 0.14.0 adds approval contracts: consent bound to one exact action, checked before dispatch, so approval for a charge of 50 does not cover 500, one grant cannot be spent twice, and a drifted balance voids the consent. Version 0.13.0 added termination certificates, 0.12.0 fork-join branch contracts, 0.11.0 checkpoint and resume contracts, and 0.10.0 delegation contracts. Seeded approval cases: 8 of 8 planted breaks caught, 0 false positives on 8 clean near misses. 608 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Agent loops</span><span class="tag">Contracts</span><span class="tag">Guardrails</span></div>
       </li>
       <li class="project">
@@ -224,6 +224,11 @@ footer{border-top:1px solid var(--line)}
     <h2 id="writing-h">Writing</h2>
     <p class="sub">Notes from building the projects above, with the limits stated next to the results. <a href="writing/">All writing</a>.</p>
     <ul class="projects">
+      <li class="project">
+        <h3><a href="writing/approval-contracts-approved-for-50-not-500-agent-loop-contracts.html">Approved for 50 is not approved for 500: approval contracts in agent-loop-contracts 0.14.0</a></h3>
+        <p>agent-loop-contracts 0.14.0 binds human consent to one exact action and checks it before dispatch. Seeded example: a charge of 500 against an approval for 50 is refused without burning the grant, a drifted balance is refused, the approved charge stands once, and the second spend is refused as reuse. Seeded cases: 8 of 8 planted breaks caught, 0 false positives on 8 clean near misses. 23 new tests, 608 total. December 26, 2026.</p>
+        <div class="tags"><span class="tag">GenAI</span><span class="tag">Agent loops</span><span class="tag">Contracts</span></div>
+      </li>
       <li class="project">
         <h3><a href="writing/termination-certificates-loop-must-finish-agent-loop-contracts.html">The budget ran out is not a finish: termination certificates in agent-loop-contracts 0.13.0</a></h3>
         <p>agent-loop-contracts 0.13.0 makes finishing a checked proof obligation. A certificate names a ranking measure, every accepted step must strictly decrease it apart from bounded grace, and a single integer key carries an exact step bound. Seeded example: items_left 3 to 0 terminates inside a bound of 3 steps, while 3, 2, 2, 2 is violated at step 2. Seeded cases: 5 planted breaks caught, 0 false positives on 4 clean near misses. 18 new tests, 585 total. December 26, 2026.</p>
