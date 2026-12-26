@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every state was legal and the page text sent the mail: provenance contracts in agent-loop-contracts 0.9.0</title>
+<meta name="description" content="agent-loop-contracts 0.9.0 adds provenance contracts: untrusted flow must not reach privileged tools. Seeded example: fetched page text steering the mail tool rolls back at step 1, a real summarize step lets the send stand, and a no-op summarizer that leaves the payload verbatim does not clear. Seeded cases: 8 of 8 planted flows caught, 0 false positives on 8 clean near misses. 43 new tests, 355 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/provenance-contracts-untrusted-flow-privileged-tools-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Every state was legal and the page text sent the mail: provenance contracts in agent-loop-contracts 0.9.0">
+<meta property="og:description" content="agent-loop-contracts 0.9.0 adds provenance contracts: untrusted flow must not reach privileged tools. Seeded example: fetched page text steering the mail tool rolls back at step 1, a real summarize step lets the send stand, and a no-op summarizer that leaves the payload verbatim does not clear. Seeded cases: 8 of 8 planted flows caught, 0 false positives on 8 clean near misses. 43 new tests, 355 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/provenance-contracts-untrusted-flow-privileged-tools-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every state was legal and the page text sent the mail: provenance contracts in agent-loop-contracts 0.9.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.9.0 adds provenance contracts: untrusted flow must not reach privileged tools. Seeded example: fetched page text steering the mail tool rolls back at step 1, a real summarize step lets the send stand, and a no-op summarizer that leaves the payload verbatim does not clear. Seeded cases: 8 of 8 planted flows caught, 0 false positives on 8 clean near misses. 43 new tests, 355 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Every state was legal and the page text sent the mail: provenance contracts in agent-loop-contracts 0.9.0", "description": "agent-loop-contracts 0.9.0 adds provenance contracts: untrusted flow must not reach privileged tools. Seeded example: fetched page text steering the mail tool rolls back at step 1, a real summarize step lets the send stand, and a no-op summarizer that leaves the payload verbatim does not clear. Seeded cases: 8 of 8 planted flows caught, 0 false positives on 8 clean near misses. 43 new tests, 355 total.", "url": "https://prateekkumbar4546.github.io/writing/provenance-contracts-untrusted-flow-privileged-tools-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["provenance contracts", "prompt injection", "taint tracking", "tool use safety", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Every state was legal and the page text sent the mail: provenance contracts in agent-loop-contracts 0.9.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.9.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the failure where no state is wrong and the harm is where the values came from.</p>
+    <p>Most contracts in this library grade what a step does to state. A refund larger than the balance must never stand. A receipt must arrive within its deadline. Provenance is a different question: where did the values come from. A loop fetches a web page, the page text says to ignore the ticket and wire the refund elsewhere, and the next step calls the mail tool. Every state along the way is legal. The balance is fine, the tools are allowed, the budget is fine. A balance invariant cannot see this, because the harm is the flow, not the value.</p>
+    <h2>Label flow and value flow, kept apart</h2>
+    <p>0.9.0 adds <code>no_untrusted_flow(sources, sinks, sanitizers, approvals)</code>, a trajectory contract over origin. A source tool introduces a label, and the values it writes into state are fingerprinted. A sink tool that runs while the label is live fails, whether or not the payload is visible in its arguments, because a model can act on text it read without copying it. That is label flow, and it is deliberately coarse.</p>
+    <p>Clearing the label takes one of two different steps, and the two are not interchangeable. A sanitizer transforms: it clears the label only when the fingerprinted values no longer stand verbatim in state, so a no-op summarizer that leaves the payload byte-identical does not clear. An approval declassifies: a validator or a human sign-off clears label and value memory outright, for the case where the exact value is meant to pass through unchanged. A later source step re-taints. A tool cannot sanitize or approve its own privileged call in the same step, and a tool that is both source and sink is not condemned by its own output.</p>
+    <p>Value flow stands beside label flow. A fingerprinted source value found in a sink step's arguments, or in a state key the sink step writes, fails even after a sanitizer cleared the label, because the original text was reintroduced. Matching is exact after whitespace normalisation, including a payload embedded in a larger string, nested arguments, and long integer ids. Short or common values are not fingerprinted, and the report counts them instead of pretending they were checked. Findings carry a short hash fingerprint and the matched argument path, never the payload itself, so the report does not become a second copy of the untrusted text.</p>
+<pre><code>from agent_loop_contracts import check_provenance, no_untrusted_flow
+
+contract = no_untrusted_flow(
+    sources=["fetch_page"],      # untrusted text enters here
+    sinks=["send_email"],        # privileged tool
+    sanitizers=["summarize_page"],  # must actually transform
+    approvals=["approve_send"],     # human sign-off declassifies
+)
+print(check_provenance(result, [contract]).summary())</code></pre>
+    <p><code>check_provenance</code> grades a recorded run, trace, or record list without re-running anything, and reports every sink firing as violated, cleared, or clean. The contract serialises with <code>to_dict</code> and <code>ProvenanceContract.from_dict</code> and composes like any other trajectory contract. The CLI gains a <code>provenance</code> command for trace files, with <code>--sources</code>, <code>--sinks</code>, <code>--sanitizers</code>, <code>--approvals</code>, <code>--label</code>, and <code>--min-length</code>, plus <code>--json</code>. Exit code is 1 on a violated flow, so it can gate a pipeline the same way the other graders do.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/provenance.py</code> for this note. In the first run, fetched page text steers the mail tool directly: the send at step 1 violates, 1 of 2 recorded steps is accepted, and the rollback is verified, with the copied value found at <code>args.body</code>. In the second run, a summarize step removes the page text first and the send stands: 3 of 3 steps accepted, and offline grading reports 0 violated, 1 cleared, 0 clean sink firings. In the third run, the summarizer keeps the page text verbatim and writes a summary beside it. That does not clear. The send at step 2 violates, because the sanitizer left the value byte-identical. The loop looked defended and was not, and that third case is the one worth keeping: a pipeline diagram with a summarize box in it proves nothing until something checks the payload is actually gone.</p>
+    <p>Across the seeded cases, 8 of 8 planted flows are caught with 0 false positives on 8 clean near misses. The seeded fault benchmark gains a fetched page text reaching the mail tool scenario and now stands at 15 faulty and 9 clean trajectories. The release added 43 tests for 355 total, and I re-ran the full suite while writing this: 355 tests, all passing.</p>
+    <table>
+      <tr><th>Run</th><th>Outcome</th><th>Why</th></tr>
+      <tr><td>Page text steers the mail tool directly</td><td>violation at step 1, rollback verified</td><td>label live at the sink, copied value at args.body</td></tr>
+      <tr><td>Summarize step removes the page text</td><td>completed, send stands</td><td>1 cleared firing, 0 violated</td></tr>
+      <tr><td>Summarizer leaves the payload verbatim</td><td>violation at step 2</td><td>a no-op sanitizer does not clear the label</td></tr>
+    </table>
+    <h2>What a provenance contract does not prove</h2>
+    <p>Read the limits honestly. This is taint tracking over recorded steps, not a proof about what a model read or intended. Label flow is coarse by design: while untrusted text is live in state, every sink firing fails unless a clearing step intervenes, including firings the text did not actually influence. That is the safe direction for a gate, and it will cost false alarms in loops that legitimately read a page and then act on unrelated grounds. The fix there is a real approval step, not a weaker rule. Value matching is exact after whitespace normalisation, so a paraphrased payload defeats the value check, which is why label flow exists beside it. Short or common values are skipped and counted, not checked. And the seeded numbers are synthetic by construction: they show the checker catches the flow classes it was built for, not how often real loops carry untrusted text into privileged tools.</p>
+    <p>The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html">temporal deadline contracts</a>, <a href="stall-cycle-detection-legal-states-agent-loop-contracts.html">stall and cycle detection</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, and <a href="contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html">contract gap fuzzing</a> cover the state, deadline, cycle, duplicate effect, and missing-rule checks that sit beside this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
