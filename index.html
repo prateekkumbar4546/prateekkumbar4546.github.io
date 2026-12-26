@@ -139,22 +139,22 @@ footer{border-top:1px solid var(--line)}
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a></h4>
-        <p>Contract-graded agent loops. Every step is graded against preconditions, postconditions, invariants, trajectory rules, and a budget governor before it stands. A failing step rolls back to the last verified checkpoint, and the failure trace compiles into a regression eval. Synthetic seeded benchmark: 10 of 10 harms prevented, rollback verified 10 of 10, 0 of 4 false positives on clean agents. 104 tests.</p>
+        <p>Contract-graded agent loops. Every step is graded against preconditions, postconditions, invariants, trajectory rules, and a budget governor before it stands. A failing step rolls back to the last verified checkpoint, and the failure trace compiles into a regression eval. Version 0.7.0 adds temporal deadline contracts with pending, satisfied, and violated states, plus stall and cycle detection and contract gap fuzzing in the releases before it. Seeded deadline cases: 8 planted misses detected, 0 false positives on 8 clean trajectories. 275 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Agent loops</span><span class="tag">Contracts</span><span class="tag">Guardrails</span></div>
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a></h4>
-        <p>Evals for agents that fail loudly. Grades the answer, tool calls, trajectory, and output contract, accounts for cost and latency, and gates regressions against a baseline run. Version 0.4.0 adds a failure taxonomy across saved runs, so every failure lands in one primary category and suite faults are not counted against the agent. Version 0.3.0 added pass@k and pass^k sampling, so capability and reliability are reported as different numbers with the observed cost attached. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 37 of 37. 228 tests.</p>
+        <p>Evals for agents that fail loudly. Grades the answer, tool calls, trajectory, and output contract, accounts for cost and latency, and gates regressions against a baseline run. Version 0.6.0 adds per-tag slice comparison with Holm correction, naming masked regressions where the headline improves while one slice collapses. Version 0.5.0 added per task pass rate intervals next to pass@k and pass^k, so reliability claims carry their evidence width. Smoke suite: good example 15 of 15, bad example 0 of 15, seeded faults caught 42 of 42. 259 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Agent evals</span><span class="tag">CI gates</span></div>
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a></h4>
-        <p>An agent loop runtime with planning, tool use, reflection, and hard budget limits. On seeded mock tasks the loop scored 0.9819 against 0.6978 for a single-shot baseline, at about five times the tokens. Mock tasks, stated limits, no provider measurements claimed. 53 tests.</p>
+        <p>An agent loop runtime with planning, tool use, reflection, and hard budget limits. Version 0.2.0 adds near-duplicate loop detection: canonicalised argument fingerprints and a similarity layer caught 70 of 70 standard evasion sequences in its seeded eval, with 0 of 90 legitimate sequences flagged, and 0 of 30 hard paraphrase evasions caught, stated plainly. On seeded mock tasks the loop scored 0.9819 against 0.6978 for a single-shot baseline, at about five times the tokens. Mock tasks, no provider measurements claimed. 82 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Agent runtime</span><span class="tag">Benchmarks</span></div>
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a></h4>
-        <p>Forward deployed engineer toolkit for GenAI deployments: RAG eval, prompt version eval pinned to runs, LLM observability grouped and priced, readiness gates, and discovery to handoff templates. Synthetic demo, labelled synthetic. 67 tests.</p>
+        <p>Forward deployed engineer toolkit for GenAI deployments: RAG faithfulness and citation eval, prompt engineering evals with immutable prompt versions pinned to runs, LLM observability grouped and priced, readiness gates, and discovery to handoff templates. Version 0.2.0 adds an OpenTelemetry OTLP JSON adapter, so existing traces feed the priced summarizer with no vendor SDK. Synthetic demo, labelled synthetic. 76 tests.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">FDE</span><span class="tag">RAG eval</span><span class="tag">Observability</span></div>
       </li>
     </ul>
@@ -163,7 +163,7 @@ footer{border-top:1px solid var(--line)}
     <ul class="projects">
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/holds">holds</a></h4>
-        <p>Contracts for Python data code, the layer under the agent work. Prove a function within stated bounds, or get the counterexample. Verdicts are graded by evidence, so a bounded proof, a seeded search, and a vacuous contract are never reported as the same thing. Version 0.16.0 adds monotonic sequence contracts (a cumulative counter reset, a quota refill, or a watermark moving backwards fails naming the group, column, and both rows). Version 0.15.0 added interval overlap and coverage gap contracts. 356 tests, 39 of 39 seeded faults caught.</p>
+        <p>Contracts for Python data code, the layer under the agent work. Prove a function within stated bounds, or get the counterexample. Verdicts are graded by evidence, so a bounded proof, a seeded search, and a vacuous contract are never reported as the same thing. Version 0.17.0 adds cadence contracts: successive events in each group at most a stated gap apart, so a heartbeat feed that stalls and recovers fails naming the rows around the hole while its latest row still looks fresh. Version 0.16.0 added monotonic sequence contracts. 386 tests, 42 of 42 seeded faults caught.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">Contracts</span><span class="tag">Verification</span></div>
       </li>
     </ul>
@@ -177,7 +177,7 @@ footer{border-top:1px solid var(--line)}
       </li>
       <li class="project">
         <h4><a href="https://github.com/prateekkumbar4546/delivery-time-quantiles">delivery-time-quantiles</a></h4>
-        <p>Version 0.8.0. Delivery time prediction with quantile regression and conformal calibration, Mondrian per-city calibration, adaptive conformal calibration for drift, and per-quantile calibration with weighted interval score. Interval coverage measured, cross-city splits included, on public or synthetic data only.</p>
+        <p>Version 0.10.0. Delivery time prediction with quantile regression and conformal calibration, Mondrian per-city calibration, adaptive conformal calibration for drift, and paired score comparison that puts a bootstrap interval on the difference between two forecasts on identical rows. Interval coverage measured, cross-city splits included, on public or synthetic data only.</p>
         <div class="tags"><span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">Quantiles</span></div>
       </li>
       <li class="project">
@@ -224,6 +224,21 @@ footer{border-top:1px solid var(--line)}
     <h2 id="writing-h">Writing</h2>
     <p class="sub">Notes from building the projects above, with the limits stated next to the results. <a href="writing/">All writing</a>.</p>
     <ul class="projects">
+      <li class="project">
+        <h3><a href="writing/prompt-engineering-evals-better-prompt-failed-gate-fde-toolkit.html">The better prompt failed the gate: prompt engineering evals in fde-toolkit 0.2.0</a></h3>
+        <p>Immutable prompt versions with evals pinned to them. Synthetic comparison on 120 cases: citation coverage 0.41 to 0.93, faithfulness 0.78 to 0.88, p95 latency 2,400 to 2,650 ms, verdict regression. 76 tests. December 25, 2026.</p>
+        <div class="tags"><span class="tag">GenAI</span><span class="tag">Prompt engineering</span><span class="tag">Evals</span></div>
+      </li>
+      <li class="project">
+        <h3><a href="writing/agent-reliability-pass-pow-k-intervals-agent-eval-harness.html">3 of 3 is not proven: pass^k reliability with intervals in agent-eval-harness 0.6.0</a></h3>
+        <p>pass^k with per task Wilson intervals. Synthetic smoke suite: pass@3 1.000, pass^3 0.100, widest task interval 0.231 to 0.882, and a perfect 3 of 3 still allows a true rate of 0.439. 259 tests, seeded faults 42 of 42. December 25, 2026.</p>
+        <div class="tags"><span class="tag">GenAI</span><span class="tag">Evals</span><span class="tag">Reliability</span></div>
+      </li>
+      <li class="project">
+        <h3><a href="writing/rag-faithfulness-invented-number-fde-toolkit.html">Retrieval found the doc and the answer invented the price: RAG faithfulness in fde-toolkit 0.2.0</a></h3>
+        <p>Four synthetic cases: recall@3 1.000 and MRR 0.875, yet mean faithfulness 0.750, with one invented price and one citation to a source never retrieved. 76 tests. December 25, 2026.</p>
+        <div class="tags"><span class="tag">GenAI</span><span class="tag">RAG</span><span class="tag">FDE</span></div>
+      </li>
       <li class="project">
         <h3><a href="writing/counterexample-minimisation-21-steps-to-one-agent-loop-contracts.html">21 steps to 1: counterexample minimisation in agent-loop-contracts 0.2.0</a></h3>
         <p>agent-loop-contracts 0.2.0 shrinks a failing trace to a verified 1-minimal reproducer. Synthetic test scenario: 21 steps to 1, state keys 12 to 1, 42 grading evaluations, no step function re-run. 129 tests. December 25, 2026.</p>

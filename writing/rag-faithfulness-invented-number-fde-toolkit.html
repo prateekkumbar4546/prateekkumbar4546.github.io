@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval found the doc and the answer invented the price: RAG faithfulness in fde-toolkit 0.2.0</title>
+<meta name="description" content="RAG faithfulness checks in fde-toolkit 0.2.0. Four synthetic cases: recall@3 1.000 and MRR 0.875, yet mean faithfulness 0.750, citation coverage 0.875, citation validity 0.750, with one invented price and one citation to a source never retrieved. 76 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/rag-faithfulness-invented-number-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Retrieval found the doc and the answer invented the price: RAG faithfulness in fde-toolkit 0.2.0">
+<meta property="og:description" content="RAG faithfulness checks in fde-toolkit 0.2.0. Four synthetic cases: recall@3 1.000 and MRR 0.875, yet mean faithfulness 0.750, citation coverage 0.875, citation validity 0.750, with one invented price and one citation to a source never retrieved. 76 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/rag-faithfulness-invented-number-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Retrieval found the doc and the answer invented the price: RAG faithfulness in fde-toolkit 0.2.0">
+<meta name="twitter:description" content="RAG faithfulness checks in fde-toolkit 0.2.0. Four synthetic cases: recall@3 1.000 and MRR 0.875, yet mean faithfulness 0.750, citation coverage 0.875, citation validity 0.750, with one invented price and one citation to a source never retrieved. 76 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Retrieval found the doc and the answer invented the price: RAG faithfulness in fde-toolkit 0.2.0", "description": "RAG faithfulness checks in fde-toolkit 0.2.0. Four synthetic cases: recall@3 1.000 and MRR 0.875, yet mean faithfulness 0.750, citation coverage 0.875, citation validity 0.750, with one invented price and one citation to a source never retrieved. 76 tests.", "url": "https://prateekkumbar4546.github.io/writing/rag-faithfulness-invented-number-fde-toolkit.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["RAG faithfulness", "retrieval augmented generation", "LLM evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Retrieval found the doc and the answer invented the price: RAG faithfulness in fde-toolkit 0.2.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.2.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this is the RAG failure I see priced wrong most often: retrieval metrics look healthy while the answer quietly invents the detail the customer acts on.</p>
+    <p>A RAG system can retrieve the right document and still answer wrong. Recall and MRR grade the retriever; they say nothing about whether the generated answer stayed inside what was retrieved. In a customer deployment the costly failures are usually in that gap: a price, a date, or a limit that appears in the answer and nowhere in the source. Faithfulness checking exists to grade the answer against its contexts, separately from grading retrieval, so a good retriever cannot cover for an inventive generator.</p>
+    <h2>A transparent heuristic, strict about numbers</h2>
+    <p>The faithfulness check in fde-toolkit is a heuristic, not a model judge, and it is transparent about its rule. A sentence counts as supported when at least half of its content words appear in the contexts and every number in it appears in the contexts. Numbers are checked strictly because invented figures are a common and costly failure, and because a number either is in the source or it is not. Citations are graded on two separate axes: coverage, cited sentences over all sentences, and validity, citations naming a source that was actually retrieved over all citations. A well formed citation to a document that was never retrieved is invalid, however confident it looks.</p>
+<pre><code>fde-toolkit rag-eval examples/synthetic-rag-cases.json</code></pre>
+    <h2>Four synthetic cases, with their numbers</h2>
+    <p>I re-ran the demo cases for this note. Retrieval is nearly perfect and the answers are not:</p>
+    <table>
+      <tr><th>Metric</th><th>Value</th></tr>
+      <tr><td>recall@1 / recall@3</td><td>0.750 / 1.000</td></tr>
+      <tr><td>MRR</td><td>0.875</td></tr>
+      <tr><td>mean faithfulness</td><td>0.750</td></tr>
+      <tr><td>mean citation coverage</td><td>0.875</td></tr>
+      <tr><td>mean citation validity</td><td>0.750</td></tr>
+    </table>
+    <p>Two planted faults explain the gap. In one case the pricing document is retrieved first, and the answer states the enterprise plan costs 499 dollars per month. The context says only that the plan is priced per seat with annual billing. The number 499 appears nowhere in the contexts, so the sentence is unsupported and the case faithfulness is 0, while retrieval scores it as a hit. In another case the answer is correct, including a reset link expiring after 24 hours, but it cites a source id that was never retrieved, so coverage counts the citation and validity rejects it. Those are different failures with different fixes: one is generation inventing a figure, the other is citation plumbing pointing at nothing. A single blended RAG score would hide both, which is why the report keeps recall, faithfulness, coverage, and validity as separate numbers, and why unsupported numbers are worth gating on their own in a deployment.</p>
+    <h2>What the heuristic cannot see</h2>
+    <p>Four synthetic cases are a demo, not a benchmark, and the planted faults are the classes the checker was built for. Token overlap misses paraphrase level errors: an answer can reuse the context words while reversing their meaning, and a correct answer in fresh wording can score as unsupported. It checks that numbers appear in the contexts, not that they are attached to the right thing. Treat flags as routing, sending cases to human review or a stronger judge, and treat a passing score as no evidence of correctness on its own. In production I would pair this with sampled human review and gate releases on the unsupported number rate separately, since that is the failure customers act on. The full test suite is 76 tests, re-run before writing this.</p>
+    <p>Related notes: <a href="prompt-engineering-evals-better-prompt-failed-gate-fde-toolkit.html">prompt engineering evals</a>, where faithfulness and citation coverage are two of the gated metrics, and <a href="fde-eval-gates-rag-prompt-observability.html">FDE eval gates</a> for the wider deployment checks.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

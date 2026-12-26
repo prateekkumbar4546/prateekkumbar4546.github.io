@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 of 3 is not proven: pass^k reliability with intervals in agent-eval-harness 0.6.0</title>
+<meta name="description" content="Agent reliability in agent-eval-harness 0.6.0: pass^k with per task Wilson intervals. Synthetic smoke suite, 5 attempts per task: pass@3 1.000, pass^3 0.100, pass^5 0.000, widest task interval 0.231 to 0.882. A perfect 3 of 3 still allows a true rate of 0.439. 259 tests, seeded faults 42 of 42.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/agent-reliability-pass-pow-k-intervals-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="3 of 3 is not proven: pass^k reliability with intervals in agent-eval-harness 0.6.0">
+<meta property="og:description" content="Agent reliability in agent-eval-harness 0.6.0: pass^k with per task Wilson intervals. Synthetic smoke suite, 5 attempts per task: pass@3 1.000, pass^3 0.100, pass^5 0.000, widest task interval 0.231 to 0.882. A perfect 3 of 3 still allows a true rate of 0.439. 259 tests, seeded faults 42 of 42.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/agent-reliability-pass-pow-k-intervals-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="3 of 3 is not proven: pass^k reliability with intervals in agent-eval-harness 0.6.0">
+<meta name="twitter:description" content="Agent reliability in agent-eval-harness 0.6.0: pass^k with per task Wilson intervals. Synthetic smoke suite, 5 attempts per task: pass@3 1.000, pass^3 0.100, pass^5 0.000, widest task interval 0.231 to 0.882. A perfect 3 of 3 still allows a true rate of 0.439. 259 tests, seeded faults 42 of 42.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "3 of 3 is not proven: pass^k reliability with intervals in agent-eval-harness 0.6.0", "description": "Agent reliability in agent-eval-harness 0.6.0: pass^k with per task Wilson intervals. Synthetic smoke suite, 5 attempts per task: pass@3 1.000, pass^3 0.100, pass^5 0.000, widest task interval 0.231 to 0.882. A perfect 3 of 3 still allows a true rate of 0.439. 259 tests, seeded faults 42 of 42.", "url": "https://prateekkumbar4546.github.io/writing/agent-reliability-pass-pow-k-intervals-agent-eval-harness.html", "datePublished": "2026-12-25", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent reliability", "pass^k", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>3 of 3 is not proven: pass^k reliability with intervals in agent-eval-harness 0.6.0</h1>
+    <p class="meta">December 25, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.6.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist. An earlier note covered pass@k against pass^k; this one is about how little evidence stands behind either number when attempts are few.</p>
+    <p>Capability and reliability are different numbers. pass@k asks whether at least one of k attempts passes, which is the right question when a human or a verifier picks the best answer. pass^k asks whether all k attempts pass, which is the right question when the system runs unattended and every run has to be right. I wrote about that split when 0.3.0 shipped. What that note did not press on is the evidence underneath: both numbers are estimates from a handful of attempts, and a point estimate from three attempts can look like proof while meaning very little.</p>
+    <h2>An interval next to every task</h2>
+    <p>Since 0.5.0, repeated runs and sampling summaries carry a Wilson score interval for each task pass rate, at 95% confidence by default, and the sampling summary names the widest interval, the least pinned down task, next to the pass@k and pass^k headlines. The arithmetic is unforgiving in a useful way. A task that passes 3 of 3 attempts has a 95% Wilson interval of 0.439 to 1.000: the true pass rate could still be under one half. Two of 3 gives 0.208 to 0.939. Even 10 straight passes only lift the lower bound to 0.722, and it takes 16 straight passes before the lower bound clears 0.80. If your reliability claim is that a task passes at least 80% of the time, three clean runs are not evidence for it, however good they feel in a demo.</p>
+    <h2>The synthetic run, with its numbers</h2>
+    <p>I re-ran the demo for this note. Its sometimes-right example runs the 15 task smoke suite 5 times per task, passing 3 of 5 attempts on each. The summary reads:</p>
+    <table>
+      <tr><th>k</th><th>pass@k</th><th>pass^k</th></tr>
+      <tr><td>1</td><td>0.600</td><td>0.600</td></tr>
+      <tr><td>3</td><td>1.000</td><td>0.100</td></tr>
+      <tr><td>5</td><td>1.000</td><td>0.000</td></tr>
+    </table>
+    <p>Mean pass rate 0.600, every task solved at least once, no task always passing, observed cost $0.0009 for all attempts. The widest per task interval is 0.231 to 0.882 at 95% Wilson over 5 attempts, which is the honest width of what five attempts know about a task passing three of them. Quote pass@3 alone and this looks like a solved suite. Quote pass^3 with the interval and it reads as what it is: a system that needs retries and a picker, not one that can be left alone. The current release is 0.6.0, which adds per-tag slice comparison with Holm correction on top of this, because a headline pass rate can also hide one collapsed slice. The full suite is 259 tests and the seeded fault benchmark catches 42 of 42, both re-run before writing this.</p>
+    <h2>What pass^k does not prove</h2>
+    <p>The estimators treat attempts as independent draws at a fixed per task pass probability. If retries share state, change the prompt, or learn between attempts, that assumption breaks and the number needs that caveat next to it. Intervals quantify uncertainty from few attempts; they do nothing for a suite that does not resemble production traffic, and near duplicate tasks make any interval look more certain than it is. The demo agent is deterministic and synthetic, so these numbers show the reporting working, not how reliable any real system is. Reliability work starts where this reporting ends: more attempts on the tasks that matter, then fixing the tasks the intervals expose as genuinely flaky instead of merely unmeasured.</p>
+    <p>Related notes: <a href="agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">pass@k against pass^k in 0.3.0</a>, <a href="agent-eval-statistical-comparison-one-flip.html">statistical comparison of two runs</a>, and <a href="agent-eval-harness-graders-trajectory-cost-gates.html">the graders and cost gates underneath</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
