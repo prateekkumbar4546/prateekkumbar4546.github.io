@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The charge went through and the receipt never came: temporal deadline contracts in agent-loop-contracts 0.7.0</title>
+<meta name="description" content="agent-loop-contracts 0.7.0 adds temporal deadline contracts: pending, satisfied, and violated kept apart. Seeded example: a charge with no receipt due within 2 steps stops at step 3 after 2,000 tokens charged; the same loop with the receipt on its due step completes at 1,500 tokens. Seeded cases: 8 of 8 planted misses detected, 0 false positives on 8 clean trajectories. 32 new tests, 275 total at the release.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The charge went through and the receipt never came: temporal deadline contracts in agent-loop-contracts 0.7.0">
+<meta property="og:description" content="agent-loop-contracts 0.7.0 adds temporal deadline contracts: pending, satisfied, and violated kept apart. Seeded example: a charge with no receipt due within 2 steps stops at step 3 after 2,000 tokens charged; the same loop with the receipt on its due step completes at 1,500 tokens. Seeded cases: 8 of 8 planted misses detected, 0 false positives on 8 clean trajectories. 32 new tests, 275 total at the release.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The charge went through and the receipt never came: temporal deadline contracts in agent-loop-contracts 0.7.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.7.0 adds temporal deadline contracts: pending, satisfied, and violated kept apart. Seeded example: a charge with no receipt due within 2 steps stops at step 3 after 2,000 tokens charged; the same loop with the receipt on its due step completes at 1,500 tokens. Seeded cases: 8 of 8 planted misses detected, 0 false positives on 8 clean trajectories. 32 new tests, 275 total at the release.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The charge went through and the receipt never came: temporal deadline contracts in agent-loop-contracts 0.7.0", "description": "agent-loop-contracts 0.7.0 adds temporal deadline contracts: pending, satisfied, and violated kept apart. Seeded example: a charge with no receipt due within 2 steps stops at step 3 after 2,000 tokens charged; the same loop with the receipt on its due step completes at 1,500 tokens. Seeded cases: 8 of 8 planted misses detected, 0 false positives on 8 clean trajectories. 32 new tests, 275 total at the release.", "url": "https://prateekkumbar4546.github.io/writing/temporal-deadline-contracts-receipt-never-came-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "temporal contracts", "deadline contracts", "liveness", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The charge went through and the receipt never came: temporal deadline contracts in agent-loop-contracts 0.7.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.7.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the failure where nothing bad happens and the required thing simply never arrives.</p>
+    <p>Most contracts in this library are safety rules. A refund larger than the balance must never stand. A ship before a payment must never stand. Deadlines are the other half: liveness with a bound. Something good must happen, and it must happen soon. A receipt after a charge. Approval before the research budget is gone. A plan inside the first few steps instead of after ten searches. A loop can pass every safety rule, stand only in legal states, call only allowed tools, and still leave the obligation open until the step cap ends the run.</p>
+    <h2>Pending is not violated</h2>
+    <p>0.7.0 adds four deadline factories. <code>tool_within</code> requires a tool inside the first stated steps. <code>state_within</code> requires a state value to stand by a stated step, with types kept distinct, so 1 does not satisfy a deadline for True. <code>responds_within</code> opens an obligation at every trigger tool and requires the response tool within a stated number of steps. <code>tool_by_tokens</code> bounds by spend instead of steps, counts the satisfying step itself, and landing exactly on the bound passes.</p>
+    <p>Each deadline is in one of three states, and keeping them apart is the point. Pending means the bound has not passed. Pending is not a violation, because the runner grades after every step and a rule that failed while merely pending would stop every loop at step zero. Satisfied means the required tool ran or the required state stood inside the bound, with a response landing exactly on its due step counting as on time. Violated means the bound passed with the obligation still open, and the contract fails at the first step that proves the miss, so the runner stops there instead of at the budget limit.</p>
+<pre><code>from agent_loop_contracts import (
+    check_deadlines, responds_within, state_within,
+    tool_by_tokens, tool_within,
+)
+
+trajectory_contracts = [
+    responds_within("charge", "receipt", 2),  # receipt due in 2 steps
+    tool_within("plan", 3),                    # plan in first 3 steps
+    state_within("approved", True, 5),         # approval state by step 5
+    tool_by_tokens("approve", 20_000),         # approve before spend
+]
+print(check_deadlines(result, trajectory_contracts, finished=True).summary())</code></pre>
+    <p>Each trigger opens its own obligation. One response may satisfy several open obligations, the way one batch receipt can cover two charges, and a response before the trigger counts for nothing. A run where the trigger never fires satisfies the rule vacuously, and the report says vacuous instead of pretending the rule was exercised. <code>check_deadlines</code> grades a recorded run, trace, or record list without re-running anything, so it repeats no side effects, and it reports pending obligations as pending. The CLI grades trace files the same way, with repeatable <code>--tool-within</code>, <code>--responds</code>, <code>--state-within</code>, and <code>--tool-by-tokens</code> specs, plus <code>--finished</code> and <code>--json</code>, and exit code 1 on a violated deadline.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/deadline.py</code> for this note. The example loop charges a card at step 0, then keeps searching at 500 tokens a step and never sends the receipt. With <code>responds_within("charge", "receipt", 2)</code> armed, the receipt is due by step 2 and step 3 is the first step that proves the miss. The run ends in violation at step 3, with 3 accepted steps of 4 recorded and 2,000 tokens charged, instead of searching on to the 20 step cap. The last verified checkpoint is restored, with the rollback verified.</p>
+    <p>The same charge with the receipt landing on step 2, its due step, completes cleanly: 3 accepted steps, 1,500 tokens, and the deadline reports satisfied. A third check grades a single search step against a plan due within 5 steps and reports 1 pending, 0 violated, which is the correct reading for a run that still has time. Across the seeded cases, <code>evaluate_deadlines</code> detects 8 of 8 planted misses with 0 false positives on 8 clean trajectories, including a response on its due step, a deadline still pending, a trigger that never fires, and spend landing exactly on the token bound. The release added 32 tests for 275 total. I also re-ran the full suite while writing this, at the current 0.8.0 code, and it stands at 312 tests, all passing.</p>
+    <table>
+      <tr><th>Run</th><th>Outcome</th><th>Steps</th><th>Tokens charged</th></tr>
+      <tr><td>Charge, no receipt, deadline armed</td><td>violation at step 3</td><td>3 accepted of 4 recorded</td><td>2,000</td></tr>
+      <tr><td>Charge, receipt on its due step</td><td>completed, deadline satisfied</td><td>3 accepted</td><td>1,500</td></tr>
+      <tr><td>Plan due within 5, 1 step graded</td><td>pending, not violated</td><td>1 checked</td><td>not applicable</td></tr>
+    </table>
+    <h2>What a deadline does not prove</h2>
+    <p>Read the limits honestly. Deadlines count graded steps, not wall time, so a slow step and a fast step age a deadline equally unless you use the token bound. A loop that ends before its deadline with the obligation open has not violated anything the runner can see mid-run, because pending is not violated. Grading a completed run takes <code>finished=True</code>: once nothing more can arrive, an open obligation is a missed one, and applying that reading is yours to choose. Denied, violated, and errored steps are excluded from offline grading by default since their state never stood, which includes the step that confirmed a miss. A shared response satisfying two triggers is a modelling choice, not a fact about your receipt tool. If each charge needs its own receipt, that is an exactly-once question, and the effect ledger is the tool for it. The seeded numbers are synthetic by construction: they show the checker catches the classes it was built for, not how often real loops miss deadlines, and the 500 token steps are a toy loop, not a production workload.</p>
+    <p>The earlier notes on <a href="contract-graded-agent-loops.html">contract-graded agent loops</a>, <a href="stall-cycle-detection-legal-states-agent-loop-contracts.html">stall and cycle detection</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, <a href="contract-coverage-vacuous-contracts-agent-loop-contracts.html">contract coverage</a>, and <a href="contract-gap-fuzzing-shipped-but-unpaid-agent-loop-contracts.html">contract gap fuzzing</a> cover the safety contracts, the legal-state cycle, the duplicate effect grading, the vacuity probing, and the missing-rule search that sit either side of this release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
