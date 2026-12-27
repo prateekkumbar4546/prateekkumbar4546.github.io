@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You peeked at the p-value and it lied: sequential testing with SPRT in agent-eval-harness 0.13.0</title>
+<meta name="description" content="agent-eval-harness 0.13.0 adds a sequential probability ratio test for paired eval comparisons, so a run can stop early without inflating false alarms. Peeking at a fixed-sample p-value false-alarms 19.3 percent of the time in the seeded simulation. A constructed 120-task pair decides after 59 tasks, 61 not examined. Seeded faults: 62 of 62 caught. 36 new tests, 452 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/sequential-testing-sprt-early-stopping-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="You peeked at the p-value and it lied: sequential testing with SPRT in agent-eval-harness 0.13.0">
+<meta property="og:description" content="agent-eval-harness 0.13.0 adds a sequential probability ratio test for paired eval comparisons, so a run can stop early without inflating false alarms. Peeking at a fixed-sample p-value false-alarms 19.3 percent of the time in the seeded simulation. A constructed 120-task pair decides after 59 tasks, 61 not examined. Seeded faults: 62 of 62 caught. 36 new tests, 452 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/sequential-testing-sprt-early-stopping-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="You peeked at the p-value and it lied: sequential testing with SPRT in agent-eval-harness 0.13.0">
+<meta name="twitter:description" content="agent-eval-harness 0.13.0 adds a sequential probability ratio test for paired eval comparisons, so a run can stop early without inflating false alarms. Peeking at a fixed-sample p-value false-alarms 19.3 percent of the time in the seeded simulation. A constructed 120-task pair decides after 59 tasks, 61 not examined. Seeded faults: 62 of 62 caught. 36 new tests, 452 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "You peeked at the p-value and it lied: sequential testing with SPRT in agent-eval-harness 0.13.0", "description": "agent-eval-harness 0.13.0 adds a sequential probability ratio test for paired eval comparisons, so a run can stop early without inflating false alarms. Peeking at a fixed-sample p-value false-alarms 19.3 percent of the time in the seeded simulation. A constructed 120-task pair decides after 59 tasks, 61 not examined. Seeded faults: 62 of 62 caught. 36 new tests, 452 total.", "url": "https://prateekkumbar4546.github.io/writing/sequential-testing-sprt-early-stopping-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evals", "sequential testing", "SPRT", "early stopping", "paired comparison", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>You peeked at the p-value and it lied: sequential testing with SPRT in agent-eval-harness 0.13.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.13.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about stopping an eval comparison early without lying about the error rate.</p>
+
+    <p>Eval tasks cost money and time, so nobody really runs a comparison blind. Results land one by one, someone watches the dashboard, and the run stops when the candidate looks clearly better or clearly worse. That watching has a price. Fixed-sample statistics assume the sample size was chosen before the data arrived. Check a p-value after every task and stop at the first one under 0.05, and noise alone crosses that line far more often than one time in twenty. The test suite for this release simulates exactly that habit: a one-sided binomial p-value checked after every flipped task, capped at 67 flips, under a true fair coin. I re-ran it for this note. It false-alarms 193 times in 1,000 trials, 19.3 percent against a nominal 5 percent. Peeking is not a minor technicality. It roughly quadruples the false alarm rate in that setup.</p>
+    <p>The other failure is quieter. Running every task of a large suite to confirm a difference that was obvious halfway through burns budget that could have measured something else. agent-eval-harness 0.13.0 adds the sequential probability ratio test, SPRT, which is built for peeking: boundaries are set in advance from the error rates you accept, evidence accumulates as tasks land, and the test stops when a boundary is crossed. Checking after every task is the design, and the error rates survive it.</p>
+    <h2>Only flips carry evidence</h2>
+    <p>The paired form fits eval comparisons because baseline and candidate run the same tasks. A task both pass or both fail is concordant and says nothing about direction, the same logic as the McNemar test. Only flipped tasks count: candidate passes where baseline failed, or the reverse. Let theta be the probability that a flipped task flips in the direction of interest. The null says theta is 0.5, flips are a fair coin. The alternative says theta is theta1, default 0.65, meaning 65 percent of flips go the candidate way. Each flip for the alternative adds log(theta1 / 0.5) to a running log likelihood ratio, each flip against adds log((1 - theta1) / 0.5), and concordant tasks add nothing.</p>
+    <p>At the defaults, alpha 0.05 and beta 0.20, the boundaries are +2.773 to accept the alternative and -1.558 to accept the null. A flip for adds +0.262 and a flip against adds -0.357, so eleven straight fixes decide alone and ten do not. That asymmetry is worth internalising: evidence against is cheaper than evidence for, because beta is larger than alpha. You are more willing to miss a real improvement than to ship a fake one, and the arithmetic prices that preference.</p>
+    <pre><code>$ PYTHONPATH=src python3 examples/sprt.py
+SPRT plan (improvement, theta1 0.650, alpha 0.050, beta 0.200):
+  accept H1 at log likelihood ratio &gt;= +2.773, accept H0 at &lt;= -1.558
+  each flip for H1 adds +0.262, each flip against adds -0.357, concordant tasks add nothing
+  a pure streak decides alone at 11 flips for H1 or 5 against
+  expected flipped tasks to a decision: 28.5 under H0, 41.7 under H1 (Wald approximation; a fixed-sample test at the same error rates needs about 67)
+  at discordance rate 0.400 that is about 71 tasks under H0 and 104 under H1, and theta1 implies a pass rate delta of +0.120 in the improvement direction
+theta1 for a 0.12 delta at that discordance: 0.650
+
+sequential test (improvement, theta1 0.650, alpha 0.050, beta 0.200): examined 59 of 120 tasks in order
+  flips: 18 candidate-only passes, 5 baseline-only passes, 36 concordant (concordant tasks carry no directional evidence)
+  log likelihood ratio +2.939, boundaries -1.558 to +2.773
+  decision: accept H1, improvement detected (flips favour the improvement direction at theta1 0.650 over a fair coin, alpha 0.050)
+  stopped early: 61 tasks not examined; run live in this order, they need not run at all</code></pre>
+    <p>That example is constructed, not measured: blocks of ten tasks with four both pass, two both fail, three the candidate fixes, and one the candidate breaks, repeated to 120 tasks. Flips favour the candidate three to one, and the test crosses after examining 59 tasks, with 18 candidate-only passes against 5 baseline-only passes. The remaining 61 tasks are not examined, and outcomes past the stop are not read into the result. Run live in that order through <code>PairedSPRT</code>, feeding one outcome pair at a time, those 61 tasks need not run at all. The <code>sprt</code> command replays saved runs in task order, <code>sprt_paired</code> does the same in Python, and <code>--fail-on-accept-h1</code> is the CI gate form for a regression hunt. Feeding outcomes after a decision is an error, not a shrug.</p>
+    <h2>Plan before you peek</h2>
+    <p><code>plan_sprt</code> states the contract before any data arrives: boundaries, per-flip increments, streak lengths, and expected flipped tasks to a decision, 28.5 under the null and 41.7 under the alternative at the defaults, against about 67 for a fixed-sample test at the same error rates. Those expectations are Wald approximations, and the output says so. At a 40 percent discordance rate that is about 71 tasks under the null and 104 under the alternative, and theta1 0.65 implies a pass rate delta of +0.120. <code>theta1_for_delta</code> converts the other way, from a pass rate delta you care about to the theta1 that expresses it, and refuses a delta at or above the discordance rate, which no flip pattern can reach. This conversion matters because theta lives in flip space, not pass rate space. A theta1 that sounds modest can imply a large pass rate move when tasks rarely flip, and planning surfaces that before the run instead of after.</p>
+    <p>Seeded simulations check the contract rather than assert it: the false alarm rate stays at the nominal alpha under the null, power holds at the nominal 1 - beta under theta1, and the average decision arrives materially sooner than the fixed-sample count. The seeded-fault benchmark grows to 62 faults with the three this release exists to catch: ten straight fixes called a proven improvement, concordant tasks counted as sequential evidence, and a decided comparison run to the end of the suite. Seeded faults: 62 of 62 caught. The release added 36 tests for 452 total, standard library only.</p>
+    <h2>What sequential testing does not prove</h2>
+    <p>Read the limits honestly. Direction, theta1, alpha, and beta must be fixed before outcomes are seen. Picking the direction after seeing which way the flips lean is peeking with extra steps and voids alpha. Task order should represent the suite: if the easy tasks run first, an early stop speaks for the easy tasks, not the whole suite, so shuffle or stratify before trusting a stop. Accepting the null is evidence against an effect as large as theta1, not proof of no effect. A half-size effect, theta 0.575 against theta1 0.65, is usually missed in the seeded simulation, correctly by the contract you signed. Detecting it needs a smaller theta1 and the larger sample that comes with it. A <code>--max-tasks</code> cap hit without a crossing is inconclusive, with the nominal error rates demoted to approximations, and the result says so. Flips are counted unweighted, so non-uniform task weights earn a warning. Suite name, version, task set, and weights must match between the two runs.</p>
+    <p>The neighbouring notes cover the questions around this one: <a href="agent-eval-statistical-comparison-one-flip.html">whether one flipped task is a regression</a> in a finished comparison, <a href="repeatability-flip-rate-fleiss-kappa-run-noise-agent-eval-harness.html">how much of the score is run to run noise</a>, and <a href="suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">whether the suite itself is sound</a> before any of these statistics deserve belief. Sequential testing answers the timing question those leave open: not just whether the difference is real, but when you are allowed to stop paying to find out.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
