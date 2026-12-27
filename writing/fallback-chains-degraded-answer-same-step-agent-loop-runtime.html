@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The search tool died and the step still answered: graceful degradation fallback chains in agent-loop-runtime 0.7.0</title>
+<meta name="description" content="agent-loop-runtime 0.7.0 adds graceful degradation fallback chains: declared substitutes tried inside the same step, through the full guardrail path, with served_by naming the degraded source. Seeded eval, seed 42, 10 scenarios per family: primary outage success 1.00 with the chain against 0.00 without, in 2.00 mean steps against 5.70. Both tools down stays 0.00 on both sides at 1190 mean tokens against 974, stated plainly. 42 new tests, 220 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/fallback-chains-degraded-answer-same-step-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The search tool died and the step still answered: graceful degradation fallback chains in agent-loop-runtime 0.7.0">
+<meta property="og:description" content="agent-loop-runtime 0.7.0 adds graceful degradation fallback chains: declared substitutes tried inside the same step, through the full guardrail path, with served_by naming the degraded source. Seeded eval, seed 42, 10 scenarios per family: primary outage success 1.00 with the chain against 0.00 without, in 2.00 mean steps against 5.70. Both tools down stays 0.00 on both sides at 1190 mean tokens against 974, stated plainly. 42 new tests, 220 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/fallback-chains-degraded-answer-same-step-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The search tool died and the step still answered: graceful degradation fallback chains in agent-loop-runtime 0.7.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.7.0 adds graceful degradation fallback chains: declared substitutes tried inside the same step, through the full guardrail path, with served_by naming the degraded source. Seeded eval, seed 42, 10 scenarios per family: primary outage success 1.00 with the chain against 0.00 without, in 2.00 mean steps against 5.70. Both tools down stays 0.00 on both sides at 1190 mean tokens against 974, stated plainly. 42 new tests, 220 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The search tool died and the step still answered: graceful degradation fallback chains in agent-loop-runtime 0.7.0", "description": "agent-loop-runtime 0.7.0 adds graceful degradation fallback chains: declared substitutes tried inside the same step, through the full guardrail path, with served_by naming the degraded source. Seeded eval, seed 42, 10 scenarios per family: primary outage success 1.00 with the chain against 0.00 without, in 2.00 mean steps against 5.70. Both tools down stays 0.00 on both sides at 1190 mean tokens against 974, stated plainly. 42 new tests, 220 total.", "url": "https://prateekkumbar4546.github.io/writing/fallback-chains-degraded-answer-same-step-agent-loop-runtime.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["graceful degradation", "fallback chains", "agent runtime", "tool failure", "GenAI reliability", "circuit breaker"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The search tool died and the step still answered: graceful degradation fallback chains in agent-loop-runtime 0.7.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.7.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release moves the substitute-tool pivot from the model into the runtime.</p>
+
+    <p>When a primary tool failed in a way that said nothing about the request itself, the model had to notice the failure observation and pivot to a substitute tool on a later step. That pivot costs a model call, depends on the model remembering which tools substitute for which, and arrives one step late. Worse, a model that does not know a substitute exists just retries the dead tool until its attempt budget runs out. The knowledge of what can stand in for what is a deployment fact, not something to rediscover mid-outage.</p>
+    <p>agent-loop-runtime 0.7.0 adds graceful degradation fallback chains. The caller declares, per primary tool, an ordered list of substitutes, and the runtime tries them inside the same step until one succeeds or the chain runs out. A plain tool name passes the primary arguments through unchanged, which suits a substitute with the same schema. A <code>FallbackStep</code> maps argument names from the primary call and adds static arguments, with mapped values overlaying static defaults. The bundled example, which I re-ran for this note, shows both halves of the contract:</p>
+    <pre><code>$ python3 examples/run_fallback_example.py
+step 1: search ok=True served_by=cached_search attempts=[search=tool_error, cached_search=ok] {'hits': ['quarterly report'], 'limit': 5, 'source': 'cache'}
+step 2: archive ok=False served_by=None attempts=[archive=tool_error, mirror=tool_error] fallback chain exhausted: archive failed (tool_error); mirror failed (tool_error). Last error: mirror unavailable
+status=success stop=finished
+handler calls: {'search': 1, 'cached_search': 1, 'archive': 1, 'mirror': 1}
+usage: steps=3 tokens=430 cost=$0.002900</code></pre>
+    <p>Step 1 degraded and answered. Step 2 exhausted its chain and said so, naming every attempt, instead of reporting only the last failure. The primary failure also stays in the run failure list even when a step was rescued, so an outage stays visible in the record instead of being papered over by the degraded success.</p>
+    <h2>Degrade around an outage, never around a bug</h2>
+    <p>Chains trigger only on the recoverable kinds where the request was fine and a substitute could plausibly serve it: <code>tool_error</code>, <code>circuit_open</code>, <code>rate_limited</code>, <code>deadline_exceeded</code>, and <code>deadline_overrun</code>. Caller and configuration errors never trigger. A validation error, an unknown tool, or an allowlist denial is deterministic, and degrading around it would mask a bug in the request or the configuration, so those kinds are rejected as trigger kinds at construction. The one deliberate exception is a deadline denial degrading to a cleanup tool, which may spend the reserve the primary could not.</p>
+    <p>Every fallback attempt goes through the full execution path, not a shortcut around it: a fresh deadline slice, the allowlist, circuit breaker, retry cap, loop detector, rate limiter, argument validation, and the token and cost charge. A fallback that is itself circuit-open or rate limited is skipped by denial and the chain moves on. Attempts count as executed actions, so a model that keeps calling a dead primary and being rescued still trips loop detection. The chain buys degraded success, not an exemption from the loop controls. Chains are one level deep, hold at most 8 steps, may not repeat a tool or contain the primary, and every named tool must be registered before the loop is constructed, so a typo fails at startup instead of mid-outage.</p>
+    <h2>The eval, including the family where the chain only costs</h2>
+    <p>The seeded eval runs a deliberately naive scripted model that never pivots on its own, with a chain from <code>search</code> to <code>cached_search</code> and with no policy, so any success difference is the chain rather than model cleverness. Seed 42, 10 scenarios per family, primary 100 tokens per call, fallback 40. I re-ran it for this note and these are the printed numbers:</p>
+    <table>
+      <tr><th>Family</th><th>Success with chain</th><th>Success without</th><th>Mean steps with</th><th>Mean steps without</th><th>Mean tokens with</th><th>Mean tokens without</th></tr>
+      <tr><td>primary outage</td><td>1.00</td><td>0.00</td><td>2.00</td><td>5.70</td><td>310</td><td>862</td></tr>
+      <tr><td>primary healthy</td><td>1.00</td><td>1.00</td><td>2.00</td><td>2.00</td><td>270</td><td>270</td></tr>
+      <tr><td>both down</td><td>0.00</td><td>0.00</td><td>6.40</td><td>6.40</td><td>1190</td><td>974</td></tr>
+      <tr><td>flaky primary</td><td>1.00</td><td>1.00</td><td>2.00</td><td>3.90</td><td>310</td><td>574</td></tr>
+    </table>
+    <p>In the outage family the first step degrades instead of the model burning its attempt budget on a dead tool. The healthy family is untouched, with zero fallback calls and identical steps and tokens. Read the both-down family honestly. Success is 0.00 on both sides and steps are identical, but the chain spends 5.40 mean fallback calls and 1190 mean tokens against 974, because it tries a substitute inside every step when nothing can serve it. A chain cannot manufacture success. It converts some failures into degraded successes and charges for the attempts either way. The flaky family succeeds on both sides, sooner with the chain, but all 10 answers come from the degraded source and the primary recovery is never discovered. The scenarios are synthetic templates with seeded variation, so this measures the degradation mechanics, not a real model or a real tool. The release grew the suite from 178 to 220 tests.</p>
+    <h2>What a fallback chain does not prove</h2>
+    <p>Chains are declared, not discovered. The runtime does not judge whether a substitute output is equivalent to the primary output. <code>served_by</code> and the attempt record make the degradation visible, and the caller owns the equivalence claim. A cached search answering for a live search is a freshness decision, and the runtime will not make it for you. Chains trigger only on recoverable tool failures, are one level deep, and spend real budget on every attempt, so a chain pointed at tools that share the primary outage buys cost without success, exactly as the both-down family shows. Replay re-executes the attempt that decided the observation, the serving fallback or the last attempt, and earlier attempts are not re-run. Supply the same policy on resume, as with the deadline policy. Degraded and labelled beats failed, and degraded and silent would be worse than either. The chain exists to make the first one the default.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
