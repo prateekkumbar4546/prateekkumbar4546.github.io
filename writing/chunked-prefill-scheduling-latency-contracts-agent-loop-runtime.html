@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One long prompt stalled every stream: chunked prefill scheduling and latency contracts in agent-loop-runtime 0.11.0</title>
+<meta name="description" content="agent-loop-runtime 0.11.0 adds chunked prefill scheduling and latency contracts. In the seeded eval, four long prompts beside eight decodes stalled streams at a 0.1771s worst inter-token gap unchunked, and a 512-token budget cut it to 0.0165s, passing in 0.90 of scenarios against 0.00, at worse time to first token. 335 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/chunked-prefill-scheduling-latency-contracts-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="One long prompt stalled every stream: chunked prefill scheduling and latency contracts in agent-loop-runtime 0.11.0">
+<meta property="og:description" content="agent-loop-runtime 0.11.0 adds chunked prefill scheduling and latency contracts. In the seeded eval, four long prompts beside eight decodes stalled streams at a 0.1771s worst inter-token gap unchunked, and a 512-token budget cut it to 0.0165s, passing in 0.90 of scenarios against 0.00, at worse time to first token. 335 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/chunked-prefill-scheduling-latency-contracts-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One long prompt stalled every stream: chunked prefill scheduling and latency contracts in agent-loop-runtime 0.11.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.11.0 adds chunked prefill scheduling and latency contracts. In the seeded eval, four long prompts beside eight decodes stalled streams at a 0.1771s worst inter-token gap unchunked, and a 512-token budget cut it to 0.0165s, passing in 0.90 of scenarios against 0.00, at worse time to first token. 335 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "One long prompt stalled every stream: chunked prefill scheduling and latency contracts in agent-loop-runtime 0.11.0", "description": "agent-loop-runtime 0.11.0 adds chunked prefill scheduling and latency contracts. In the seeded eval, four long prompts beside eight decodes stalled streams at a 0.1771s worst inter-token gap unchunked, and a 512-token budget cut it to 0.0165s, passing in 0.90 of scenarios against 0.00, at worse time to first token. 335 tests.", "url": "https://prateekkumbar4546.github.io/writing/chunked-prefill-scheduling-latency-contracts-agent-loop-runtime.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["chunked prefill", "inference scheduling", "latency contracts", "time to first token", "inter-token gap", "LLM serving"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One long prompt stalled every stream: chunked prefill scheduling and latency contracts in agent-loop-runtime 0.11.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.11.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about deciding a serving schedule before load decides it for you.</p>
+<p>Prefix reuse, cache capacity, and draft acceptance were measurable before deployment in this runtime, but step scheduling was not. One long prompt placed beside running decodes stalls every stream for the length of its prefill, and the token budget that prevents the stall can just as easily starve the newcomer or bury it in chunk overhead. Which failure a given budget produces is usually discovered under load, in production, by the users watching their streams freeze.</p>
+<p>agent-loop-runtime 0.11.0 adds <code>ChunkedPrefillPlanner</code>, <code>ServeRequest</code>, <code>StepCostModel</code>, and <code>LatencyContract</code> in <code>chunked_prefill.py</code>, pure Python accounting with no model, GPU, or network. Step cost is explicit and linear: step overhead, plus prefill tokens at a required caller rate, plus decoding sequences at a required caller rate measured at the batch being planned, plus a per-chunk overhead on steps that carry prefill. Tokens land at the end of their step and completing prefill emits the first output token. The rates are required inputs with no defaults, because a planner that invents your hardware numbers is fiction with good formatting.</p>
+<h2>Two policies, one admission rule, contracts on the outcome</h2>
+<p>Two policies run under one admission rule. At most <code>max_running_sequences</code> occupy the server, counting a part-prefilled sequence. Waiting requests start in priority order, and a started prefill is never preempted by a later arrival. The chunked policy reserves decode tokens against the token budget first and spends the remainder on the next prompt slice. The unchunked policy prefills one whole prompt beside the decodes with no budget, which is the honest hybrid-batch baseline rather than a strawman. Plans report per-request time to first token, largest and mean inter-token gap, chunk count, and completion, plus makespan, throughput, idle time, longest step, and starved steps, the steps where the decode batch alone filled the budget and a waiting prompt made no progress.</p>
+<p>Latency contracts state bounds on time to first token, inter-token gap, and throughput, name every request that broke a bound, and reject an empty contract. The report counts gap samples, so a pass over single-token replies is visible as a pass over zero samples. Token budget choice scores candidates, keeps those passing the contract, picks the fastest makespan preferring the smaller budget on ties, and returns no budget at all when none pass, with every candidate scored. Returning nothing is a feature: some loads have no budget that satisfies both bounds, and the planner says so instead of picking the least bad lie.</p>
+<h2>What the seeded evidence shows, and where it stops</h2>
+<p>The seeded eval runs seed 42 with 10 scenarios per family, under a contract of time to first token at most 1.0s and inter-token gap at most 0.02s. Four long prompts arriving beside eight decodes stalled streams at a 0.1771s worst gap unchunked. A 512-token budget cut that to 0.0165s, passing in 0.90 of scenarios against 0.00, at 0.940s against 0.580s worst time to first token and 1.401s against 1.338s makespan. The trade is stated plainly: streams stop freezing because newcomers wait longer. Short prompts that already fit the budget were identical under both policies, which is the control case behaving as it should.</p>
+<p>The harm cases are pinned too. A 64-token budget held the gap to 0.0061s but pushed worst time to first token to 1.719s and makespan to 1.908s, passing nowhere: chunking harder is not chunking better. Forty decodes against a 32-token budget starved the waiting prompt for 110.4 steps on average and landed it at 3.829s while the gap stayed healthy, a failure invisible if you only watch the streams already running. Budget choice over 64 to 2048 found a passing budget in every scenario and picked 512 every time. Nothing ran on a GPU and the module says so. The cost model is linear and caller-measured, so the numbers rank budgets under your stated rates; they do not predict a real server, where attention cost, memory bandwidth, and kernel behaviour bend every line. The test suite grew to 335 tests.</p>
+<p>Neighbouring notes cover <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a>, which decides who gets in, and <a href="speculative-decoding-acceptance-contracts-agent-loop-runtime.html">speculative decoding acceptance contracts</a>, which decide whether a draft model helps once requests are running.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
