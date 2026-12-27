@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The draft model slowed decoding down: speculative decoding acceptance contracts in agent-loop-runtime 0.10.0</title>
+<meta name="description" content="agent-loop-runtime 0.10.0 adds speculative decoding acceptance contracts: break-even acceptance, draft length choice, and an adaptive controller that decodes plainly when no length wins. In the seeded eval, high acceptance ran 2.440 times plain speed at fixed draft length five, low acceptance ran 0.675 times, and the adaptive controller capped the loss at 1.007. 301 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/speculative-decoding-acceptance-contracts-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The draft model slowed decoding down: speculative decoding acceptance contracts in agent-loop-runtime 0.10.0">
+<meta property="og:description" content="agent-loop-runtime 0.10.0 adds speculative decoding acceptance contracts: break-even acceptance, draft length choice, and an adaptive controller that decodes plainly when no length wins. In the seeded eval, high acceptance ran 2.440 times plain speed at fixed draft length five, low acceptance ran 0.675 times, and the adaptive controller capped the loss at 1.007. 301 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/speculative-decoding-acceptance-contracts-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The draft model slowed decoding down: speculative decoding acceptance contracts in agent-loop-runtime 0.10.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.10.0 adds speculative decoding acceptance contracts: break-even acceptance, draft length choice, and an adaptive controller that decodes plainly when no length wins. In the seeded eval, high acceptance ran 2.440 times plain speed at fixed draft length five, low acceptance ran 0.675 times, and the adaptive controller capped the loss at 1.007. 301 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The draft model slowed decoding down: speculative decoding acceptance contracts in agent-loop-runtime 0.10.0", "description": "agent-loop-runtime 0.10.0 adds speculative decoding acceptance contracts: break-even acceptance, draft length choice, and an adaptive controller that decodes plainly when no length wins. In the seeded eval, high acceptance ran 2.440 times plain speed at fixed draft length five, low acceptance ran 0.675 times, and the adaptive controller capped the loss at 1.007. 301 tests.", "url": "https://prateekkumbar4546.github.io/writing/speculative-decoding-acceptance-contracts-agent-loop-runtime.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["speculative decoding", "inference serving", "draft model", "acceptance rate", "GPU inference", "agent runtime", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The draft model slowed decoding down: speculative decoding acceptance contracts in agent-loop-runtime 0.10.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.10.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about deciding whether a draft model speeds decoding up or slows it down, before that is discovered after rollout.</p>
+<p>Speculative decoding has a simple pitch: a small draft model proposes several tokens, the target model verifies them in one pass, and accepted tokens come almost free. The catch is that the speedup is not a property of the technique. It depends on the acceptance rate, the draft cost, and the verification cost, and when acceptance is low the draft is pure overhead: you pay to generate tokens that get rejected, then pay again to decode plainly. That slowdown case is usually found in production, as a latency regression nobody can attribute. It is arithmetic, though, and the arithmetic can be done before deployment, if the inputs are stated instead of assumed.</p>
+<p>agent-loop-runtime 0.10.0 adds <code>SpeculativePlanner</code>, <code>AcceptanceContract</code>, and <code>AdaptiveDraftLength</code> in <code>speculative.py</code>, pure Python accounting with no model, GPU, or network. Expected tokens per round follow the standard closed form, and expected cost is draft length times the draft cost ratio plus the verification cost ratio, in plain-token units. The acceptance rate is a required input with no default, because a planner that invents your acceptance rate invents your speedup. Verification cost defaults to one plain token and is explicit, because that approximation breaks in compute bound batches, where verifying extra positions is not free.</p>
+<h2>Break-even first, then draft length</h2>
+<p>The planner solves for break-even acceptance, where expected speedup crosses one, and returns <code>None</code> when no acceptance rate can win, which is the honest answer for an expensive draft. Draft length choice scores a range, prefers shorter on ties, and reports whether the best length beats plain decoding at all. Acceptance contracts score recorded round traces against caller bounds on acceptance, realised speedup, and wasted draft fraction, naming every failed clause. Estimating acceptance from a trace uses the maximum likelihood per-token rate, total accepted over total accepted plus rounds ending in rejection. Accepted over drafted understates the rate, because a rejection truncates the round, and gating on the plain share punishes the long cheap drafts that win. The wasted fraction keeps the plain share, so the two clauses can pull against each other. The adaptive controller sets draft length from a sliding window estimate and returns zero, meaning decode plainly, when no length beats plain decoding.</p>
+<p>The seeded eval (seed 42, 10 scenarios per family, 2048 tokens per scenario) shows both directions instead of only the win. High acceptance ran 2.440 times plain speed at fixed draft length five. Low acceptance was the harm case, 0.675 times plain speed at fixed length, with the adaptive controller capping the loss at 1.007 rather than manufacturing a gain, and the contract failing both. Acceptance dropping halfway left fixed length at 1.235 and adaptive at 1.520. An expensive draft lost at fixed length, 0.838, and won at the optimal short length, 1.101. A verification cost of 2.5 cut the high acceptance win to 1.217, and the adaptive long drafts passed the contract in only half the scenarios, because the wasted-fraction clause objects to what the speedup clause rewards. That tension is reported, not tuned away.</p>
+<h2>What acceptance contracts do not prove</h2>
+<p>Nothing here ran on a GPU, and the module says so. The cost ratios and the acceptance rate have to be measured on your own model pair and workload before the comparison means anything, and acceptance varies by prompt domain, so a rate measured on chat traffic says little about code. A frozen sliding window cannot notice recovery after acceptance drops, so the eval probes periodically and charges the probes. The model also treats rounds as independent and verification cost as a single ratio, which is a planning approximation, not a serving measurement. Read it as a pre-deployment check with named failure clauses: given this draft, this verification cost, and this measured acceptance, does speculation win, at what draft length, and how bad is the case where it loses? The release brings the suite to 301 tests, standard library only, Python 3.10 and newer.</p>
+<p>Neighbouring notes cover <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a> and <a href="prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html">prompt prefix cache planning</a>, the memory and reuse halves of the same serving stack.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
