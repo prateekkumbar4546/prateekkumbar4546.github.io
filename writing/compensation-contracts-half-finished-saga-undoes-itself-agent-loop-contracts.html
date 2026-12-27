@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollback is a list of promises: compensation contracts in agent-loop-contracts 0.15.0</title>
+<meta name="description" content="agent-loop-contracts 0.15.0 adds compensation contracts: an irreversible effect with no declared, idempotent undo is refused before it commits, rollback runs compensations in strict reverse order, and a failed compensation is reported by name and retried, never swallowed. Seeded cases: 8 of 8 planted breaks caught, 0 false positives on 8 clean near misses. 27 new tests, 635 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/compensation-contracts-half-finished-saga-undoes-itself-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Rollback is a list of promises: compensation contracts in agent-loop-contracts 0.15.0">
+<meta property="og:description" content="agent-loop-contracts 0.15.0 adds compensation contracts: an irreversible effect with no declared, idempotent undo is refused before it commits, rollback runs compensations in strict reverse order, and a failed compensation is reported by name and retried, never swallowed. Seeded cases: 8 of 8 planted breaks caught, 0 false positives on 8 clean near misses. 27 new tests, 635 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/compensation-contracts-half-finished-saga-undoes-itself-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Rollback is a list of promises: compensation contracts in agent-loop-contracts 0.15.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.15.0 adds compensation contracts: an irreversible effect with no declared, idempotent undo is refused before it commits, rollback runs compensations in strict reverse order, and a failed compensation is reported by name and retried, never swallowed. Seeded cases: 8 of 8 planted breaks caught, 0 false positives on 8 clean near misses. 27 new tests, 635 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Rollback is a list of promises: compensation contracts in agent-loop-contracts 0.15.0", "description": "agent-loop-contracts 0.15.0 adds compensation contracts: an irreversible effect with no declared, idempotent undo is refused before it commits, rollback runs compensations in strict reverse order, and a failed compensation is reported by name and retried, never swallowed. Seeded cases: 8 of 8 planted breaks caught, 0 false positives on 8 clean near misses. 27 new tests, 635 total.", "url": "https://prateekkumbar4546.github.io/writing/compensation-contracts-half-finished-saga-undoes-itself-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["compensation contracts", "saga pattern", "agent rollback", "agent tool safety", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Rollback is a list of promises: compensation contracts in agent-loop-contracts 0.15.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.15.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the step after a multi-step agent run fails halfway.</p>
+    <p>State rollback restores a checkpoint. It does not uncharge a card, release a stock reservation, or cancel a shipment that already left. Real agent runs commit effects in the world, one tool call at a time, and when step four fails, steps one to three are still standing. The usual answer is a cleanup path written after the fact, from memory, under time pressure. It forgets one effect. It undoes them in the wrong order. It retries a refund that is not idempotent and refunds twice. Or the refund itself fails, the error is logged, and the run reports rolled back while the charge still stands.</p>
+    <p>The saga pattern from distributed systems had the answer decades ago: every committed step declares its compensating action up front, and rollback runs those compensations in reverse order. 0.15.0 turns that into a contract that is checked before the effect commits, not a convention reviewed after the incident.</p>
+    <h2>No declared undo, no commit</h2>
+    <p><code>declare_effect</code> refuses an irreversible effect with no compensating action, and a compensation that is not declared idempotent, at declaration time. <code>SagaLedger.commit</code> is the pre-commit gate for plans built any other way, including plans deserialised from JSON: it fails closed before the apply step runs on a missing compensation, a non-idempotent compensation, a duplicate effect id, or a compensation idempotency key already naming another undo. An effect whose apply step raises does not commit and owes nothing, so rollback never compensates for something that never happened.</p>
+    <p><code>rollback</code> runs compensations in strict reverse commit order, continues past a failure instead of stopping at the first one, and reports each failure distinctly as <code>compensation_failed</code>, naming the effect that still stands. A later rollback retries only the effects still owed. <code>complete()</code> seals a clean run, which runs zero compensations, and rollback after that is refused by name. <code>check_compensations</code> grades a recorded run or trace after the fact, <code>compensation_contract</code> packages the grading as a trajectory contract, and the CLI grades trace and plan files, exiting 1 on a violated verdict. Findings name the exact failure: missing compensation, compensation not idempotent, undeclared or duplicate commit, missing, out of order, or duplicate compensation run, compensation on a clean run, compensation for an uncommitted effect, and undeclared compensation.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/compensation.py</code> for this note. A shipment effect with no declared undo is refused before it applies. A charge of 50 and a stock reservation then commit, the shipment step fails, and rollback compensates in reverse order: release the stock first, then refund the charge. The first refund attempt raises, the verdict is <code>compensation_failed</code> with the charge named as still standing, and a retry runs only the refund still owed and reaches <code>compensated</code>. A second, clean saga completes having run zero compensations.</p>
+    <p>Across the seeded cases, 8 of 8 planted breaks are caught with 0 false positives on 8 clean near misses. The benchmark gains a scenario where a charge commits with no declared compensating action: 19 of 19 faulty scenarios detected, 19 of 19 harm prevented, 0 false positives on 13 clean scenarios. The release added 27 tests for 635 total.</p>
+    <table>
+      <tr><th>Step</th><th>Decision</th><th>Why</th></tr>
+      <tr><td>Ship, no undo declared</td><td>refused, missing_compensation</td><td>an irreversible effect must name its compensation before it commits</td></tr>
+      <tr><td>Charge 50, reserve stock</td><td>committed</td><td>each declares an idempotent undo with its own key</td></tr>
+      <tr><td>Shipment fails, rollback</td><td>release stock, then refund</td><td>strict reverse commit order</td></tr>
+      <tr><td>Refund gateway down</td><td>compensation_failed, charge named</td><td>a failed undo is reported, never swallowed, and stays owed</td></tr>
+      <tr><td>Retry rollback</td><td>compensated</td><td>only the effect still owed is retried</td></tr>
+    </table>
+    <h2>What a compensation contract does not prove</h2>
+    <p>Read the limits honestly. This grades recorded calls, so an unrecorded effect is invisible. Idempotency is a declaration the contract requires and checks for, not a property it can verify against the server that runs the refund. A compensation that runs is proven declared, ordered, and attempted, not proven to have restored the world: a refund can succeed and still leave a fee, a hold, or a customer who saw the charge. And the seeded numbers are synthetic by construction. They show the rules behave as stated, not how often real sagas fail halfway.</p>
+    <p>The earlier notes on <a href="approval-contracts-approved-for-50-not-500-agent-loop-contracts.html">approval contracts</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, <a href="checkpoint-resume-equivalence-restart-balance-100-agent-loop-contracts.html">checkpoint and resume contracts</a>, and <a href="contract-graded-agent-loops.html">contract-graded agent loops</a> cover consent before dispatch, retried effects, restart equivalence, and state checks. Approval decides whether an effect may commit. A compensation contract decides, before it commits, exactly how it will be undone if the run fails after it.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
