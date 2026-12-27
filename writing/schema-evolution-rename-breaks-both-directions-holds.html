@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renaming status broke both directions: schema evolution contracts in holds 0.18.0</title>
+<meta name="description" content="holds 0.18.0 adds schema evolution contracts: a new schema version checked against the old for backward, forward, or full compatibility, field by field, with every breaking change named. A renamed required field is a removal beside an addition and breaks both directions, with no alias guessed. Seeded faults: 45 of 45 caught. 31 new tests, 417 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/schema-evolution-rename-breaks-both-directions-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Renaming status broke both directions: schema evolution contracts in holds 0.18.0">
+<meta property="og:description" content="holds 0.18.0 adds schema evolution contracts: a new schema version checked against the old for backward, forward, or full compatibility, field by field, with every breaking change named. A renamed required field is a removal beside an addition and breaks both directions, with no alias guessed. Seeded faults: 45 of 45 caught. 31 new tests, 417 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/schema-evolution-rename-breaks-both-directions-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Renaming status broke both directions: schema evolution contracts in holds 0.18.0">
+<meta name="twitter:description" content="holds 0.18.0 adds schema evolution contracts: a new schema version checked against the old for backward, forward, or full compatibility, field by field, with every breaking change named. A renamed required field is a removal beside an addition and breaks both directions, with no alias guessed. Seeded faults: 45 of 45 caught. 31 new tests, 417 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Renaming status broke both directions: schema evolution contracts in holds 0.18.0", "description": "holds 0.18.0 adds schema evolution contracts: a new schema version checked against the old for backward, forward, or full compatibility, field by field, with every breaking change named. A renamed required field is a removal beside an addition and breaks both directions, with no alias guessed. Seeded faults: 45 of 45 caught. 31 new tests, 417 total.", "url": "https://prateekkumbar4546.github.io/writing/schema-evolution-rename-breaks-both-directions-holds.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["schema evolution", "backward compatibility", "forward compatibility", "data contracts", "Python data code"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Renaming status broke both directions: schema evolution contracts in holds 0.18.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.18.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release checks whether two schema versions can still read each other.</p>
+
+    <p>Every schema change looks small in the diff. Add a field, rename a field, widen a type. The breakage shows up later, in a reader that was compiled against the other version: a new reader meeting old data that lacks a field it requires, or an old reader meeting new data carrying values it rejects. Compatibility is two questions, not one. Backward compatibility asks whether a reader of the new schema can read data written under the old. Forward compatibility asks whether a reader of the old schema can read data written under the new. A change can pass one and break the other, and teams routinely check the direction they are thinking about and ship the one they are not.</p>
+    <p>holds 0.18.0 adds schema evolution contracts: <code>schema_evolution_ok</code>, <code>schema_evolution_contract</code>, and <code>check_schema_evolution</code> in <code>holds.frames</code>. A schema is a dict of field name to field statement: type, whether the field is required or may be absent, whether it may be present as null, which is a different statement from absent, and a default a reader fills when data from the other version lacks the field. The worked example migrates an order schema: version 2 adds an optional coupon code, adds a required currency with a stated default of USD, and drops an optional legacy note. That migration is fully compatible, and the check says so. Rename the required status field to order_status instead, and the verdict names exactly what broke:</p>
+    <pre><code>&gt;&gt;&gt; check_schema_evolution(ORDER_SCHEMA_V1, ORDER_SCHEMA_V2).summary()
+'check_schema_evolution: TESTED cases=7'
+&gt;&gt;&gt; report = check_schema_evolution(ORDER_SCHEMA_V1, renamed)
+&gt;&gt;&gt; [(c["field"], c["kind"])
+...  for c in report.counterexample["breaking_changes"]]
+[('status', 'field_removed'), ('order_status', 'field_added')]</code></pre>
+    <p>I re-ran those checks for this note. No alias is guessed from the similar name or the matching type. A rename is a removal beside an addition, reported as exactly that, and renaming a required field breaks both directions at once: the new reader requires order_status that old data lacks, and the old reader requires status that new data no longer carries. Renaming an optional field breaks neither direction and is still named in the change list, because silent is how migrations lose fields nobody meant to drop.</p>
+    <h2>The rules, stated exactly</h2>
+    <p>An added optional field breaks neither direction. An added required field breaks backward unless the new schema states a default. A removed optional field breaks neither. A removed required field breaks forward unless the old schema states a default. Making an optional field required breaks backward, making a required field optional breaks forward, and each is rescued by a default on the side that must fill the absence. Tightening nullable to non-nullable breaks backward, since old data may carry null. Loosening it breaks forward, since new data may. Absent and null are kept apart throughout, because a reader that handles one has not promised to handle the other.</p>
+    <table>
+      <tr><th>Change</th><th>Breaks backward</th><th>Breaks forward</th><th>Rescued by</th></tr>
+      <tr><td>add optional field</td><td>no</td><td>no</td><td>not needed</td></tr>
+      <tr><td>add required field</td><td>yes</td><td>no</td><td>default in the new schema</td></tr>
+      <tr><td>remove required field</td><td>no</td><td>yes</td><td>default in the old schema</td></tr>
+      <tr><td>tighten nullable</td><td>yes</td><td>no</td><td>nothing, old data may carry null</td></tr>
+      <tr><td>widen int to float</td><td>no</td><td>yes</td><td>nothing, new data may exceed the old type</td></tr>
+      <tr><td>rename required field</td><td>yes</td><td>yes</td><td>defaults on both sides, or do not rename</td></tr>
+    </table>
+    <p>Type changes follow a closed lattice, stated exactly rather than guessed. A type widens to itself and to any, and int widens to float and to decimal, and nothing else widens. A bool is not an int. A float and a decimal accept neither values of the other. A date is not a datetime. Str and bytes do not widen to each other. Widening breaks forward, narrowing breaks backward, and a change that is neither breaks both. I checked the int to float case directly: backward compatible, forward breaking, one change named. A type outside the closed set raises ValueError instead of being guessed at, and so does a statement that contradicts itself, such as a default the field itself forbids. Readers are assumed to ignore fields they do not know, which is what makes an added field forward compatible. <code>unknown_fields="reject"</code> states strict readers, under which an added field also breaks forward and a removed field also breaks backward.</p>
+    <p>Both direction answers are always computed and carried in the stats and the counterexample, so stating one direction never hides the other. <code>schema_evolution_stats</code> reports field counts on each side, added, removed, and changed counts, every change with the directions it breaks, and both breaking counts without a verdict. On the worked example that is 5 fields old, 6 new, 7 compared, 2 added, 1 removed, 0 breaking in either direction. The contract snapshots the old schema when it is built, so later mutation cannot rewrite what was agreed. The seeded-bug benchmark gains three schema migration faults, a required field added with no default, a required field renamed, and a type narrowed, and I re-ran it: 45 of 45 seeded bugs caught. The release added 31 tests for 417 total, with 4 SMT tests skipping when z3-solver is absent.</p>
+    <h2>What compatible does not prove</h2>
+    <p>Compatible is not thereby correct, and the report note says so. A field can change meaning, unit, or allowed values under the same name and type, and no schema check can see it: amount_cents quietly becoming amount_dollars is fully compatible and completely wrong. A default can be the wrong value to fill. An int widened to float cannot represent every large int exactly, so the forward break is named but the precision loss inside the backward direction is a modelling decision, not a verdict. Compatibility alone also accepts a migration that keeps a field on paper while changing what it states, which is why the worked example pairs the evolution contract with carried-field conservation, requiring the fields version 2 carries over to arrive with their statements untouched. The check proves readers on either version can read data written under the other, under the stated reader assumptions. Whether they should is still a human decision, now made with every breaking change named instead of discovered in production.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

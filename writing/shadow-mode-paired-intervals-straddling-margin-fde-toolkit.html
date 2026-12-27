@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the margin and still not proven: shadow mode comparison in fde-toolkit 0.6.0</title>
+<meta name="description" content="fde-toolkit 0.6.0 adds shadow mode comparison: baseline and candidate records paired by request id, confidence intervals on the paired differences for error rate, latency, cost, and quality, judged against non-inferiority margins. An interval straddling a margin holds for more shadow traffic instead of guessing. Seeded eval: 15 families, 40 scenarios each, every family 40 of 40 as expected. 38 new tests, 214 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/shadow-mode-paired-intervals-straddling-margin-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Inside the margin and still not proven: shadow mode comparison in fde-toolkit 0.6.0">
+<meta property="og:description" content="fde-toolkit 0.6.0 adds shadow mode comparison: baseline and candidate records paired by request id, confidence intervals on the paired differences for error rate, latency, cost, and quality, judged against non-inferiority margins. An interval straddling a margin holds for more shadow traffic instead of guessing. Seeded eval: 15 families, 40 scenarios each, every family 40 of 40 as expected. 38 new tests, 214 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/shadow-mode-paired-intervals-straddling-margin-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Inside the margin and still not proven: shadow mode comparison in fde-toolkit 0.6.0">
+<meta name="twitter:description" content="fde-toolkit 0.6.0 adds shadow mode comparison: baseline and candidate records paired by request id, confidence intervals on the paired differences for error rate, latency, cost, and quality, judged against non-inferiority margins. An interval straddling a margin holds for more shadow traffic instead of guessing. Seeded eval: 15 families, 40 scenarios each, every family 40 of 40 as expected. 38 new tests, 214 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Inside the margin and still not proven: shadow mode comparison in fde-toolkit 0.6.0", "description": "fde-toolkit 0.6.0 adds shadow mode comparison: baseline and candidate records paired by request id, confidence intervals on the paired differences for error rate, latency, cost, and quality, judged against non-inferiority margins. An interval straddling a margin holds for more shadow traffic instead of guessing. Seeded eval: 15 families, 40 scenarios each, every family 40 of 40 as expected. 38 new tests, 214 total.", "url": "https://prateekkumbar4546.github.io/writing/shadow-mode-paired-intervals-straddling-margin-fde-toolkit.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["shadow mode", "non-inferiority testing", "paired comparison", "GenAI deployment", "forward deployed engineering", "canary rollout"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Inside the margin and still not proven: shadow mode comparison in fde-toolkit 0.6.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.6.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release judges a candidate that is not serving anyone yet.</p>
+
+    <p>The canary decision in 0.5.0 compares point estimates from two windows, because a serving slice needs a decision and the numbers are summary statistics from different traffic. Before a candidate serves anyone there is a better experiment available: shadow mode mirrors live requests to the candidate, so every candidate record has a baseline record for the same request. Judging that data with window averages throws away the pairing, which is the most valuable part. Traffic mix and request difficulty differ between windows and contaminate the delta. Paired by request, they cancel. What nothing said, until this release, was how to judge the paired records, or how much shadow traffic is enough to judge at all.</p>
+    <p>fde-toolkit 0.6.0 adds a <code>shadow</code> command and an <code>evaluate_shadow</code> library function. Records join on <code>request_id</code>, or arrive pre-joined as pairs, and every guardrail is computed from the paired differences: error rate, latency, cost, and a per request quality score. Error rate and quality margins are absolute fractions. Latency and cost margins are relative to the baseline mean. The bundled synthetic example, 240 paired records, advances:</p>
+    <pre><code>$ fde-toolkit shadow examples/synthetic-shadow-config.json
+shadow comparison: advance
+  [pass        ] join_integrity: delta n/a, margin n/a, n 240
+  [pass        ] match_rate: delta +1, margin 0.95, n 240
+  [pass        ] paired_sample: delta +240, margin 200, n 240
+  [pass        ] error_rate_delta: delta +0 [+0, +0], margin 0.01, n 240
+  [pass        ] latency_delta_ratio: delta -0.05346 [-0.05735, -0.04957], margin 0.2, n 240
+  [pass        ] cost_delta_ratio: delta -0.06348 [-0.1035, -0.02348], margin 0.2, n 240
+  [pass        ] quality_drop: delta -0.009983 [-0.01074, -0.009223], margin 0.03, n 240</code></pre>
+    <p>I re-ran that command for this note and those are the printed numbers. The example data is synthetic and labelled synthetic. Exit code 0 means advance, 2 means hold, 3 means reject, so CI can tell the verdicts apart.</p>
+    <h2>Non-inferiority, not a point estimate</h2>
+    <p>Each guardrail is a non-inferiority test. The confidence interval on the mean paired difference must sit entirely inside the margin to pass, entirely beyond it to reject, and an interval straddling the margin holds for more shadow traffic. That produces two verdicts a point estimate comparison cannot express. A point estimate inside the margin can still hold, because the interval admits values beyond it and the sample cannot yet rule out a real regression. A point estimate beyond the margin can hold instead of rejecting, because the interval also admits acceptable values and the sample cannot yet convict. Both are the sample saying it cannot tell yet, and shadow traffic is cheap, so waiting is the correct action rather than a failure of nerve. The seeded eval plants both straddle cases as families of their own, and both hold 40 of 40.</p>
+    <table>
+      <tr><th>Interval against margin</th><th>Guardrail result</th><th>Meaning</th></tr>
+      <tr><td>entirely inside</td><td>pass</td><td>non-inferiority shown at the stated confidence</td></tr>
+      <tr><td>straddling</td><td>hold</td><td>collect more shadow traffic, then re-judge</td></tr>
+      <tr><td>entirely beyond</td><td>reject</td><td>regression shown, not merely suspected</td></tr>
+    </table>
+    <p>Every guardrail reports baseline and candidate means, the paired delta, its interval, the margin, the pair count, and a reason. The error guardrail also reports discordant pairs, the requests where exactly one side errored, which is where the paired error signal actually lives. Confidence level, margins, minimum pairs, minimum match rate, and cost and quality coverage floors are configurable in <code>ShadowThresholds</code> or the config file.</p>
+    <h2>A broken join holds, and outranks a rejection</h2>
+    <p>Join integrity fails closed to hold, and it outranks a rejection. Duplicate request ids, records without an id, malformed records, a match rate below the floor, missing fields, partial cost or quality coverage, a zero baseline mean behind a relative delta, and samples below the minimum all hold with explicit reasons. The ordering matters. A candidate that is not serving users is owed no verdict on a broken or biased join, and a reject computed from mismatched records would send a team debugging a regression that may be an artifact of the join. Hold says fix the evidence first. The seeded eval covers this directly: missing quality, partial cost coverage, duplicate ids, low match rate, and undersized samples each hold 40 of 40.</p>
+    <p>The full seeded eval is 15 families at 40 synthetic scenarios each, seed 42, and I re-ran it for this note. Clean and identical candidates advance 40 of 40 each, as does a small quality drop. Severe error, latency, cost, and quality regressions reject 40 of 40 each. Both straddle families hold 40 of 40 each. Noisy latency at the margin holds 40 of 40. The five join and coverage families above hold 40 of 40 each. Synthetic templates only: the counts describe the decision rule, not real traffic. The release added 38 tests, from 176 to 214 total.</p>
+    <h2>What shadow comparison does not prove</h2>
+    <p>Read the limits honestly. Intervals are normal approximations with no multiple comparison correction across the four guardrails, so the family-wise confidence is weaker than the stated per guardrail level. Checking repeatedly as pairs accumulate, sequential peeking, makes the stated confidence optimistic, and the module docs say so plainly. The intervals describe the mean paired difference, not tail behaviour, so a candidate with the same mean latency and a worse tail can pass the latency guardrail. Quality is only as good as the per request score supplied; the comparison cannot audit the scorer. And shadow traffic proves the candidate handles mirrored requests, not that it survives serving load, retries, and user reactions to its own output. That is what the <a href="fde-eval-gates-rag-prompt-observability.html">deployment gate</a> before it and the canary decision after it are for. Shadow mode answers one question well: on identical requests, is the candidate close enough to deserve a serving slice, and is the evidence yet strong enough to say so.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
