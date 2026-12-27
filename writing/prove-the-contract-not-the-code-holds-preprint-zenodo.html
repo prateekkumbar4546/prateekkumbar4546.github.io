@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prove the contract, not the code: the holds preprint is on Zenodo</title>
+<meta name="description" content="The holds preprint, Prove the contract, not the code, is published on Zenodo with DOI 10.5281/zenodo.25696885. It is a preprint, not peer reviewed. Evidence graded verdicts, a 12 of 12 seeded bug benchmark, and 40 of 40 seeded faults caught, with the limits stated next to the numbers.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/prove-the-contract-not-the-code-holds-preprint-zenodo.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Prove the contract, not the code: the holds preprint is on Zenodo">
+<meta property="og:description" content="The holds preprint, Prove the contract, not the code, is published on Zenodo with DOI 10.5281/zenodo.25696885. It is a preprint, not peer reviewed. Evidence graded verdicts, a 12 of 12 seeded bug benchmark, and 40 of 40 seeded faults caught, with the limits stated next to the numbers.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/prove-the-contract-not-the-code-holds-preprint-zenodo.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prove the contract, not the code: the holds preprint is on Zenodo">
+<meta name="twitter:description" content="The holds preprint, Prove the contract, not the code, is published on Zenodo with DOI 10.5281/zenodo.25696885. It is a preprint, not peer reviewed. Evidence graded verdicts, a 12 of 12 seeded bug benchmark, and 40 of 40 seeded faults caught, with the limits stated next to the numbers.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Prove the contract, not the code: the holds preprint is on Zenodo", "description": "The holds preprint, Prove the contract, not the code, is published on Zenodo with DOI 10.5281/zenodo.25696885. It is a preprint, not peer reviewed. Evidence graded verdicts, a 12 of 12 seeded bug benchmark, and 40 of 40 seeded faults caught, with the limits stated next to the numbers.", "url": "https://prateekkumbar4546.github.io/writing/prove-the-contract-not-the-code-holds-preprint-zenodo.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["contracts", "verification", "Python", "data pipelines", "preprint", "evidence graded verdicts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Prove the contract, not the code: the holds preprint is on Zenodo</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> and its preprint. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist.</p>
+<p>Today I published a preprint: <strong>Prove the contract, not the code: evidence-graded verification for Python data pipelines</strong>, on Zenodo at <a href="https://doi.org/10.5281/zenodo.25696885">doi.org/10.5281/zenodo.25696885</a>. It is a preprint, not peer reviewed, and I want that label in the first paragraph rather than the last one. A DOI makes a document citable and findable. It does not make it correct, and it does not substitute for review.</p>
+<p>The argument is one I have been building toward in the <a href="contracts-for-python-data-code.html">earlier note on contracts for Python data code</a>. Code is now written faster than anyone can read it line by line, so line by line review stops scaling. The artifact worth reviewing is a short contract: what a function requires, and what it ensures. Checking an implementation against that contract should return a verdict graded by the strength of the evidence, not a bare pass.</p>
+<h2>Verdicts graded by evidence</h2>
+<table>
+<tr><th>Verdict</th><th>Meaning</th></tr>
+<tr><td><code>PROVED_BOUNDED</code></td><td>Exhaustive over a stated domain. A real proof over that domain, and only that domain. The domain size is in the report.</td></tr>
+<tr><td><code>PROVED_SMT</code></td><td>An SMT solver proved the symbolic statement for every integer input meeting the precondition. Only as good as the symbolic statement matching the code.</td></tr>
+<tr><td><code>TESTED</code></td><td>Seeded random search, no counterexample in N cases. Evidence, not proof. Seed and case count are in the report.</td></tr>
+<tr><td><code>FAILED</code></td><td>A concrete counterexample, shrunk to a small case you can paste into a debugger.</td></tr>
+<tr><td><code>VACUOUS</code></td><td>The contract accepts every perturbed wrong output tried. It proves nothing, and the report says so instead of passing quietly.</td></tr>
+<tr><td><code>UNKNOWN</code></td><td>The solver could not decide in time. Reported, never rounded up to a pass.</td></tr>
+</table>
+<p>The vacuity verdict is the one I would defend first. A weak contract can make bad code look verified. My own first quantile contract said the outputs are ordered, nonnegative, and median anchored, and a tail swapping implementation satisfied it. The bug was in the contract, not the checker. Probing the contract with perturbed wrong outputs, and reporting VACUOUS when they pass, is how the library refuses to let a weak statement borrow the authority of a strong check.</p>
+<h2>The numbers in the preprint, with their labels</h2>
+<p>The preprint reports four exact components from data work: a position cap in cents, delivery time quantile repair, table row chunking, and a CSV field round trip. Contracts there are proved over bounded domains or tested with stated seeds. On a seeded bug benchmark of twelve plausible but wrong implementations, rounding up, off by one, float money math, ignoring a parameter, sorting away the median anchor, and similar, all twelve are caught, 12 of 12, each with a concrete counterexample.</p>
+<p>The public task suite behind the <a href="counterexample-leaderboard-40-seeded-faults.html">counterexample leaderboard</a> has 20 exact components. Reference implementations pass 20 of 20 tasks at 400 seeded cases each, and 40 of 40 seeded faulty implementations are caught. Those candidates ship with the suite and are labeled as seeded. There are no external submissions yet, so the suite demonstrates discrimination, not a ranking of anyone else. I would rather print that limit next to the number than let 40 of 40 read as a leaderboard claim.</p>
+<h2>What the preprint does not claim</h2>
+<p>Bounded proof is bounded, and the domain is printed rather than implied. Random search can miss bugs, which is why the seed makes a miss reproducible. A contract can state the wrong business rule precisely, and no checker can catch that; the consolation is that the wrong rule is written down where it can be argued with. Statistical guarantees such as coverage and calibration are not exact contracts at all. They belong in evaluation with held out data, and the preprint draws that line explicitly instead of blurring it.</p>
+<p>The library has kept moving since the manuscript numbers were frozen. Version 0.19.0 adds as-of join contracts, covered in <a href="as-of-join-contracts-future-price-priced-order-holds.html">the note on the future price that priced the order</a>, alongside the dataframe contract family in notes such as <a href="schema-evolution-rename-breaks-both-directions-holds.html">schema evolution contracts</a> and <a href="dedupe-and-idempotency-contracts-for-retried-pipelines.html">dedupe and idempotency contracts</a>. The preprint is the citable snapshot of the idea and its first evidence. The repository is where the current state lives, and the two should not be confused.</p>
+<h2>How to cite it</h2>
+<p>Preprint: <a href="https://doi.org/10.5281/zenodo.25696885">doi.org/10.5281/zenodo.25696885</a>. Author record: <a href="https://orcid.org/0009-0004-3194-6672">ORCID 0009-0004-3194-6672</a>. Both also appear on the <a href="/publications.html">publications page</a>, next to the peer reviewed journal paper from 2018, labeled as what each one is. If you read the preprint and find a contract it gets wrong, a counterexample is the most useful review you can send, and the library is built to receive exactly that.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
