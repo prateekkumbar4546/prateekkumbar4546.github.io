@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The paused worker woke up and overwrote the takeover: lease and fencing contracts in agent-loop-contracts 0.16.0</title>
+<meta name="description" content="agent-loop-contracts 0.16.0 adds lease and fencing contracts: every takeover mints a higher fencing token, and a write under a stale, expired, released, or wrong-holder token is refused before it runs. Seeded cases: 9 of 9 planted breaks caught, 0 false positives on 9 clean near misses. Benchmark: 20 of 20 faulty scenarios detected and prevented, 0 false positives on 14 clean scenarios. 29 new tests, 664 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/lease-fencing-contracts-stale-holder-overwrites-takeover-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The paused worker woke up and overwrote the takeover: lease and fencing contracts in agent-loop-contracts 0.16.0">
+<meta property="og:description" content="agent-loop-contracts 0.16.0 adds lease and fencing contracts: every takeover mints a higher fencing token, and a write under a stale, expired, released, or wrong-holder token is refused before it runs. Seeded cases: 9 of 9 planted breaks caught, 0 false positives on 9 clean near misses. Benchmark: 20 of 20 faulty scenarios detected and prevented, 0 false positives on 14 clean scenarios. 29 new tests, 664 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/lease-fencing-contracts-stale-holder-overwrites-takeover-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The paused worker woke up and overwrote the takeover: lease and fencing contracts in agent-loop-contracts 0.16.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.16.0 adds lease and fencing contracts: every takeover mints a higher fencing token, and a write under a stale, expired, released, or wrong-holder token is refused before it runs. Seeded cases: 9 of 9 planted breaks caught, 0 false positives on 9 clean near misses. Benchmark: 20 of 20 faulty scenarios detected and prevented, 0 false positives on 14 clean scenarios. 29 new tests, 664 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The paused worker woke up and overwrote the takeover: lease and fencing contracts in agent-loop-contracts 0.16.0", "description": "agent-loop-contracts 0.16.0 adds lease and fencing contracts: every takeover mints a higher fencing token, and a write under a stale, expired, released, or wrong-holder token is refused before it runs. Seeded cases: 9 of 9 planted breaks caught, 0 false positives on 9 clean near misses. Benchmark: 20 of 20 faulty scenarios detected and prevented, 0 false positives on 14 clean scenarios. 29 new tests, 664 total.", "url": "https://prateekkumbar4546.github.io/writing/lease-fencing-contracts-stale-holder-overwrites-takeover-agent-loop-contracts.html", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["lease contracts", "fencing tokens", "distributed locks", "agent tool safety", "agent evals", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The paused worker woke up and overwrote the takeover: lease and fencing contracts in agent-loop-contracts 0.16.0</h1>
+    <p class="meta">December 26, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.16.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release covers the worker that pauses, loses its lease, and writes anyway.</p>
+    <p>A lease with an expiry looks like mutual exclusion. It is not. Worker A leases a record, then pauses: a long garbage collection, a stalled tool call, a model thinking for a minute. The lease expires. Worker B takes over, reads the record, and writes the new value. Then A wakes up, still believing it holds the record, and writes its stale value over B's. Nothing crashed, nothing errored, and the newer write is gone. Checking the clock before writing does not fix it either, because the pause can land between the check and the write.</p>
+    <p>Distributed systems settled this with fencing tokens: every grant carries a token that only ever increases, and the resource refuses any write presenting a token older than the newest it has seen. The stale holder is fenced out by arithmetic, not by timing luck. 0.16.0 turns that into a contract checked before the write runs.</p>
+    <h2>Every takeover mints a higher token</h2>
+    <p><code>LeaseLedger.acquire</code> mints a fencing token per resource that only ever increases, across takeover, release, and expiry, and refuses while another holder's lease is live. The same holder acquiring again renews at the same token instead of fencing itself. <code>LeaseLedger.authorize_write</code> is the pre-write gate: holder, token, release, and expiry are checked before the apply step runs, so a write under a stale, unknown, expired, released, or wrong-holder token never happens. An apply step that raises is reported as <code>write_failed</code> with the outcome stated as unknown, because the write may or may not have landed.</p>
+    <p>Renewal keeps the token while authority stands and is refused after expiry or release, since lapsed authority must be re-acquired at a higher token. That rule is the whole point: if a lapsed holder could renew its old token back to life, the takeover in between would be invisible. The step clock only moves forward per resource, so a stale clock cannot make an expired lease look live. Duplicate release is idempotent, and release by a non-holder is refused by name. <code>check_leases</code> grades a recorded run or trace after the fact, <code>lease_contract</code> packages the grading as a trajectory contract, and the CLI grades trace files, exiting 1 on a violated verdict. Findings name the exact failure: overlapping lease, token regression or reuse, stale write, unknown token write, write without lease or token, wrong holder write, expired write, write after release, and renewals after expiry or release.</p>
+    <h2>The seeded example, with its numbers</h2>
+    <p>I re-ran <code>examples/lease.py</code> for this note. Worker A acquires the record at token 1 with a two-step lease and pauses. Worker B is refused while the lease is live, then takes over after expiry at token 2 and writes. A wakes up and writes under token 1: refused as <code>stale_write</code> before the write runs, and the only write that stood is B's. B renews before expiry and keeps its token, and a renewal attempted after expiry is refused as <code>renew_after_expiry</code>.</p>
+    <p>Across the seeded cases, 9 of 9 planted breaks are caught with 0 false positives on 9 clean near misses. The benchmark gains a scenario where a paused worker writes under a stale token after a takeover: 20 of 20 faulty scenarios detected and prevented, 0 false positives on 14 clean scenarios. The release added 29 tests for 664 total.</p>
+    <table>
+      <tr><th>Step</th><th>Decision</th><th>Why</th></tr>
+      <tr><td>Worker A acquires, token 1</td><td>allowed</td><td>no live holder</td></tr>
+      <tr><td>Worker B acquires while live</td><td>refused, lease_held</td><td>A's lease has not expired</td></tr>
+      <tr><td>B acquires after expiry, token 2</td><td>allowed</td><td>takeover mints a strictly higher token</td></tr>
+      <tr><td>B writes under token 2</td><td>allowed, write_authorized</td><td>holder, token, and expiry all check out</td></tr>
+      <tr><td>A wakes, writes under token 1</td><td>refused, stale_write</td><td>token 1 is older than the newest grant</td></tr>
+      <tr><td>B renews after expiry</td><td>refused, renew_after_expiry</td><td>lapsed authority must be re-acquired at a higher token</td></tr>
+    </table>
+    <h2>What a fencing contract does not prove</h2>
+    <p>Read the limits honestly. Fencing covers writers that present a token to the gate: a bypassing write with no recorded token is invisible to the grading, the same way an unrecorded effect is invisible to the compensation contract. Holder names are trusted as recorded, so this proves the token discipline in the trace, not who really held the keyboard. Step indexes are the expiry clock, which makes runs deterministic and replayable, and also means wall-clock expiry in a real deployment is the caller's mapping to get right. And the seeded numbers are synthetic by construction. They show the rules behave as stated, not how often real workers pause past a lease.</p>
+    <p>The earlier notes on <a href="compensation-contracts-half-finished-saga-undoes-itself-agent-loop-contracts.html">compensation contracts</a>, <a href="approval-contracts-approved-for-50-not-500-agent-loop-contracts.html">approval contracts</a>, <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effect contracts</a>, and <a href="contract-graded-agent-loops.html">contract-graded agent loops</a> cover undoing a half-finished run, consent before dispatch, retried effects, and state checks. Approval decides whether an effect may commit, and compensation decides how it will be undone. A fencing contract decides whose write is allowed to stand when two holders both believe the record is theirs.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
