@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pass rate never moved and batch 32 rewrote a fifth of the answers: batch invariance audit in agent-eval-harness 0.17.0</title>
+<meta name="description" content="agent-eval-harness 0.17.0 adds a batch invariance audit: the same tasks paired across batch sizes under greedy decoding, judging outcome flips and rewritten outputs together. In the constructed example the pass rate stays at 0.800 while batch 32 flips 24 of 240 outcomes and rewrites 48 outputs, so a claim of scores holding to batch 32 reads overstated and invariance holds only to batch 8. Seeded faults 79 of 79 caught. 568 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The pass rate never moved and batch 32 rewrote a fifth of the answers: batch invariance audit in agent-eval-harness 0.17.0">
+<meta property="og:description" content="agent-eval-harness 0.17.0 adds a batch invariance audit: the same tasks paired across batch sizes under greedy decoding, judging outcome flips and rewritten outputs together. In the constructed example the pass rate stays at 0.800 while batch 32 flips 24 of 240 outcomes and rewrites 48 outputs, so a claim of scores holding to batch 32 reads overstated and invariance holds only to batch 8. Seeded faults 79 of 79 caught. 568 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The pass rate never moved and batch 32 rewrote a fifth of the answers: batch invariance audit in agent-eval-harness 0.17.0">
+<meta name="twitter:description" content="agent-eval-harness 0.17.0 adds a batch invariance audit: the same tasks paired across batch sizes under greedy decoding, judging outcome flips and rewritten outputs together. In the constructed example the pass rate stays at 0.800 while batch 32 flips 24 of 240 outcomes and rewrites 48 outputs, so a claim of scores holding to batch 32 reads overstated and invariance holds only to batch 8. Seeded faults 79 of 79 caught. 568 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The pass rate never moved and batch 32 rewrote a fifth of the answers: batch invariance audit in agent-eval-harness 0.17.0", "description": "agent-eval-harness 0.17.0 adds a batch invariance audit: the same tasks paired across batch sizes under greedy decoding, judging outcome flips and rewritten outputs together. In the constructed example the pass rate stays at 0.800 while batch 32 flips 24 of 240 outcomes and rewrites 48 outputs, so a claim of scores holding to batch 32 reads overstated and invariance holds only to batch 8. Seeded faults 79 of 79 caught. 568 tests.", "url": "https://prateekkumbar4546.github.io/writing/batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["batch invariance", "batched inference", "LLM serving", "agent evaluation", "greedy decoding", "numerical determinism"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The pass rate never moved and batch 32 rewrote a fifth of the answers: batch invariance audit in agent-eval-harness 0.17.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.17.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the gap between how a model is evaluated and how it is served.</p>
+<p>An eval usually runs one request at a time. Production serving batches. Continuous batching packs unrelated requests together, kernels reduce in an order that depends on the batch shape, and padding or chunked prefill changes the arithmetic, so a greedy decode that was deterministic alone can pick a different token when a near tie rounds the other way. One different token early in a long answer is a different answer. The usual repeatability check cannot see any of this, because it repeats the same conditions. Here the condition itself changes and everything else is held fixed, and a score measured at batch 1 is quietly treated as a claim about batch 32.</p>
+<p>agent-eval-harness 0.17.0 adds a batch invariance audit. Each measurement is a <code>BatchProbe</code>: task, batch size, pass or fail, an optional hash of the output text, the decoding temperature, and an optional score. Probes are caller measurements from whatever serving stack the caller ran. Nothing in the module runs a model or batches a request. <code>summarise_batch_invariance</code> pairs every tested size against the smallest one and reports two things per size. Outcome flips come first, split into pass to fail and fail to pass with an exact McNemar p-value, so symmetric numerical noise reads differently from the batch quietly making the model worse. Output divergence comes second: how often the text itself changed, where hashes were recorded. The second number is the one a pass rate hides. A flat headline with a fifth of the outputs rewritten is not invariance. It is luck that the rewrites landed on the same side of the grader.</p>
+<h2>Invariant, variant, or unknown, with no extrapolation</h2>
+<p>A size reads invariant only when the upper Wilson bound on the flip rate clears the tolerance, 0.02 by default, and, where hashes cover enough pairs, the divergence bound clears its tolerance of 0.05. With no hashes at all the verdict is labelled outcome only, because the text was never checked. A size reads variant when a lower bound already exceeds a tolerance, which is definitive even on a thin pairing. Anything else is unknown: too few pairs, coverage under 90 percent of reference tasks, an interval straddling the tolerance, hashes recorded for a selected subset, or sampled decoding, where flips are expected and blaming the batch would be a category error. Duplicate probes for one task at one size are an error, since repeats belong to repeatability analysis.</p>
+<p>The invariant ceiling is the largest tested size such that every tested size up to it is invariant. A larger size holding after a smaller one failed is reported as non-monotonic rather than averaged into a claim. <code>audit_batch_claim</code> returns supported, overstated, or unknown for a scores-hold-up-to-batch-N claim, and refuses to extrapolate past the largest size tested. <code>pairs_needed_for_tolerance</code> states the planning floor before anyone runs anything: ruling out a flip rate above 0.02 at 95 percent confidence takes 189 pairs even with zero flips, so a 50 task suite cannot certify invariance at that tolerance however clean it looks. <code>batch_invariance_markdown</code> renders the grid for a pull request.</p>
+<h2>The constructed example, and the seeded evidence</h2>
+<p>The worked example in <code>examples/batch_invariance.py</code> pairs 240 tasks at batch 1, 8, and 32 under greedy decoding. The numbers are constructed to show the arithmetic; nothing ran a model. Batch 8 reproduces the reference exactly, 0 flips and 0 rewritten outputs, and reads invariant. Batch 32 keeps the pass rate at exactly 0.800, the same as the reference, while flipping 24 of 240 outcomes, 12 pass to fail and 12 fail to pass, and rewriting 48 of 240 outputs. The flip interval lower bound of 0.068 sits above the 0.020 tolerance and the divergence lower bound of 0.154 sits above the 0.050 tolerance, so batch 32 reads variant, the invariant ceiling is batch 8, and a claim that scores hold up to batch 32 reads overstated even though the headline never moved. The seeded fault benchmark grows to 79 faults, adding cases for the same pass rate with outputs rewritten under batching, greedy answers flipping one way at production batch size, thirty clean pairs presented as proven invariance, sampling flips blamed on batching, and genuine invariance at the claimed size flagged. 79 of 79 are caught. The test suite is 568 tests, standard library only.</p>
+<h2>Where this stops</h2>
+<p>The limits are stated in the module and README, and they matter. Batch size summarises the batch rather than naming it, so different neighbours at the same size are averaged over; two requests at batch 32 beside different traffic are not the same condition, and the audit cannot tell them apart. Output divergence is hash equality, so it says the text changed, never whether the change mattered. The tolerances are defaults, not physics: a team that can live with more rewriting should say so in the audit call, not after seeing the verdict. And the audit judges measurements the caller recorded, so a serving stack that misreports its batch sizes produces a clean audit of a false record. What it buys is narrower and checkable. Before a score is trusted at a batch size it was never measured at, the pairing either shows flips and rewrites inside stated tolerances, or the verdict names the size where they broke.</p>
+<p>Neighbouring notes cover <a href="repeatability-flip-rate-fleiss-kappa-run-noise-agent-eval-harness.html">repeatability analysis</a>, which holds conditions fixed and measures run to run noise, and the <a href="effective-context-audit-middle-collapsed-agent-eval-harness.html">effective context audit</a>, which applies the same supported, overstated, or unknown pattern to an advertised context window. Batch invariance is the serving-side version of the same question: which condition was the number actually measured under.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
