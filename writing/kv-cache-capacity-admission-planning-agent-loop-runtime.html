@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admitted, then preempted: KV cache capacity and admission planning in agent-loop-runtime 0.9.0</title>
+<meta name="description" content="agent-loop-runtime 0.9.0 adds KV cache capacity and admission planning: reserve-for-decode admission so admitted sequences finish without preemption, and precision choice under a caller-measured quality budget. In the seeded eval, prompt-only admission preempted 44.4 times per long-output scenario and recomputed 25,156 tokens. 267 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/kv-cache-capacity-admission-planning-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Admitted, then preempted: KV cache capacity and admission planning in agent-loop-runtime 0.9.0">
+<meta property="og:description" content="agent-loop-runtime 0.9.0 adds KV cache capacity and admission planning: reserve-for-decode admission so admitted sequences finish without preemption, and precision choice under a caller-measured quality budget. In the seeded eval, prompt-only admission preempted 44.4 times per long-output scenario and recomputed 25,156 tokens. 267 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/kv-cache-capacity-admission-planning-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Admitted, then preempted: KV cache capacity and admission planning in agent-loop-runtime 0.9.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.9.0 adds KV cache capacity and admission planning: reserve-for-decode admission so admitted sequences finish without preemption, and precision choice under a caller-measured quality budget. In the seeded eval, prompt-only admission preempted 44.4 times per long-output scenario and recomputed 25,156 tokens. 267 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Admitted, then preempted: KV cache capacity and admission planning in agent-loop-runtime 0.9.0", "description": "agent-loop-runtime 0.9.0 adds KV cache capacity and admission planning: reserve-for-decode admission so admitted sequences finish without preemption, and precision choice under a caller-measured quality budget. In the seeded eval, prompt-only admission preempted 44.4 times per long-output scenario and recomputed 25,156 tokens. 267 tests.", "url": "https://prateekkumbar4546.github.io/writing/kv-cache-capacity-admission-planning-agent-loop-runtime.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["KV cache", "inference serving", "continuous batching", "quantization", "GPU memory", "agent runtime", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Admitted, then preempted: KV cache capacity and admission planning in agent-loop-runtime 0.9.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.9.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about knowing how many sequences can decode together before the key-value cache runs out, before that is discovered under load.</p>
+<p>Prefix reuse decides how much prompt work can be skipped. Capacity decides something more basic: how many sequences can decode at once before the key-value cache exhausts device memory and a server starts preempting sequences and recomputing their state. That number is usually found in production, as latency spikes and recompute nobody budgeted for. It is arithmetic, though. Bytes per token are 2, for keys and values, times layers times key-value heads times head dimension times bytes per element, so grouped-query attention, which stores fewer key-value heads than query heads, shrinks the cache by the group factor. The hard part is not the multiplication. It is stating what admission policy and what cache precision do to concurrency, and what each costs.</p>
+<p>agent-loop-runtime 0.9.0 adds <code>KVCachePlanner</code>, pure Python accounting with no model, GPU, or network. <code>ModelShape</code> sizes the cache from layers, key-value heads, and head dimension. <code>DeviceBudget</code> splits device memory into weights, a caller reserve, and cache. <code>KVPrecision</code> carries bytes per element, per-block overhead, and a required caller-measured quality penalty with no default, so a quantized option cannot enter a comparison with an unstated cost. Sliding window caps are supported as an architecture property, and block rounding waste is reported in the plan rather than hidden.</p>
+<h2>Reserve for decode, and say what it costs</h2>
+<p>The admission rule is reserve-for-decode: a sequence is admitted only when prompt plus maximum output, rounded to whole allocation blocks, fits the remaining capacity, so admitted sequences always finish without preemption. Plans report admitted, deferred, and oversized sequences by name, block rounding waste, utilisation, and reserved-but-unused tokens against expected output, because a sequence that finishes early held space it never used. Admission runs in priority tiers, then arrival order, deliberately not shortest-first, so long sequences are not starved by a count-maximising policy the caller never chose. A sequence larger than the whole cache is named oversized rather than deferred forever. Precision choice works the same way: <code>choose_precision</code> excludes precisions over the quality penalty budget before counting, then picks the plan admitting the most requests, preferring the smaller penalty on ties, and raises when nothing fits the budget instead of silently exceeding it. A zero budget means full precision however much capacity quantization would add.</p>
+<p>The seeded eval (seed 42, 10 scenarios per family, a 4,096 token fp16 cache at 131,072 bytes per token) shows the trade instead of a free win. With long outputs, prompt-only admission preempted 44.4 times per scenario and recomputed 25,156 tokens, yet finished in fewer decode steps, 2,438 against 2,931, because the model charges nothing for prefill recompute. Reservation bought zero recompute and a completion guarantee at a concurrency cost. Short outputs made reservation nearly free, at 75 planned steps against 77 naive. Oversized sequences finished nothing on the naive side, retrying to the step cap at 20,000 steps, while the planner named them and finished the rest in 192 steps. An 8-bit cache at a scenario-stated penalty doubled capacity and cut steps from 2,327 to 1,370; the eval judges capacity only, not the penalty, and that limit is stated in the changelog rather than smoothed over.</p>
+<h2>What capacity planning does not prove</h2>
+<p>Nothing here ran on a GPU, and the module says so. The model assumes one memory pool, the same cache shape at every layer, no prefix sharing between admitted sequences, and no fragmentation beyond block rounding and the caller reserve. It says nothing about kernel time, prefill cost, or throughput, and the quality penalty and reserve have to be measured on your own workload before the comparison means anything. Read it as a comparison between configurations and a lower bound on memory pressure: given this model shape, this memory budget, and these requests, what fits, what waits, what can never fit, and what does a quantized cache actually buy once its measured cost is on the table? The release brings the suite to 267 tests, standard library only, Python 3.10 and newer.</p>
+<p>Neighbouring notes cover <a href="prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html">prompt prefix cache planning</a>, the reuse half of the same cache, and <a href="inference-budget-gate-cost-per-success-fde-toolkit.html">the inference budget gate</a> that checks what a model swap costs per successful task, KV cache hit rate included.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
