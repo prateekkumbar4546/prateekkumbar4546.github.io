@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The eval set was in the training data: the checkpoint promotion gate in fde-toolkit 0.8.0</title>
+<meta name="description" content="fde-toolkit 0.8.0 adds a checkpoint promotion gate for fine-tuned checkpoints: lineage agreement, four-way train and eval contamination checks, and paired per-slice regression against non-inferiority margins. Seeded eval: 18 families, 40 scenarios each, every family as expected, including paraphrased contamination promoting 40 of 40. 287 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/checkpoint-promotion-gate-contamination-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The eval set was in the training data: the checkpoint promotion gate in fde-toolkit 0.8.0">
+<meta property="og:description" content="fde-toolkit 0.8.0 adds a checkpoint promotion gate for fine-tuned checkpoints: lineage agreement, four-way train and eval contamination checks, and paired per-slice regression against non-inferiority margins. Seeded eval: 18 families, 40 scenarios each, every family as expected, including paraphrased contamination promoting 40 of 40. 287 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/checkpoint-promotion-gate-contamination-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The eval set was in the training data: the checkpoint promotion gate in fde-toolkit 0.8.0">
+<meta name="twitter:description" content="fde-toolkit 0.8.0 adds a checkpoint promotion gate for fine-tuned checkpoints: lineage agreement, four-way train and eval contamination checks, and paired per-slice regression against non-inferiority margins. Seeded eval: 18 families, 40 scenarios each, every family as expected, including paraphrased contamination promoting 40 of 40. 287 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The eval set was in the training data: the checkpoint promotion gate in fde-toolkit 0.8.0", "description": "fde-toolkit 0.8.0 adds a checkpoint promotion gate for fine-tuned checkpoints: lineage agreement, four-way train and eval contamination checks, and paired per-slice regression against non-inferiority margins. Seeded eval: 18 families, 40 scenarios each, every family as expected, including paraphrased contamination promoting 40 of 40. 287 tests.", "url": "https://prateekkumbar4546.github.io/writing/checkpoint-promotion-gate-contamination-fde-toolkit.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["fine-tuning", "checkpoint promotion", "eval contamination", "post-training", "deployment gates", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The eval set was in the training data: the checkpoint promotion gate in fde-toolkit 0.8.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.8.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the decision that happens before a fine-tuned checkpoint ever serves a request.</p>
+<p>The shadow comparison, the <a href="inference-budget-gate-cost-per-success-fde-toolkit.html">inference budget gate</a>, and the canary decision all judge a candidate at serving time. A fine-tuned or post-trained checkpoint needs a decision before that, and it fails in ways serving signals cannot see. Eval cases leaked into training inflate the score. A headline gain hides a collapsing slice. The artifact itself may not be the one the comparison claims. By the time shadow traffic notices, the inflated number has already justified the promotion.</p>
+<p>fde-toolkit 0.8.0 adds <code>evaluate_checkpoint_promotion</code>, which takes candidate lineage, baseline identity, paired per case eval scores, and the training and eval records, and returns promote, hold, or reject. Lineage requires the checkpoint id, parent, training run, and dataset, config, and tokenizer digests, plus the step and the declared unique training record count. The parent must be the baseline checkpoint, the tokenizer must match the baseline tokenizer, the candidate must not be the baseline renamed or its own parent, and the training dataset digest must not equal the eval dataset digest.</p>
+<h2>Contamination checked four ways, regression checked per slice</h2>
+<p>Contamination is checked four ways: shared record id, exact text after case, punctuation, and whitespace normalization, near duplicate text by word shingle containment over distinctive shingles, and shared group id. The shingle check catches an eval case embedded in a longer training document, and boilerplate shingles shared by more than 5 percent of training records are excluded so a shared template does not make every pair look alike. The group check catches a source document split across train and eval when no single record matches. Rates use all eval records as the denominator, so a violation found on partial text coverage rejects on a lower bound, while staying under the cap on partial coverage holds instead of passing. Hash-only records hold unless the caller explicitly waives the near duplicate check, and if the candidate pair cap in the inverted index is exceeded, the gate holds rather than passing an incomplete search. Examples report record ids and similarity, never record text.</p>
+<p>Eval regression is paired and per slice. The candidate minus baseline score change, overall and per slice, is a non-inferiority test against configurable margins, with an optional candidate mean score floor. The whole interval inside the margin passes, entirely beyond it rejects, and straddling it holds for a larger eval set. Slices below the slice minimum are reported with their change but only judged at or above it, unless named in <code>required_slices</code>, which is how retention slices are declared and where a missing slice holds. Manifest agreement and eval integrity fail closed to hold: the supplied training records must match the declared count, the scored cases must be the eval records checked for contamination, and duplicate case ids, duplicate eval texts, unmatched score ids, out of range scores, and every paired difference exactly zero on non-binary scores, the signature of an eval run that loaded the baseline twice, all hold. A measured violation rejects even when other evidence is missing, because a leaked eval case or a tokenizer mismatch is definitive on its own, and the reasons list names every hold next to the rejection.</p>
+<h2>What the synthetic evidence shows, and where it stops</h2>
+<p>On the synthetic config example the gate promotes: 90 synthetic cases, overall mean score change 0.0207 with interval 0.0146 to 0.0268 against a margin of -0.01, candidate mean 0.847, all three slices positive, and zero contaminated eval records. The seeded eval runs 18 families of 40 synthetic scenarios each at seed 42, and every family lands 40 of 40 as expected. A clean checkpoint promotes. Overall regression, slice collapse under a positive headline, exact and embedded contamination, shared record id, group leakage, and tokenizer and parent mismatches reject. An interval straddling the margin, missing lineage, undersized eval, missing train records, duplicate case ids, baseline loaded twice, manifest mismatch, and a missing required slice hold.</p>
+<p>The negative case is pinned on purpose. Paraphrased contamination promotes 40 of 40, because text comparison here is lexical: paraphrased or translated contamination and base model pretraining contamination are not detected, and the module docs say so. Synthetic templates only, so the counts describe the decision rule, not real checkpoints. A promote verdict means the declared lineage agrees, no lexical contamination was found in the records supplied, and the paired scores clear the margins. It does not mean the training data was clean in any deeper sense. The CLI form is <code>fde-toolkit checkpoint-gate config.json</code>, with exit code 0 for promote, 2 for hold, and 3 for reject. The release grew the test suite from 242 to 287 tests.</p>
+<p>Neighbouring notes cover <a href="training-run-contracts-checkpoint-selection-agent-eval-harness.html">training run contracts for checkpoint selection</a>, which judge the run that produced the checkpoint, and <a href="shadow-mode-paired-intervals-straddling-margin-fde-toolkit.html">shadow mode comparison</a>, which judges the promoted candidate on live-shaped traffic afterwards.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
