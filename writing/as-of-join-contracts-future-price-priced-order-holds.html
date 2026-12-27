@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The future price priced the order: as-of join contracts in holds 0.19.0</title>
+<meta name="description" content="holds 0.19.0 adds as-of join contracts: a joined table checked row by row against the stated backward, forward, or nearest match, with tolerance, exact match rules, and ambiguity named. Seeded faults 48 of 48 caught, 300 of 300 correct seeded joins pass. 460 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/as-of-join-contracts-future-price-priced-order-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The future price priced the order: as-of join contracts in holds 0.19.0">
+<meta property="og:description" content="holds 0.19.0 adds as-of join contracts: a joined table checked row by row against the stated backward, forward, or nearest match, with tolerance, exact match rules, and ambiguity named. Seeded faults 48 of 48 caught, 300 of 300 correct seeded joins pass. 460 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/as-of-join-contracts-future-price-priced-order-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The future price priced the order: as-of join contracts in holds 0.19.0">
+<meta name="twitter:description" content="holds 0.19.0 adds as-of join contracts: a joined table checked row by row against the stated backward, forward, or nearest match, with tolerance, exact match rules, and ambiguity named. Seeded faults 48 of 48 caught, 300 of 300 correct seeded joins pass. 460 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The future price priced the order: as-of join contracts in holds 0.19.0", "description": "holds 0.19.0 adds as-of join contracts: a joined table checked row by row against the stated backward, forward, or nearest match, with tolerance, exact match rules, and ambiguity named. Seeded faults 48 of 48 caught, 300 of 300 correct seeded joins pass. 460 tests.", "url": "https://prateekkumbar4546.github.io/writing/as-of-join-contracts-future-price-priced-order-holds.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["as-of join", "point in time correctness", "data contracts", "Python", "data engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The future price priced the order: as-of join contracts in holds 0.19.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.19.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about checking that an as-of join picked the row it was supposed to pick.</p>
+<p>An order should be priced from the price history as of the order day: the latest price effective at or before it, and not too old to trust. That is an as-of join, and it fails quietly. Pick the next price instead of the latest eligible one and a future price prices a past order, which is leakage wearing a join. Pick an older row while a newer eligible row exists and the price is stale but plausible. Match past the stated tolerance and a price from last quarter prices today. Point in time checks catch some of this by inspecting the timestamp a joined row carries, and cardinality checks catch fanout, but neither checks that the picked row is the eligible row it should be.</p>
+<p>holds 0.19.0 adds as-of join contracts: <code>as_of_join_ok</code>, <code>as_of_join_contract</code>, and <code>check_as_of_join</code> verify that a joined table is exactly the stated as-of join of a left table against a right table, each left row matched to the right row the stated direction picks for its key. <code>direction="backward"</code> states the latest right row at or before the left row, <code>"forward"</code> the earliest at or after it, and <code>"nearest"</code> the closest either way with ties breaking to the earlier row, stated rather than left to sort order. <code>allow_exact_matches=False</code> refuses a right row sitting exactly at the left time. <code>tolerance</code> states the largest match distance allowed, boundary included; the best eligible row beyond it means no match, and the joined row must then carry a null matched time and null values, while <code>require_match=True</code> states every left row must match. Failures name the left row, its key, the expected matched time and right row, and the actual one.</p>
+<h2>Conservation and ambiguity are part of the statement</h2>
+<p>The joined output carries one row per left row, in order, with the left fields untouched apart from the stated matched time and value columns, so a dropped, duplicated, reordered, or edited left row fails as a conservation failure. The matched value must come from the chosen right row, an unmatched row carrying a value fails, and right rows tied at the chosen time carrying different values fail as ambiguous, since which one a rerun picks is unstated. Key values compare by repr, so 1, True, 1.0, and "1" are four different keys, a key containing None matches nothing, SQL style, and a NaN key fails on either side. Times are numbers compared in exact rational arithmetic, or dates and datetimes; a null time, bool, string, NaN, or infinity fails with the side and row named instead of being skipped. A statement that contradicts itself, such as an unknown direction or a zero tolerance beside exact matches refused, raises ValueError instead of failing every join.</p>
+<p>The worked example prices orders from a price history as of the order day, each carrying the latest price effective at or before it and at most 30 days old, with nulls where no price is that fresh. Three seeded as-of faults were added to the benchmark, future price picked, earliest price instead of latest eligible, and tolerance ignored, for 48 of 48 seeded faults caught. In the seeded random eval in the tests, 300 seeded table pairs joined correctly pass 300 of 300, and a forward join picking the next row instead is detected in 242 of 242 cases where its output differs from the correct join. The release added 43 tests for 460 total.</p>
+<h2>What a correct match does not prove</h2>
+<p>A correct match is not thereby a correct value, since the chosen right row can carry a wrong payload this check faithfully copies. A right table missing the row that should have matched makes the older row the latest eligible one, and the report note says so. The contract proves the join did what was stated against the tables given. Whether the statement matches the business rule, and whether the right table is complete, remain human questions, now with the mechanical part removed from doubt.</p>
+<p>Neighbouring notes cover <a href="schema-evolution-rename-breaks-both-directions-holds.html">schema evolution contracts</a> and <a href="ordering-contracts-delivered-before-shipped.html">ordering contracts</a> in the same library.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

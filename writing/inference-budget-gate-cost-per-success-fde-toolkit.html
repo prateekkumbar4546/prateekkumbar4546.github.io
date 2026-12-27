@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheap because it fails: the inference budget gate in fde-toolkit 0.7.0</title>
+<meta name="description" content="fde-toolkit 0.7.0 adds an inference budget gate for model swaps: cost per successful task, p95 latency, token budgets, a KV cache hit rate floor, and a success floor, each judged by confidence interval. Synthetic demo: cost per successful task 0.00276 USD on 400 records. 242 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/inference-budget-gate-cost-per-success-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Cheap because it fails: the inference budget gate in fde-toolkit 0.7.0">
+<meta property="og:description" content="fde-toolkit 0.7.0 adds an inference budget gate for model swaps: cost per successful task, p95 latency, token budgets, a KV cache hit rate floor, and a success floor, each judged by confidence interval. Synthetic demo: cost per successful task 0.00276 USD on 400 records. 242 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/inference-budget-gate-cost-per-success-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cheap because it fails: the inference budget gate in fde-toolkit 0.7.0">
+<meta name="twitter:description" content="fde-toolkit 0.7.0 adds an inference budget gate for model swaps: cost per successful task, p95 latency, token budgets, a KV cache hit rate floor, and a success floor, each judged by confidence interval. Synthetic demo: cost per successful task 0.00276 USD on 400 records. 242 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Cheap because it fails: the inference budget gate in fde-toolkit 0.7.0", "description": "fde-toolkit 0.7.0 adds an inference budget gate for model swaps: cost per successful task, p95 latency, token budgets, a KV cache hit rate floor, and a success floor, each judged by confidence interval. Synthetic demo: cost per successful task 0.00276 USD on 400 records. 242 tests.", "url": "https://prateekkumbar4546.github.io/writing/inference-budget-gate-cost-per-success-fde-toolkit.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["LLM inference cost", "model swap", "KV cache hit rate", "deployment gates", "forward deployed engineering", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Cheap because it fails: the inference budget gate in fde-toolkit 0.7.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.7.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the absolute budget question a model swap has to answer before it ships.</p>
+<p>Before a candidate model replaces a baseline, two relative questions get asked. Is it close to the baseline on the same requests? That is shadow comparison. Did a serving slice drift? That is the canary decision. Neither answers the budget owner, who asks an absolute question: what does one successful task cost on the candidate, how slow is its tail, how many tokens does it burn, and how much of its input is served from the KV cache? A candidate can win every relative comparison and still be unaffordable, or look cheap per request precisely because it fails fast and often.</p>
+<p>fde-toolkit 0.7.0 adds <code>evaluate_inference_budget</code>, which takes per task candidate records and checks six budgets: cost per successful task, p95 latency, mean total tokens, mean output tokens, a KV cache hit rate floor (cached input tokens over input tokens, token weighted), and a success rate floor. The cost ratio is the load-bearing definition. Failed attempts stay in the numerator and only successes enter the denominator, so a candidate that is cheap because it fails does not look efficient. The summary also reports cost per 1,000 successful tasks and every measured quantity whether or not a budget was set for it.</p>
+<h2>Intervals, not point estimates, and no invented defaults</h2>
+<p>Every budget is judged by confidence interval, not point estimate. The whole interval inside the budget passes, entirely beyond it fails, and straddling it holds for more records. The two ratio metrics use the delta method, so uncertainty in both numerator and denominator counts. p95 uses distribution free order statistics, success rate uses a Wilson interval, and token means use a normal approximation. Budgets have no defaults, deliberately: an absolute dollar or millisecond figure belongs to the deployment, so an unset budget is reported as not checked and a run with no budget set holds instead of passing vacuously. Cost comes from an explicit <code>cost_usd</code> or a price table, and cached input tokens bill at a cached rate only when the table gives one, so no cache discount is ever invented. Unpriced records hold the cost check rather than reading as free.</p>
+<p>Record integrity fails closed to hold and outranks an over budget verdict: duplicate task ids, malformed records, cached tokens above input tokens, unknowable success, partial coverage of a checked field, no successful tasks behind the cost ratio, and undersized samples all hold with explicit reasons. In the synthetic demo the gate sits within budget on 400 synthetic records: cost per successful task 0.00276 USD, p95 latency 1,856.5 ms, KV cache hit rate 0.700, success rate 0.9875. The seeded eval runs 11 families of 40 synthetic scenarios each at seed 42. A clean candidate sits within budget 40 of 40. Output token blowout, latency tail blowout, KV cache collapse, and cheap failures go over budget 40 of 40 each. A bimodal cost distribution whose mean sits on the budget holds 40 of 40, as do missing cache fields, unpriced records, duplicate task ids, no budgets configured, and undersized samples.</p>
+<h2>Limits</h2>
+<p>Synthetic templates only: those counts describe the decision rule, not real traffic. There is no multiple comparison correction across the six budgets, and sequential peeking at the gate makes the stated confidence optimistic; the module docs say so. The gate also cannot tell you whether the budgets themselves are right. It can only refuse to call a swap affordable on evidence that does not show it. The CLI form is <code>fde-toolkit inference-budget config.json</code>, with exit code 0 within budget, 2 hold, and 3 over budget. The release added 28 tests, from 214 to 242.</p>
+<p>Neighbouring notes cover <a href="shadow-mode-paired-intervals-straddling-margin-fde-toolkit.html">shadow mode comparison</a> for the relative question and <a href="prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html">prompt prefix cache planning</a> for predicting the cache hit rate this gate later measures.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

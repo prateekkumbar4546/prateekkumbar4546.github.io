@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same prefix, zero reuse: prompt prefix cache planning in agent-loop-runtime 0.8.0</title>
+<meta name="description" content="agent-loop-runtime 0.8.0 adds prompt prefix cache planning: block aligned KV reuse, shared-block admission, and cache-aware ordering inside priority tiers. In the seeded eval, interleaved groups sharing 512 token prefixes reused 0 mean tokens in arrival order and 5,222 planned. 242 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Same prefix, zero reuse: prompt prefix cache planning in agent-loop-runtime 0.8.0">
+<meta property="og:description" content="agent-loop-runtime 0.8.0 adds prompt prefix cache planning: block aligned KV reuse, shared-block admission, and cache-aware ordering inside priority tiers. In the seeded eval, interleaved groups sharing 512 token prefixes reused 0 mean tokens in arrival order and 5,222 planned. 242 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Same prefix, zero reuse: prompt prefix cache planning in agent-loop-runtime 0.8.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.8.0 adds prompt prefix cache planning: block aligned KV reuse, shared-block admission, and cache-aware ordering inside priority tiers. In the seeded eval, interleaved groups sharing 512 token prefixes reused 0 mean tokens in arrival order and 5,222 planned. 242 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Same prefix, zero reuse: prompt prefix cache planning in agent-loop-runtime 0.8.0", "description": "agent-loop-runtime 0.8.0 adds prompt prefix cache planning: block aligned KV reuse, shared-block admission, and cache-aware ordering inside priority tiers. In the seeded eval, interleaved groups sharing 512 token prefixes reused 0 mean tokens in arrival order and 5,222 planned. 242 tests.", "url": "https://prateekkumbar4546.github.io/writing/prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["KV cache", "prompt caching", "prefix cache", "LLM inference", "agent runtime", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Same prefix, zero reuse: prompt prefix cache planning in agent-loop-runtime 0.8.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.8.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about knowing whether a shared prompt prefix will actually be reused before requests are sent.</p>
+<p>Prompt caching is usually sold as a switch. Send the same system prompt and tools block on every request, and the server reuses the key-value state of that prefix instead of recomputing it. Whether that happens depends on details nobody sees from the client: reuse is block aligned, it must be a contiguous prefix, the cache is finite, and a unique suffix admitted into that cache can evict the shared prefix the next request needed. Two batches with identical prompts can get completely different reuse purely from request order.</p>
+<p>agent-loop-runtime 0.8.0 adds <code>PrefixCachePlanner</code>, a pure Python planning and accounting module with no model, GPU, or network. Callers describe prompts as ordered <code>PromptSegment</code> values, a content key plus a token count, so prompt text itself stays out of plans. They supply cache capacity, block size, and a <code>CacheCostModel</code> of miss, hit, and write rates per token. The planner returns a <code>CachePlan</code> with per-request cached, computed, and written tokens, evictions, and estimated cost. Rates are caller inputs, never built-in prices, because a planner that invents a provider price table is lying in a way that is hard to notice.</p>
+<h2>Two mechanisms, both stated plainly</h2>
+<p>The cache model is explicit. Block identity comes from segment keys and offsets, so the same content at a different offset is a different block. That can undercount reuse, but it never invents it, which is the right direction for a planning tool. Eviction is least recently used over blocks. On top of that model sit two mechanisms. Shared-block admission, the default, admits only blocks that appear in at least two requests in the batch, so unique suffixes cannot evict the shared prefix; <code>admission="all"</code> is the naive baseline kept for comparison. Cache-aware ordering greedily picks, inside the highest remaining priority tier, the request with the most currently reusable prefix, then the most blocks shared with remaining work, then arrival order. Priority tiers are never crossed, so a low priority request cannot jump ahead of urgent work just because it would cache well.</p>
+<p>The seeded eval (seed 42, 10 scenarios per family, 16 token blocks, unit rates of miss 1.0, hit 0.1, write 0.25) shows where this matters and where it does not. Interleaved groups sharing 512 token prefixes in a 768 token cache reused 0 mean tokens in arrival order and 5,222 planned, cutting mean computed tokens from 7,798 to 2,576 and estimated cost from 9,748 to 3,354 in those unit rates. The negative results are in the same eval: an already grouped single prefix and a fully unique batch gained no reuse from ordering, with identical computed tokens on both sides, and prefixes larger than the cache reused nothing under either ordering. Ordering cannot create sharing that is not there, and it cannot fit a prefix into a cache smaller than the prefix.</p>
+<h2>What planning does not prove</h2>
+<p>This measures planning mechanics under a stated model, not a real server or a real workload. A production server may hash blocks differently, share cache across tenants, evict under memory pressure from other work, or expire entries on a clock. The planner answers a narrower question well: given this batch structure, this capacity, and these rates, what reuse should you expect, and what order and admission policy get it? That is the question to settle before blaming a provider bill on cache misses you designed into the batch yourself. Capacity below one block, duplicate request ids, and negative or non-finite rates are rejected rather than planned around. The release added 22 tests for 242 total.</p>
+<p>Neighbouring notes cover <a href="fallback-chains-degraded-answer-same-step-agent-loop-runtime.html">fallback chains when a tool fails</a> and <a href="inference-budget-gate-cost-per-success-fde-toolkit.html">the inference budget gate</a> that checks what a model swap costs per successful task, KV cache hit rate included.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

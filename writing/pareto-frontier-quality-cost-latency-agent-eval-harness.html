@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best score, fifty times the bill: Pareto frontier analysis in agent-eval-harness 0.12.0</title>
+<meta name="description" content="agent-eval-harness 0.12.0 adds Pareto frontier analysis across quality, cost, and latency: dominated runs named with their dominators, frontier steps priced, and selection under budget constraints. Seeded faults 59 of 59 caught at this release. 416 tests at this release.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/pareto-frontier-quality-cost-latency-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Best score, fifty times the bill: Pareto frontier analysis in agent-eval-harness 0.12.0">
+<meta property="og:description" content="agent-eval-harness 0.12.0 adds Pareto frontier analysis across quality, cost, and latency: dominated runs named with their dominators, frontier steps priced, and selection under budget constraints. Seeded faults 59 of 59 caught at this release. 416 tests at this release.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/pareto-frontier-quality-cost-latency-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Best score, fifty times the bill: Pareto frontier analysis in agent-eval-harness 0.12.0">
+<meta name="twitter:description" content="agent-eval-harness 0.12.0 adds Pareto frontier analysis across quality, cost, and latency: dominated runs named with their dominators, frontier steps priced, and selection under budget constraints. Seeded faults 59 of 59 caught at this release. 416 tests at this release.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Best score, fifty times the bill: Pareto frontier analysis in agent-eval-harness 0.12.0", "description": "agent-eval-harness 0.12.0 adds Pareto frontier analysis across quality, cost, and latency: dominated runs named with their dominators, frontier steps priced, and selection under budget constraints. Seeded faults 59 of 59 caught at this release. 416 tests at this release.", "url": "https://prateekkumbar4546.github.io/writing/pareto-frontier-quality-cost-latency-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evals", "Pareto frontier", "cost quality tradeoff", "LLM evaluation", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Best score, fifty times the bill: Pareto frontier analysis in agent-eval-harness 0.12.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.12.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about comparing eval runs on quality, cost, and latency together instead of one ranking number.</p>
+<p>A leaderboard ranks by one number and hides the trade. The top run may cost fifty times the runner-up for two points of score, and a run that is worse on every axis at once can still look respectable in a ranking, because a ranking has nowhere to say so. Model and prompt choices are three dimensional whether the report admits it or not: quality, cost, and latency move together, and picking a configuration from a single sorted column is how a team ends up paying frontier prices for a dominated run.</p>
+<p>agent-eval-harness 0.12.0 adds Pareto frontier analysis. The <code>pareto</code> command and <code>summarise_pareto</code> place runs of the same suite on three objectives: quality as weighted score, pass rate, or mean score; total cost; and latency as p95, p50, or mean. A run dominates another when it is at least as good everywhere and strictly better somewhere. The frontier is what nothing dominates, and dominated runs are peeled into layers by repeated non-dominated sorting with their dominators named, so a dominated run comes with the specific runs that beat it, not just a low rank. Identical twins both stay on the frontier, because neither dominates the other. Adjacent frontier steps, cheapest first, carry quality, cost, and latency deltas, the cost ratio, and incremental cost per unit of quality when quality rose; a step buying speed instead shows its deltas and no quality ratio, rather than a ratio computed against a quality gain that did not happen.</p>
+<h2>Selection under constraints, and noise treated as noise</h2>
+<p>Selection filters first and ranks second: <code>--max-cost-usd</code>, <code>--max-latency-ms</code>, and <code>--min-quality</code> state the constraints, and the pick is made inside them. <code>--require-frontier NAME</code> exits 1 when the named run is dominated, which is the CI form of the question. Best quality, cheapest, fastest, and closest-to-ideal picks are reported, the last normalised across the compared field with a log scale for cost and latency and labelled as relative to that field. Optional epsilon tolerances, quality in score points and cost and latency as fractions, treat small differences as ties, so a gap inside run to run noise is not read as a verdict; the summary names the tolerances whenever they are set. Guardrails match the rest of the harness: suite name, version, task set, and task weights must match, run names must be unique, corrupt outcomes such as negative cost or a score outside 0 to 1 are refused, and unpriced tasks warn that the cost is a floor rather than a total.</p>
+<p>The example works five constructed configurations by hand-checkable numbers: four on the frontier, one dominated, and a budget selection. The end to end demo prints the smoke frontier, the good example alone, with the bad and expensive examples dominated by it. The seeded-fault benchmark grew to 59 faults at this release, including the same answers at a hundred times the cost called a frontier run, a cheaper weaker run called dominated, and identical twins with one called dominated. 59 of 59 caught, with 416 tests at this release.</p>
+<h2>What the frontier does not decide</h2>
+<p>The frontier narrows the choice to runs worth arguing about; it does not make the argument. Which frontier step to buy depends on what a point of quality is worth in your deployment, which no harness knows. Quality is also only as good as the suite behind it, cost is a floor when tasks are unpriced, and epsilon tolerances are a stated judgement, not a discovery. What changes is that a dominated configuration can no longer hide inside a ranking, and every step up the frontier arrives with its price attached.</p>
+<p>Neighbouring notes cover <a href="sequential-testing-sprt-early-stopping-agent-eval-harness.html">sequential testing</a> for stopping a comparison early and <a href="repeatability-flip-rate-fleiss-kappa-run-noise-agent-eval-harness.html">repeatability analysis</a> for how much of a score is run to run noise.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserved, stalled, stranded: budget reservation expiry in agent-loop-contracts 0.18.0</title>
+<meta name="description" content="agent-loop-contracts 0.18.0 adds budget reservation expiry and reclamation: units reserved from a shared pool expire at a stated step and return to the pool, spends against expired reservations are refused, and renewals cannot hold units forever. 10 planted breaks caught, 0 false positives. 722 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/budget-reservation-expiry-stalled-holder-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Reserved, stalled, stranded: budget reservation expiry in agent-loop-contracts 0.18.0">
+<meta property="og:description" content="agent-loop-contracts 0.18.0 adds budget reservation expiry and reclamation: units reserved from a shared pool expire at a stated step and return to the pool, spends against expired reservations are refused, and renewals cannot hold units forever. 10 planted breaks caught, 0 false positives. 722 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/budget-reservation-expiry-stalled-holder-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Reserved, stalled, stranded: budget reservation expiry in agent-loop-contracts 0.18.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.18.0 adds budget reservation expiry and reclamation: units reserved from a shared pool expire at a stated step and return to the pool, spends against expired reservations are refused, and renewals cannot hold units forever. 10 planted breaks caught, 0 false positives. 722 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Reserved, stalled, stranded: budget reservation expiry in agent-loop-contracts 0.18.0", "description": "agent-loop-contracts 0.18.0 adds budget reservation expiry and reclamation: units reserved from a shared pool expire at a stated step and return to the pool, spends against expired reservations are refused, and renewals cannot hold units forever. 10 planted breaks caught, 0 false positives. 722 tests.", "url": "https://prateekkumbar4546.github.io/writing/budget-reservation-expiry-stalled-holder-agent-loop-contracts.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent loops", "budget contracts", "reservation expiry", "multi-agent systems", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Reserved, stalled, stranded: budget reservation expiry in agent-loop-contracts 0.18.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.18.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a stalled holder stranding a shared budget pool, and expiry as the fix.</p>
+<p>Several agents sharing one budget pool need reservations. A worker about to start expensive work earmarks units so the same units are not promised twice, spends against the reservation as it goes, and releases what is left. The failure mode is the worker that reserves, stalls, and never comes back. Its units sit earmarked forever, the pool reads as exhausted, and healthy workers are refused for budget that nobody is actually spending. A reservation with no expiry is a lock with no timeout, held by the least reliable party in the system.</p>
+<p>agent-loop-contracts 0.18.0 adds budget reservation expiry and reclamation. <code>ReservationLedger(capacity)</code> holds one pool of integer units. <code>reserve(holder, amount, step, ttl_steps)</code> earmarks units spendable from the issue step up to but not including the expiry step, and refuses when the pool cannot cover the amount after expiry reclamation, so the same units cannot be promised twice. Partial <code>spend</code> commits units and leaves the remainder reserved; a spend past the remainder is refused whole. <code>release</code> returns the remainder at once and is idempotent. When the step clock reaches the expiry step, the unspent remainder is reclaimed into the pool automatically, committed spend is never reclaimed, and a later spend against the expired reservation is refused as <code>spend_after_expiry</code>. <code>renew</code> extends a live reservation; renewal after expiry or release is refused, so lapsed authority must be reserved again under a new id. Reservation ids are never reused, even after expiry or release, while an identical re-reserve under a live id is a retry that earmarks nothing twice. Every decision reports available, reserved, and committed, which always sum to capacity.</p>
+<h2>Policy caps, because expiry alone can be gamed</h2>
+<p>Expiry with unlimited renewal is just a heartbeat, so optional policy caps guard against starvation by one holder: <code>max_ttl_steps</code> bounds any single reservation or renewal, <code>max_lifetime_steps</code> bounds the whole life from issue so renewals cannot hold units forever, and <code>max_holder_share</code> bounds the fraction of the pool one holder may hold live. <code>check_reservations</code> grades a recorded run offline and names each failure: <code>over_reservation</code>, <code>holder_share_exceeded</code>, <code>spend_after_expiry</code>, <code>spend_after_release</code>, <code>wrong_holder</code>, <code>renew_after_expiry</code>, <code>reservation_id_reuse</code>, and more, with a duplicate release reported at info severity rather than as a violation. <code>reservation_contract</code> packages the grading as a trajectory contract, and the CLI gains a <code>reservations</code> command over a trace file. Seeded cases catch 10 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark gains a stalled holder scenario spending against an expired reservation, with a clean counterpart. The release added 27 tests for 722 total.</p>
+<h2>Limits</h2>
+<p>Integer units only, and step indexes are the expiry clock, so this governs recorded steps rather than wall-clock time. Only ledger or recorded actions are governed, holder names are trusted as recorded, and expiry never reclaims committed spend. A holder share cap trades utilisation for fairness, which is a policy choice the ledger enforces but cannot make for you. What it removes is the silent failure: units coming back on a stated schedule, and a late spend refused by name instead of quietly overdrawing a pool someone else was promised.</p>
+<p>Neighbouring notes cover <a href="lease-fencing-contracts-stale-holder-overwrites-takeover-agent-loop-contracts.html">lease and fencing contracts</a> for the same stalled holder problem on writes, and <a href="approval-contracts-approved-for-50-not-500-agent-loop-contracts.html">approval contracts</a> for consent bound to one exact action.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
