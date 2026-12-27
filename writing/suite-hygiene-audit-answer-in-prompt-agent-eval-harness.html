@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The answer was already in the prompt: suite hygiene audits in agent-eval-harness 0.10.0</title>
+<meta name="description" content="agent-eval-harness 0.10.0 adds a suite hygiene audit that grades the eval before the agent: duplicate tasks, contradictory labels, near-duplicate prompts, leaked answers, and weight concentration, with effective tasks reported next to the headline count. The bundled 15-task smoke suite audits to 0 errors, 1 honest warning, and 13.76 effective tasks. Seeded faults: 53 of 53 caught. 14 new tests, 349 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The answer was already in the prompt: suite hygiene audits in agent-eval-harness 0.10.0">
+<meta property="og:description" content="agent-eval-harness 0.10.0 adds a suite hygiene audit that grades the eval before the agent: duplicate tasks, contradictory labels, near-duplicate prompts, leaked answers, and weight concentration, with effective tasks reported next to the headline count. The bundled 15-task smoke suite audits to 0 errors, 1 honest warning, and 13.76 effective tasks. Seeded faults: 53 of 53 caught. 14 new tests, 349 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The answer was already in the prompt: suite hygiene audits in agent-eval-harness 0.10.0">
+<meta name="twitter:description" content="agent-eval-harness 0.10.0 adds a suite hygiene audit that grades the eval before the agent: duplicate tasks, contradictory labels, near-duplicate prompts, leaked answers, and weight concentration, with effective tasks reported next to the headline count. The bundled 15-task smoke suite audits to 0 errors, 1 honest warning, and 13.76 effective tasks. Seeded faults: 53 of 53 caught. 14 new tests, 349 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The answer was already in the prompt: suite hygiene audits in agent-eval-harness 0.10.0", "description": "agent-eval-harness 0.10.0 adds a suite hygiene audit that grades the eval before the agent: duplicate tasks, contradictory labels, near-duplicate prompts, leaked answers, and weight concentration, with effective tasks reported next to the headline count. The bundled 15-task smoke suite audits to 0 errors, 1 honest warning, and 13.76 effective tasks. Seeded faults: 53 of 53 caught. 14 new tests, 349 total.", "url": "https://prateekkumbar4546.github.io/writing/suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evals", "eval suite hygiene", "benchmark contamination", "duplicate tasks", "leaked answers", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The answer was already in the prompt: suite hygiene audits in agent-eval-harness 0.10.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.10.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release audits the eval suite itself before it grades anything.</p>
+
+    <p>Every eval number quietly assumes the suite is sound. The pass rate, the interval around it, the comparison between two versions: all of them take the task list as ground truth. But suites rot in ways that never show up in a score. A question gets copied during an edit and now counts twice. Two contributors label the same prompt with different expected answers, and no deterministic agent can pass both. A prompt is rewritten to be helpful and ends up containing its own answer, so the task measures copying. One heavyweight task carries most of the weight, and the weighted score is mostly that task wearing a suite costume.</p>
+    <p>agent-eval-harness 0.10.0 adds an audit command that grades the suite before any agent runs. It never rewrites the suite. It reports findings with severities, and the severity split is the design decision worth defending: contradictions and leaked answers are errors, because the score they produce is wrong, not merely noisy. Duplicates, near duplicates, and weight concentration are warnings, because each is sometimes deliberate and always worth naming. Errors exit 1, so the audit can gate a release the same way a failing eval does, and <code>--strict</code> exits 1 on warnings too for teams that want the stricter bar.</p>
+    <h2>Five ways a suite corrupts its own score</h2>
+    <p>Duplicate tasks are exact prompt matches after normalisation, so casing, spacing, and punctuation differences do not hide a copy. The same prompt with the same grader is a <code>duplicate_task</code> warning: one question counted twice in every pass rate. The same prompt with different graders splits two ways. If both sides carry expected answers and those answers are disjoint, that is <code>contradictory_labels</code>, an error, and the finding prints both expected answers so the fix takes seconds. If the graders are complementary, say a JSON shape check beside a contract check on one weather prompt, both can pass at once, so the finding is <code>same_prompt_different_grader</code>, a warning about double counting rather than a contradiction. That distinction came from auditing the bundled smoke suite, which grades one weather prompt two ways on purpose. A naive audit would have called it a contradiction and taught its user to ignore the tool.</p>
+    <p>Near-duplicate prompts are caught by token-set Jaccard similarity, default threshold 0.85, adjustable with <code>--near-threshold</code>. Two prompts that differ by a trailing "please" measure one skill twice and narrow what the score generalises to, while the headline still claims the full task count. Leaked answers are the opposite failure: the expected answer, taken from the task or its grader, already appears as whole words in the prompt. That is an error, because the task tests copying, not capability. Weight concentration flags any single task carrying more than half the total weight, and the report carries effective tasks, 1 over the sum of squared weight shares. A 15-task suite whose weights concentrate reads as the smaller suite it behaves like, in the same units as the headline.</p>
+    <h2>Two false alarms designed out</h2>
+    <p>An audit that cries wolf gets disabled, so the two predictable false alarms are handled in code and pinned by tests. A classification prompt that lists its label options, "classify the sentiment as positive or negative", names the expected answer without giving it away, and is not a leak. Expected answers under four characters, "yes", "no", "4", appear in prompts by accident too often to call, and are never flagged. Both rules trade a little recall for precision, on purpose: the findings that remain are ones a suite owner should act on.</p>
+    <p>I re-ran the audit on the bundled smoke suite for this note:</p>
+    <pre><code>$ PYTHONPATH=src python3 -m agent_eval audit --suite examples/suites/smoke.json
+# Suite hygiene: smoke v1
+
+15 tasks, effective tasks 13.76 after weight concentration, 0 errors, 1 warnings.
+
+- [warning] same_prompt_different_grader (weather-json, weather-contract): same prompt graded two different ways; deliberate multi-grader coverage still counts one prompt twice</code></pre>
+    <p>That warning is real and stays. The double grading is deliberate coverage, and the audit names the double count instead of hiding it, which is the correct relationship between a tool and its user. The Python API mirrors the CLI: <code>audit_suite</code> returns a <code>HygieneReport</code> of <code>HygieneFinding</code> records, <code>hygiene_markdown</code> renders it, and <code>--json</code> prints the report for pipelines. The seeded-fault benchmark grows by the three faults this release exists to catch, contradictory labels, a leaked answer, and a duplicated question: 53 of 53 seeded faults caught. The release added 14 tests for 349 total, including CLI tests that a contradictory suite exits 1 and a clean suite exits 0.</p>
+    <table>
+      <tr><th>Finding</th><th>Severity</th><th>What it does to the score</th></tr>
+      <tr><td>contradictory_labels</td><td>error</td><td>same prompt, disjoint expected answers; a deterministic agent cannot pass both</td></tr>
+      <tr><td>leaked_answer</td><td>error</td><td>expected answer already in the prompt; measures copying</td></tr>
+      <tr><td>duplicate_task</td><td>warning</td><td>one question counted twice in every pass rate</td></tr>
+      <tr><td>same_prompt_different_grader</td><td>warning</td><td>deliberate multi-grader coverage still counts one prompt twice</td></tr>
+      <tr><td>near_duplicate</td><td>warning</td><td>token similarity at or above 0.85; mostly measures the same thing</td></tr>
+      <tr><td>weight_concentration</td><td>warning</td><td>one task over half the total weight; the score is mostly that task</td></tr>
+    </table>
+    <h2>What the audit does not prove</h2>
+    <p>Read the limits honestly. Near-duplicate detection is token similarity, not meaning, so a paraphrase with different vocabulary slips past; embeddings would catch more and explain less, and every finding here can be verified by reading two prompts. The leak check reads expected answers from the task and grader fields, so a leak phrased differently from the stored answer is invisible. Effective tasks summarises weight concentration only; it says nothing about whether the tasks cover the skills that matter, which no static audit can know. And the seeded faults are synthetic by construction. They show the checks fire as stated, not how often real suites carry these defects, though anyone who has inherited an eval suite has met at least one.</p>
+    <p>The earlier notes on <a href="agent-reliability-pass-pow-k-intervals-agent-eval-harness.html">pass^k reliability with intervals</a>, <a href="agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">pass@k versus pass^k</a>, <a href="agent-eval-statistical-comparison-one-flip.html">statistical comparison of two runs</a>, and <a href="agent-eval-harness-graders-trajectory-cost-gates.html">graders, trajectory, and cost gates</a> all assume the suite deserves the statistics applied to it. The hygiene audit is the check on that assumption, run before the agent, the judge, and the interval. Grade the suite first. Then the pass rate has earned the right to be believed.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
