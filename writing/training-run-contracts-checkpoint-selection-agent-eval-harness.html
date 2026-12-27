@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The best checkpoint was reward hacking: training run contracts in agent-eval-harness 0.14.0</title>
+<meta name="description" content="agent-eval-harness 0.14.0 adds training run contracts for checkpoint selection: mixture drift, eval contamination, forgetting, reward divergence, and KL from the reference policy, checked before the headline score counts. In the constructed example the top headline, 0.710, is rejected and 0.670 ships. Seeded faults 66 of 66 caught. 480 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/training-run-contracts-checkpoint-selection-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The best checkpoint was reward hacking: training run contracts in agent-eval-harness 0.14.0">
+<meta property="og:description" content="agent-eval-harness 0.14.0 adds training run contracts for checkpoint selection: mixture drift, eval contamination, forgetting, reward divergence, and KL from the reference policy, checked before the headline score counts. In the constructed example the top headline, 0.710, is rejected and 0.670 ships. Seeded faults 66 of 66 caught. 480 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/training-run-contracts-checkpoint-selection-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The best checkpoint was reward hacking: training run contracts in agent-eval-harness 0.14.0">
+<meta name="twitter:description" content="agent-eval-harness 0.14.0 adds training run contracts for checkpoint selection: mixture drift, eval contamination, forgetting, reward divergence, and KL from the reference policy, checked before the headline score counts. In the constructed example the top headline, 0.710, is rejected and 0.670 ships. Seeded faults 66 of 66 caught. 480 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The best checkpoint was reward hacking: training run contracts in agent-eval-harness 0.14.0", "description": "agent-eval-harness 0.14.0 adds training run contracts for checkpoint selection: mixture drift, eval contamination, forgetting, reward divergence, and KL from the reference policy, checked before the headline score counts. In the constructed example the top headline, 0.710, is rejected and 0.670 ships. Seeded faults 66 of 66 caught. 480 tests.", "url": "https://prateekkumbar4546.github.io/writing/training-run-contracts-checkpoint-selection-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["checkpoint selection", "fine-tuning", "post-training", "reward hacking", "eval contamination", "catastrophic forgetting", "GenAI engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The best checkpoint was reward hacking: training run contracts in agent-eval-harness 0.14.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.14.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about which checkpoint from a training run is allowed to ship, decided before the headline scores are compared.</p>
+<p>A training run produces a row of checkpoints and one headline number each, and picking the best headline is how four known failures ship. The data mixture drifted from the designed run, so the model trained on a different diet than the one that was reviewed. Eval data leaked into training data, so the headline rose for the wrong reason. Fine-tuning improved the target task and quietly damaged capabilities the base model had. Post-training reward climbed while held-out quality stalled, because the policy found what the reward model rewards rather than what anyone wanted. None of these show up in the number people sort by.</p>
+<p>agent-eval-harness 0.14.0 adds <code>evaluate_training_run</code>, a contract over caller measurements for checkpoints across pre-training, fine-tuning, and post-training stages. Thresholds are stated in a <code>TrainingContract</code> before selection, with defaults meant as starting points to set from the run's own risk tolerance: mixture drift as total variation distance from the target mixture, failing above 0.05; measured eval contamination overlap, failing above 0.01; per-capability forgetting against baseline scores, failing on a drop above 0.03 on any tracked capability; reward divergence since the first checkpoint reporting both reward and held-out scores, failing when reward outruns held-out quality by more than 0.10; and KL divergence from the reference policy for post-training checkpoints, failing above 0.5 nats. Selection is the best primary score among checkpoints that pass every check, ties to the earlier checkpoint, because the same score for less training and less drift is the better ship.</p>
+<h2>Unknown is not zero</h2>
+<p>The rule I care about most is that an unmeasured quantity fails its check instead of passing as zero. Unmeasured contamination, an unreported mixture, an unscored baseline capability, reward reported without held-out quality, and missing post-training KL all fail. A missing target mixture or missing baseline scores disables that one check, but the summary carries a warning saying so, never silence. The bundled example works five constructed checkpoints: two fine-tuning checkpoints at primary scores 0.620 and 0.660, then post-training at 0.670, 0.710, and 0.680. The 0.710 checkpoint is the best headline and it is rejected, with reward divergence 0.360 against the 0.100 limit. The last checkpoint is rejected twice over, reasoning down from 0.700 to 0.580, a drop of 0.120 against the 0.030 floor, plus reward divergence 0.140. The verdict promotes the 0.670 checkpoint at step 5000, and the reasons name both higher-scoring checkpoints and exactly why they were passed over, so the audit trail survives the meeting where someone asks why the best number did not ship. When nothing is eligible the verdict is <code>hold</code> with every failure listed, never a quiet pick of the least bad. The seeded-fault benchmark grows to 66 faults with four training cases added, a contaminated checkpoint selected on its headline, forgetting masked by a primary gain, reward climbing while held-out falls, and a drifted mixture, and all 66 of 66 are caught. The release runs 480 unit tests, standard library only.</p>
+<h2>What a contract over measurements cannot prove</h2>
+<p>Inputs are caller measurements on a common 0 to 1 scale. Nothing here trains a model, reads a corpus, or measures overlap, so a contamination number nobody measured stays unknown, which is exactly why it fails rather than passes. The checks are only as honest as the measurements fed in: a held-out set that leaked into reward model training will report healthy divergence while the policy hacks it, and a capability nobody tracks cannot be caught forgetting. The defaults are not findings either. A 0.03 forgetting floor that is right for one product is noise for another, and setting thresholds after seeing which checkpoint wins turns the contract back into a headline sort with extra steps. What this does prove is narrower and, I think, worth having: given stated thresholds and stated measurements, selection is mechanical, the rejected checkpoints are named with their failures, and missing evidence cannot quietly count as clean.</p>
+<p>Neighbouring notes cover <a href="sequential-testing-sprt-early-stopping-agent-eval-harness.html">sequential testing with SPRT</a>, for stopping an eval comparison early without inflating false alarms, and <a href="pareto-frontier-quality-cost-latency-agent-eval-harness.html">Pareto frontier analysis</a>, for when the best score costs fifty times the bill.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
