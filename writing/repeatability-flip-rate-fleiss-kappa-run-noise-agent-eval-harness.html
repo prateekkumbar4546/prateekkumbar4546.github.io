@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The score never moved and every task flipped: repeatability analysis in agent-eval-harness 0.11.0</title>
+<meta name="description" content="agent-eval-harness 0.11.0 adds repeatability analysis for repeated eval runs: flip rate, Fleiss kappa, a noise floor next to the observed spread, variance components, and runs needed for a target interval. Four runs at a flat 0.500 pass rate with every task flipping score flip rate 1.000, kappa -0.333, verdict not_repeatable, and still ask for 161 runs. Seeded faults: 56 of 56 caught. 28 new tests, 377 total.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/repeatability-flip-rate-fleiss-kappa-run-noise-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The score never moved and every task flipped: repeatability analysis in agent-eval-harness 0.11.0">
+<meta property="og:description" content="agent-eval-harness 0.11.0 adds repeatability analysis for repeated eval runs: flip rate, Fleiss kappa, a noise floor next to the observed spread, variance components, and runs needed for a target interval. Four runs at a flat 0.500 pass rate with every task flipping score flip rate 1.000, kappa -0.333, verdict not_repeatable, and still ask for 161 runs. Seeded faults: 56 of 56 caught. 28 new tests, 377 total.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/repeatability-flip-rate-fleiss-kappa-run-noise-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The score never moved and every task flipped: repeatability analysis in agent-eval-harness 0.11.0">
+<meta name="twitter:description" content="agent-eval-harness 0.11.0 adds repeatability analysis for repeated eval runs: flip rate, Fleiss kappa, a noise floor next to the observed spread, variance components, and runs needed for a target interval. Four runs at a flat 0.500 pass rate with every task flipping score flip rate 1.000, kappa -0.333, verdict not_repeatable, and still ask for 161 runs. Seeded faults: 56 of 56 caught. 28 new tests, 377 total.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The score never moved and every task flipped: repeatability analysis in agent-eval-harness 0.11.0", "description": "agent-eval-harness 0.11.0 adds repeatability analysis for repeated eval runs: flip rate, Fleiss kappa, a noise floor next to the observed spread, variance components, and runs needed for a target interval. Four runs at a flat 0.500 pass rate with every task flipping score flip rate 1.000, kappa -0.333, verdict not_repeatable, and still ask for 161 runs. Seeded faults: 56 of 56 caught. 28 new tests, 377 total.", "url": "https://prateekkumbar4546.github.io/writing/repeatability-flip-rate-fleiss-kappa-run-noise-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evals", "eval repeatability", "flip rate", "Fleiss kappa", "run to run noise", "GenAI engineering", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The score never moved and every task flipped: repeatability analysis in agent-eval-harness 0.11.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.11.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release measures how much of an eval score is run to run noise.</p>
+
+    <p>Run the same system on the same suite twice and the headline moves. Everyone who gates a release on an eval score knows this, and most gates pretend otherwise: a threshold is picked, a single run lands on one side of it, and the difference between shipping and blocking is partly measurement noise wearing a decision costume. The harness already named the flaky tasks. What it could not say was how far the headline itself wanders between runs, how often task outcomes flip underneath a stable average, or how many runs it takes before the mean pass rate is pinned to a stated width. A gate threshold smaller than the run to run noise is not a gate. It is a coin toss with a changelog.</p>
+    <p>agent-eval-harness 0.11.0 adds a <code>repeatability</code> command over saved runs. The case that motivates it is a headline that never moves while the tasks underneath churn: four runs of twenty tasks, each passing exactly half, with the passing half swapping every run. A dashboard watching the pass rate sees perfect stability. The repeatability report sees something else:</p>
+    <pre><code>$ PYTHONPATH=src python3 -m agent_eval repeatability \
+    --inputs run1.json run2.json run3.json run4.json
+repeatability (4 runs, 20 tasks, 95% intervals):
+  pass rates: 0.500 0.500 0.500 0.500
+  mean pass rate 0.500 (between-run std 0.000, mean interval 0.500 to 0.500, normal approximation)
+  flip rate 1.000 of adjacent task outcomes, pairwise discordance 0.667, Fleiss kappa -0.333
+  flaky tasks: 20 of 20 (t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19)
+  score variance within tasks 0.3333, between tasks 0.0000, ICC 0.000
+  repeatability coefficient 1.600 (smallest score change between two runs of one task that clears noise)
+  noise floor std 0.129 predicted from independent task flips, observed 0.000
+  runs needed for a 95% mean interval of half width 0.020: 161
+  verdict: not_repeatable
+    pass: runs 4 against minimum 3
+    pass: tasks 20 against minimum 10
+    fail: flip rate 1.000 against maximum 0.050
+    fail: Fleiss kappa -0.333 against minimum 0.800
+    pass: pass rate std 0.000 against maximum 0.020</code></pre>
+    <h2>Five numbers, five different questions</h2>
+    <p>Flip rate is the share of adjacent run pairs where a task outcome changes, with pairwise discordance over all run pairs beside it. In the example every task flips every run under a flat headline, so the flip rate is 1.000 while the pass rate standard deviation is 0.000. Either number alone lies by omission. Together they describe churn cancelling out in the average.</p>
+    <p>Fleiss kappa treats each run as a rater labelling every task pass or fail, and corrects agreement for what the overall pass rate predicts. An agent passing each task half the time at random scores near or below zero however stable its average looks, which is why the churn example lands at -0.333. The bundled demo makes the same point on the smoke suite: the sometimes agent across its five attempts scores flip rate 1.000, Fleiss kappa -0.250, pass rate std 0.548, verdict <code>not_repeatable</code>. I re-ran the demo for this note and those are the printed numbers.</p>
+    <p>The between-run standard deviation of the pass rate sits next to a noise floor, the spread predicted if tasks flip independently at their observed rates, using the unbiased per task variance estimate because the plug-in rate understates it at small run counts. Observed spread far above the floor means runs differ by more than independent flips explain, for example a shared outage or a configuration change between runs. Observed spread below it, as in the churn example where the floor is 0.129 and the observed spread is 0.000, means flips are cancelling in the headline. Variance components split score variance into within-task noise and between-task difficulty, and their ratio is the intraclass correlation. The repeatability coefficient derived from the within-task part, 1.600 in the example, is the smallest score change between two runs of one task that clears the noise. Runs needed turns the observed spread into a budget: the runs implied for a target interval half width on the mean pass rate, planned on the larger of the observed spread and the noise floor, which is why the flat headline above still asks for 161 runs at a 0.020 half width.</p>
+    <h2>A coarse verdict, on purpose</h2>
+    <p>The verdict is coarse on purpose, and every check is listed pass or fail next to its number. <code>repeatable</code> needs every documented threshold to clear. Below the run or task minimum the verdict is <code>inconclusive_small_sample</code> however clean the runs look, because two identical runs are also what a coin landing the same way twice looks like. A single observed outcome class, every task passing in every run, caps the verdict at <code>use_with_caution</code>: repeatability of the other outcome was never measured, and kappa is 1 there by convention, not by evidence. Middling noise is <code>use_with_caution</code>, usable when runs are averaged and not as a single gating run. Anything worse is <code>not_repeatable</code>. Thresholds live in <code>RepeatabilityThresholds</code>, the command line can move them, and <code>--fail-if-not-repeatable</code> makes CI exit 1 unless the verdict is <code>repeatable</code>. <code>--json</code> and <code>--markdown</code> give machine readable and pull-request forms. In Python: <code>summarise_repeatability</code>, <code>fleiss_kappa</code>, <code>runs_needed</code>, <code>repeatability_markdown</code>.</p>
+    <table>
+      <tr><th>Check</th><th>Threshold for repeatable</th><th>Churn example</th></tr>
+      <tr><td>runs</td><td>at least 3</td><td>4, pass</td></tr>
+      <tr><td>tasks</td><td>at least 10</td><td>20, pass</td></tr>
+      <tr><td>flip rate</td><td>at most 0.050</td><td>1.000, fail</td></tr>
+      <tr><td>Fleiss kappa</td><td>at least 0.800</td><td>-0.333, fail</td></tr>
+      <tr><td>pass rate std</td><td>at most 0.020</td><td>0.000, pass</td></tr>
+    </table>
+    <p>Input guardrails keep the comparison honest: runs must share suite name, version, task set, and task weights. Differing agent names earn a warning rather than an error, because the spread then mixes system differences with noise and only the person who saved the runs knows whether that was intended. The seeded-fault benchmark grows by the three faults this release exists to catch: a constant headline hiding churning tasks, a coin-flip agent presented as repeatable, and two identical runs presented as proven repeatability. Seeded faults: 56 of 56 caught. The release added 28 tests for 377 total.</p>
+    <h2>What repeatability does not prove</h2>
+    <p>Read the limits honestly. The runs are treated as independent repeats of the same system, so anything that correlates them, a shared outage, a provider-side change mid-batch, a cache warming up, is invisible to the arithmetic. The noise floor assumes tasks flip independently, so correlated failures make it optimistic. The runs-needed estimate assumes future runs spread like the observed ones, which a small run count estimates badly. It is a planning number, not a promise. And repeatability says nothing about whether the suite measures the right thing. That is the job of the <a href="suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">suite hygiene audit</a> from 0.10.0, run before any of these statistics deserve belief.</p>
+    <p>The earlier notes cover the neighbouring questions: <a href="agent-eval-statistical-comparison-one-flip.html">whether one flipped task is a regression</a>, <a href="agent-reliability-pass-pow-k-intervals-agent-eval-harness.html">pass^k reliability with intervals</a>, and <a href="agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">capability versus reliability</a>. Repeatability is the measurement floor under all of them. Before arguing about whether the score improved, know how far it moves when nothing changed.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
