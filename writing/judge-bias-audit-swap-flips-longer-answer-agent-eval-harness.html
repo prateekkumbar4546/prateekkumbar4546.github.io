@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swap the order and the winner changed: pairwise judge bias audit in agent-eval-harness 0.18.0</title>
+<meta name="description" content="agent-eval-harness 0.18.0 adds a pairwise judge bias audit: every pair judged in both orders, position judged on the swap flip rate, verbosity on the direction of gold errors. Constructed example over 200 pairs: a first-slot judge flips 40 of 200, a length-leaning judge never flips but 40 of its 45 gold errors run toward the longer answer, and a steady judge clears both. Seeded faults 84 of 84 caught. 591 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/judge-bias-audit-swap-flips-longer-answer-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Swap the order and the winner changed: pairwise judge bias audit in agent-eval-harness 0.18.0">
+<meta property="og:description" content="agent-eval-harness 0.18.0 adds a pairwise judge bias audit: every pair judged in both orders, position judged on the swap flip rate, verbosity on the direction of gold errors. Constructed example over 200 pairs: a first-slot judge flips 40 of 200, a length-leaning judge never flips but 40 of its 45 gold errors run toward the longer answer, and a steady judge clears both. Seeded faults 84 of 84 caught. 591 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/judge-bias-audit-swap-flips-longer-answer-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Swap the order and the winner changed: pairwise judge bias audit in agent-eval-harness 0.18.0">
+<meta name="twitter:description" content="agent-eval-harness 0.18.0 adds a pairwise judge bias audit: every pair judged in both orders, position judged on the swap flip rate, verbosity on the direction of gold errors. Constructed example over 200 pairs: a first-slot judge flips 40 of 200, a length-leaning judge never flips but 40 of its 45 gold errors run toward the longer answer, and a steady judge clears both. Seeded faults 84 of 84 caught. 591 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Swap the order and the winner changed: pairwise judge bias audit in agent-eval-harness 0.18.0", "description": "agent-eval-harness 0.18.0 adds a pairwise judge bias audit: every pair judged in both orders, position judged on the swap flip rate, verbosity on the direction of gold errors. Constructed example over 200 pairs: a first-slot judge flips 40 of 200, a length-leaning judge never flips but 40 of its 45 gold errors run toward the longer answer, and a steady judge clears both. Seeded faults 84 of 84 caught. 591 tests.", "url": "https://prateekkumbar4546.github.io/writing/judge-bias-audit-swap-flips-longer-answer-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evaluation", "LLM as judge", "judge bias", "position bias", "verbosity bias", "LLM evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Swap the order and the winner changed: pairwise judge bias audit in agent-eval-harness 0.18.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.18.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a judge that agrees with gold on average while measuring the presentation instead of the answers.</p>
+<p>Judge calibration measures agreement with gold labels. A pairwise judge can clear that bar and still be grading the slot or the word count: picking whichever answer was shown first, or whichever one is longer. Neither shows up in a headline agreement number, because both biases can be right often enough to hide. If the longer answer is usually better in your data, a length-leaning judge looks accurate right up until it ranks two checkpoints where length and quality part ways.</p>
+<p>agent-eval-harness 0.18.0 adds a pairwise judge bias audit that double-judges every pair in both orders. Each <code>PairwiseJudgement</code> records the winner in both orders in identity terms, both answer lengths, and an optional gold winner. <code>audit_judge_bias</code> reports swap flips split into decisive reversals and tie shifts with a Wilson interval, the slot-following direction with an exact binomial p-value, the first-shown pick rate, and the longer-wins rate on length-skewed consensus pairs. A judge reads biased when the flip interval lower bound exceeds the tolerance, 0.05 by default, or when the verbosity error share toward the longer answer clears one half on its lower bound with at least 10 errors. It reads clean only when the flip upper bound clears the tolerance and, where gold exists, the error share upper bound clears its ceiling of 0.65. Anything thinner reads unknown.</p>
+<h2>Why verbosity is judged on errors, not on longer-wins</h2>
+<p>The raw longer-wins rate proves nothing, because longer answers may genuinely be better. So verbosity is judged on the direction of gold errors: when the judge disagrees with gold on a length-skewed pair, did it err toward the longer answer or the shorter one? Symmetric errors are noise. One-way errors are a length preference wearing a quality costume. Without gold labels the scope reads position only and longer-wins stays unattributed, because the audit will not guess which wins were earned. Position-unstable pairs are excluded from the verbosity count, so a judge that flips under swap cannot leak its position bias into the verbosity number and get charged twice for one defect.</p>
+<p><code>pairs_needed_for_bias_tolerance</code> states the planning floor before anyone double-judges anything: 73 pairs to rule out a 0.05 flip rate with zero flips. Below that, a clean-looking swap test is underpowered by construction, and the audit says unknown instead of letting thirty tidy pairs pose as proof. That refusal is one of the seeded faults, alongside a first-slot picker, one-way verbosity errors, longer-wins presented as bias without gold, and a symmetric-error guard against false positives. The benchmark grows to 84 faults, 84 of 84 caught.</p>
+<h2>What the constructed evidence shows, and where it stops</h2>
+<p>The bundled example works three constructed judges over the same 200 pairs, each pair judged in both orders. The first-slot judge flips 40 of 200 under swap, flip rate 0.200 with interval 0.150 to 0.261, all 40 flips following the first slot, exact binomial p of 1.819e-12: biased, position only, because no length-skewed consensus pairs were supplied. The length-leaning judge never flips, flip rate 0.000 with upper bound 0.019, and headline agreement would rank it fine. Its gold errors tell the real story: 40 of 45 run toward the longer answer, share 0.889 with lower bound 0.765, so it reads biased on verbosity. The steady judge also never flips and its errors split 30 of 60, share 0.500 with upper bound 0.623 clearing the 0.65 ceiling: no bias detected on either axis. I reran the example and the full suite for this note: 591 tests, all passing.</p>
+<p>The limits are stated in the module. The numbers are constructed and nothing ran a judge, so the counts describe the decision rule, not any real model. Double-judging doubles judge cost, and the audit cannot recover bias from single-order logs after the fact. Verbosity attribution needs gold labels on length-skewed pairs; without them the honest answer is position only. Answer length is the crude measure you supply, in whatever unit you record, and a judge can prefer formatting, confidence, or its own style in ways this audit does not test. Correlated pairs from one prompt family make the intervals read narrower than the evidence deserves. A clean verdict means swap flips and one-way length errors were ruled out at the stated tolerances on the pairs supplied. It does not mean the judge is right, only that two specific ways of being wrong were looked for and not found.</p>
+<p>Neighbouring notes cover <a href="batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html">the batch invariance audit</a>, where the serving condition changes the answer, and <a href="suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">suite hygiene audits</a>, which grade the eval suite itself before its scores are believed. This release grades the grader.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
