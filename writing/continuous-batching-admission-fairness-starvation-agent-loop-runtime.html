@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aging capped the wait at 59 steps, strict priority let it reach 419: continuous batching admission fairness contracts in agent-loop-runtime 0.15.0</title>
+<meta name="description" content="agent-loop-runtime 0.15.0 adds continuous batching admission fairness contracts: four admission policies priced on wait, overtakes, slowdown, and tenant fairness. In the worked example aging capped the low tier wait at 59 steps with 8 overtakes against 419 steps and 80 overtakes under strict priority, and in the seeded eval a tenant flood passed no policy at all. 448 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/continuous-batching-admission-fairness-starvation-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Aging capped the wait at 59 steps, strict priority let it reach 419: continuous batching admission fairness contracts in agent-loop-runtime 0.15.0">
+<meta property="og:description" content="agent-loop-runtime 0.15.0 adds continuous batching admission fairness contracts: four admission policies priced on wait, overtakes, slowdown, and tenant fairness. In the worked example aging capped the low tier wait at 59 steps with 8 overtakes against 419 steps and 80 overtakes under strict priority, and in the seeded eval a tenant flood passed no policy at all. 448 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/continuous-batching-admission-fairness-starvation-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Aging capped the wait at 59 steps, strict priority let it reach 419: continuous batching admission fairness contracts in agent-loop-runtime 0.15.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.15.0 adds continuous batching admission fairness contracts: four admission policies priced on wait, overtakes, slowdown, and tenant fairness. In the worked example aging capped the low tier wait at 59 steps with 8 overtakes against 419 steps and 80 overtakes under strict priority, and in the seeded eval a tenant flood passed no policy at all. 448 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Aging capped the wait at 59 steps, strict priority let it reach 419: continuous batching admission fairness contracts in agent-loop-runtime 0.15.0", "description": "agent-loop-runtime 0.15.0 adds continuous batching admission fairness contracts: four admission policies priced on wait, overtakes, slowdown, and tenant fairness. In the worked example aging capped the low tier wait at 59 steps with 8 overtakes against 419 steps and 80 overtakes under strict priority, and in the seeded eval a tenant flood passed no policy at all. 448 tests.", "url": "https://prateekkumbar4546.github.io/writing/continuous-batching-admission-fairness-starvation-agent-loop-runtime.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["continuous batching", "admission fairness", "starvation", "priority aging", "multi-tenant serving", "inference scheduling"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Aging capped the wait at 59 steps, strict priority let it reach 419: continuous batching admission fairness contracts in agent-loop-runtime 0.15.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.15.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about which waiting request gets the next free slot, and who pays when the answer never changes.</p>
+<p>Capacity planning says how many sequences fit in a batch. It does not say which waiting sequence is admitted when a slot frees, and that choice is where starvation hides. Shortest-first admission keeps mean latency low while one long request is passed by every short request that arrives after it. Strict priority admission does the same to a low tier under a steady stream of higher tiers. Both look healthy in a throughput dashboard, because the batch stays full either way. The only place the failure shows up is the waiting request itself, so that is what has to be measured: how long each request waited, and how many later arrivals were admitted ahead of it.</p>
+<p>agent-loop-runtime 0.15.0 adds continuous batching admission fairness contracts for this shape, pure Python accounting with no model, GPU, or network. The caller describes each request with an arrival step, an output length in tokens, a tenant, and a priority tier where higher is more urgent. <code>BatchFairnessPlanner</code> runs a stated batching model: a fixed number of sequence slots, one token per running sequence per step, a finished sequence freeing its slot at the step it completes, and waiting requests admitted whenever a slot is free, in the order the policy picks. Plans report per-request wait, slowdown, and overtakes, where an overtake is a later arrival admitted at an earlier step, plus maximum and p95 wait, mean and maximum slowdown, the Jain index over per-tenant mean slowdown, and mean wait by tenant and by priority tier, so the tier or tenant that paid is named rather than averaged away.</p>
+<h2>Four admission policies, one simulation, starvation counted directly</h2>
+<p><code>fcfs</code> admits in arrival order, so nobody is overtaken, and it pays in mean slowdown when a long request admitted early holds its slot while short requests queue. <code>shortest</code> admits the waiting request with the fewest output tokens first, which drops mean slowdown and leaves a long request waiting until a steady stream of short ones ends. <code>priority</code> admits the highest tier first, arrival order inside a tier, and a low tier under a sustained higher tier stream waits the same way. <code>aging</code> adds one effective priority point per caller-set interval spent waiting, so a request that has waited longer than the tier gap times the interval outranks any request that arrives after that point, and fresh arrivals stop passing it. <code>promotion_bound_steps</code> states that bound for the workload, after which only requests already waiting or running can still be ahead. <code>BatchFairnessContract</code> bounds maximum wait, maximum overtakes, minimum Jain index, and mean slowdown, names every bound that broke, and rejects an empty contract and a slowdown bound below 1. Policy choice keeps the candidates passing the contract, picks the lowest mean slowdown, and returns no policy at all when none pass, with every candidate scored, so a failing field is reported instead of a least-bad winner being crowned.</p>
+<h2>What the worked example and seeded evidence show, including where every policy loses</h2>
+<p>I re-ran the example and the seeded eval for this note. The example runs four slots filled at step 0, one low tier request of 40 tokens arriving at step 1, then 80 higher tier requests of 20 tokens arriving every 5 steps, under a contract of at most 120 steps maximum wait, at most 40 overtakes, at least 0.70 Jain index, and at most 5 mean slowdown. The promotion bound is 50 steps. Arrival order admitted the low tier request with a maximum wait of 25 steps and 0 overtakes, at the highest mean slowdown of the passing policies, 1.817. Strict priority and shortest-first produced the same starvation here, a maximum wait of 419 steps with 80 overtakes and the best mean slowdown on the page, 1.476, and both failed the contract: the dashboard number and the starvation were the same policy. Aging capped the wait at 59 steps with 8 overtakes, near the 50 step promotion bound, at 1.782 mean slowdown and a 0.973 Jain index, passed, and was the policy the contract chose. The seeded eval (seed 42, 10 scenarios per family, same contract) separates the two starvation shapes. In the short stream family, shortest admission had the best mean slowdown, 1.86 against 3.98 for the other three policies, while the long request waited a mean of 186 steps with 56 overtakes and shortest passed only 0.10 of scenarios. In the priority flood family, strict priority left a mean maximum wait of 242 steps with 45 overtakes and passed 0.40, while aging capped the mean maximum wait at 47 steps with 6 overtakes, passed every scenario, and was chosen. In the balanced mix family all four policies passed every scenario, so the contract is not simply refusing everything.</p>
+<p>The negative results matter as much, and there are two. When one tenant flooded the queue, every policy failed every scenario: mean maximum wait was 600 steps under arrival order, strict priority, and aging, and 658 steps with 123 overtakes under shortest-first, and the contract returned no policy at all. The Jain index under aging was still 0.99, because both tenants were equally badly served, which is why the contract bounds wait directly and not only equality. No policy here enforces a per-tenant quota, and the module says so: when one tenant floods the queue, refusing every candidate is the correct answer, not a tuning problem. Aging also has a harm case. In the urgent burst family, low tier requests that had queued long enough to age past a fresh urgent tier were admitted ahead of it, so urgent mean wait was 710 steps under aging against 46 under strict priority, and no policy passed that family either. The worked example prices the same trade in miniature: urgent mean wait 715 steps under aging against 55 under strict priority. The release adds 27 tests in the new module, 448 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. This is accounting, not serving. Slots are the only resource: key-value memory, prompt length, and prefill cost are not modelled, so a plan can be fair in slots and still infeasible in memory, and it should be paired with capacity planning rather than replacing it. Decode cost is flat at one token per sequence per step regardless of batch size, so step counts compare admission orders, not wall clock latency on real hardware. Output length is known up front, while a real scheduler estimates it, and shortest-first with bad estimates starves whoever the estimator keeps calling long. Requests admitted at the same step do not overtake each other, and overtake counting is quadratic in request count, which suits audit-sized workloads and not an unchunked production trace. The Jain index measures equality of slowdown, not its level. The workloads here are constructed shapes and seeded scenarios, not a serving trace, and nothing ran on a GPU. Read the verdict as a statement about admission rules under a declared workload: which policy bounds the worst wait, what it costs in mean slowdown, and where the honest answer is that no admission order fixes the queue.</p>
+<p>Neighbouring notes cover <a href="chunked-prefill-scheduling-latency-contracts-agent-loop-runtime.html">chunked prefill scheduling and latency contracts</a>, which price how prefill shares steps with decode, <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a>, which prices how many sequences fit, <a href="prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">prefix KV cache reuse safety contracts</a>, which ask whether a cache hit was allowed, and <a href="kv-prefix-cache-fairness-contracts-agent-loop-contracts.html">KV prefix cache fairness contracts</a>, which stop one tenant taxing every other tenant through a shared cache.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
