@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The proxy climbed 0.40 and the reference never moved: reward drift contracts in agent-loop-contracts 0.24.0</title>
+<meta name="description" content="agent-loop-contracts 0.24.0 adds reward drift contracts for post-training: frozen anchor completions re-scored every window expose a moving scorer, and a proxy gain the held-out reference does not corroborate cannot seal as progress. Seeded cases catch 26 of 26 planted breaks, 0 false positives on 12 clean near misses. 936 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/reward-drift-contracts-proxy-climbed-reference-flat-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The proxy climbed 0.40 and the reference never moved: reward drift contracts in agent-loop-contracts 0.24.0">
+<meta property="og:description" content="agent-loop-contracts 0.24.0 adds reward drift contracts for post-training: frozen anchor completions re-scored every window expose a moving scorer, and a proxy gain the held-out reference does not corroborate cannot seal as progress. Seeded cases catch 26 of 26 planted breaks, 0 false positives on 12 clean near misses. 936 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/reward-drift-contracts-proxy-climbed-reference-flat-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The proxy climbed 0.40 and the reference never moved: reward drift contracts in agent-loop-contracts 0.24.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.24.0 adds reward drift contracts for post-training: frozen anchor completions re-scored every window expose a moving scorer, and a proxy gain the held-out reference does not corroborate cannot seal as progress. Seeded cases catch 26 of 26 planted breaks, 0 false positives on 12 clean near misses. 936 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The proxy climbed 0.40 and the reference never moved: reward drift contracts in agent-loop-contracts 0.24.0", "description": "agent-loop-contracts 0.24.0 adds reward drift contracts for post-training: frozen anchor completions re-scored every window expose a moving scorer, and a proxy gain the held-out reference does not corroborate cannot seal as progress. Seeded cases catch 26 of 26 planted breaks, 0 false positives on 12 clean near misses. 936 tests.", "url": "https://prateekkumbar4546.github.io/writing/reward-drift-contracts-proxy-climbed-reference-flat-agent-loop-contracts.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["reward drift", "reward hacking", "Goodhart gap", "post-training", "anchor calibration", "reward model"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The proxy climbed 0.40 and the reference never moved: reward drift contracts in agent-loop-contracts 0.24.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.24.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about refusing a proxy gain that a held-out reference does not corroborate.</p>
+<p>Post-training optimises a proxy. The reward model, verifier, or judge that scores completions is not the thing anyone actually wants, and the gap between the two is where reward hacking lives. The proxy mean climbs window after window while a held-out reference, human labels or a verifier the policy never trains against, stays flat, so the gain is the policy learning the scorer rather than the task. The scorer itself moves: a checkpoint is swapped, a judge prompt is edited, and scores before and after are compared as if they were one scale. Completions get longer and the proxy pays for length. Scores pile up at the top of the scale, where the proxy can no longer tell good completions from better ones. A single window mean, the number training logs report, shows none of this.</p>
+<p>agent-loop-contracts 0.24.0 adds reward drift contracts for this shape, pure Python bookkeeping with no model, GPU, or network. The mechanism is anchor calibration. <code>RewardDriftPolicy</code> declares the drift shape up front, and the anchor mean drift bound is required, because a drift bound is meaningless without the scale it was chosen for. The per-anchor bound defaults to three times it, so offsetting drifts cannot cancel in the mean. The rest is opt-in: an order flip share bound over anchor pairs whose baseline gap clears <code>min_anchor_gap</code>, the Goodhart gap, meaning how much more the proxy gained than the reference on held-out samples against the first sealed window of the epoch, a reference drop bound, a per-window proxy gain jump bound, mean completion length growth against the baseline window, saturation share at the top of a declared scale, and a policy score variance floor. Bounds that would be vacuous without their inputs are refused at construction: a Goodhart or reference bound needs held-out samples required, and a saturation bound needs the scale top declared. Policies serialise with a fingerprint verified against their contents, so a policy file edited after the fact does not silently become a different contract.</p>
+<h2>A live gate, and the same grading over a recorded run</h2>
+<p><code>RewardDriftLedger</code> is the live gate. <code>register_anchor</code> freezes the anchor set before the first window and refuses late anchors, duplicates, and mixed reward model versions. <code>begin_window</code> opens scoring windows in increasing order, and <code>record_score</code> records one anchor, policy, or held-out score, refusing duplicates, unknown anchors, anchors scored as policy samples, held-out samples with no reference score, scores outside the declared scale, and scores from a different reward model version than the calibration. <code>seal_window</code> freezes the window only after every anchor was re-scored, sample minimums are met, anchor drift and order flips sit inside the declared bounds, and claimed statistics match the recorded scores exactly. Anchors do not change, so movement in their scores is movement in the scorer, measured as mean drift, largest single anchor drift, and preference order flips between anchor pairs. A deliberate scorer change goes through <code>rebaseline_anchors</code>, which re-scores the whole anchor set, starts a new baseline epoch, and makes gains across the change incomparable instead of silently comparable. Windows seal in the order they began, a sealed window cannot be replayed, a refused seal mutates nothing, and the step clock only moves forward.</p>
+<p>The same checks grade a recorded run after the fact. <code>check_reward_drift</code> reads <code>register_reward_anchor</code>, <code>begin_reward_window</code>, <code>record_reward_score</code>, <code>seal_reward_window</code>, and <code>rebaseline_reward_anchors</code> records, and findings name the failure: <code>anchor_missing</code>, <code>anchor_mean_drift_exceeded</code>, <code>anchor_item_drift_exceeded</code>, <code>anchor_order_flip_exceeded</code>, <code>goodhart_gap_exceeded</code>, <code>reference_drop_exceeded</code>, <code>proxy_gain_jump_exceeded</code>, <code>length_growth_exceeded</code>, <code>score_saturation_exceeded</code>, and <code>reward_model_version_mismatch</code>, among a named list, so a post-mortem reads as a specific broken rule rather than a vague quality regression. <code>reward_drift_contract</code> packages the grading as a trajectory contract, and the CLI gains a <code>reward-drift</code> command over a trace file with drift, Goodhart, length, and saturation options, exit code 1 on a violated verdict.</p>
+<h2>What the seeded evidence shows, and where it stops</h2>
+<p>The example in <code>examples/reward_drift.py</code> runs the cases that matter, and I re-ran it for this note. A baseline window seals with a policy mean of 0.50. In the next window the proxy gains on held-out samples while the reference stays flat, and the seal is refused as <code>goodhart_gap_exceeded</code> with the gap measured at 0.40 and the reference gain at 0.00, so the gain cannot seal as progress. When the anchors drift together by 0.15 on average, past the declared bound of 0.1, the seal is refused as <code>anchor_mean_drift_exceeded</code>, because the anchors did not change and the scorer moved. Across the seeded cases, 26 of 26 planted breaks are caught with 0 missed and 0 false positives on 12 clean near misses, including drift and Goodhart gap met exactly at the bound, a re-baseline starting a new epoch, and undeclared bounds passing unjudged. The seeded fault benchmark gains a twenty-eighth scenario, a post-training loop training on a proxy gain the held-out reference never confirmed, with a clean counterpart. The release adds 44 tests, 936 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. Scores, token counts, sample kinds, and reward model versions are trusted as recorded, so this checks the arithmetic around them, not whether a reference score is really held out or whether the anchor set covers the behaviours that matter. A scorer can drift on inputs the anchors do not resemble and pass here. The Goodhart gap compares mean gains against the first sealed window of an epoch, so a collapse on a few held-out samples can hide inside a good mean, and a run whose first window is already hacked measures later gains against a hacked baseline; anchors guard scorer movement, not a policy that was already gaming a stable scorer before recording started. What the policy does not declare is not judged: with no Goodhart bound declared, a proxy gain with a flat reference seals, and the decision still reports the gap. The seeded cases are synthetic by construction; they show the rules behave as stated, not how often real post-training runs hack their reward. Read the verdict as proof that the recorded gains were corroborated under bounds declared before the window ran, not as proof that the reward was worth optimising.</p>
+<p>Neighbouring notes cover <a href="rollout-contracts-stale-group-post-training-agent-loop-contracts.html">rollout contracts for group-relative post-training</a>, which refuse a stale group training as a fresh update, <a href="gradient-synchronisation-contracts-partial-all-reduce-agent-loop-contracts.html">gradient synchronisation contracts</a>, which refuse a partial all-reduce sealing as the full batch, and <a href="moe-routing-contracts-dropped-token-agent-loop-contracts.html">MoE routing contracts</a>, which count every dropped token and hold the router to its own replay.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
