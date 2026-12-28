@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrival order left 0.72 of the interactive tenant late: prefill and decode disaggregation KV transfer contracts in agent-loop-runtime 0.16.0</title>
+<meta name="description" content="agent-loop-runtime 0.16.0 adds prefill and decode disaggregation KV transfer contracts: four transfer policies priced on time to first token, deadline misses, and worst tenant miss over one shared link. In the seeded eval a bulk flood left the interactive tenant at 0.72 worst tenant miss under arrival order and 0.00 under the other three policies, while link saturation and a slow link passed no policy at all. 474 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/prefill-decode-disaggregation-kv-transfer-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Arrival order left 0.72 of the interactive tenant late: prefill and decode disaggregation KV transfer contracts in agent-loop-runtime 0.16.0">
+<meta property="og:description" content="agent-loop-runtime 0.16.0 adds prefill and decode disaggregation KV transfer contracts: four transfer policies priced on time to first token, deadline misses, and worst tenant miss over one shared link. In the seeded eval a bulk flood left the interactive tenant at 0.72 worst tenant miss under arrival order and 0.00 under the other three policies, while link saturation and a slow link passed no policy at all. 474 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/prefill-decode-disaggregation-kv-transfer-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Arrival order left 0.72 of the interactive tenant late: prefill and decode disaggregation KV transfer contracts in agent-loop-runtime 0.16.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.16.0 adds prefill and decode disaggregation KV transfer contracts: four transfer policies priced on time to first token, deadline misses, and worst tenant miss over one shared link. In the seeded eval a bulk flood left the interactive tenant at 0.72 worst tenant miss under arrival order and 0.00 under the other three policies, while link saturation and a slow link passed no policy at all. 474 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Arrival order left 0.72 of the interactive tenant late: prefill and decode disaggregation KV transfer contracts in agent-loop-runtime 0.16.0", "description": "agent-loop-runtime 0.16.0 adds prefill and decode disaggregation KV transfer contracts: four transfer policies priced on time to first token, deadline misses, and worst tenant miss over one shared link. In the seeded eval a bulk flood left the interactive tenant at 0.72 worst tenant miss under arrival order and 0.00 under the other three policies, while link saturation and a slow link passed no policy at all. 474 tests.", "url": "https://prateekkumbar4546.github.io/writing/prefill-decode-disaggregation-kv-transfer-agent-loop-runtime.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["prefill decode disaggregation", "KV cache transfer", "time to first token", "inference serving", "multi-tenant fairness", "transfer scheduling"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Arrival order left 0.72 of the interactive tenant late: prefill and decode disaggregation KV transfer contracts in agent-loop-runtime 0.16.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.16.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about what happens to time to first token when prefill and decode sit on different workers and the key-value state has to cross a shared link.</p>
+<p>Splitting prefill and decode onto different workers trades a compute problem for a data movement problem. The key-value state built during prefill has to cross an interconnect before decode can start, and that link is shared. A bulk request with a long prompt moves a large block of state, and every interactive request whose state is ready behind it waits for the whole block, because a transfer in flight is not preempted. Time to first token then fails on the link, while both worker pools look healthy in their own dashboards: prefill finished on time and decode was idle, waiting. Capacity, admission, prefix reuse, and batch fairness said whether sequences fit and which one runs next. None of them priced the crossing.</p>
+<p>agent-loop-runtime 0.16.0 adds prefill and decode disaggregation KV transfer contracts for this shape, pure Python accounting with no model, GPU, or network. The caller states a prefill rate, key-value bytes per prompt token, and a link bandwidth. <code>KVTransferPlanner</code> runs a stated model: prefill first come first served on one prefill engine, each prefill releasing one transfer onto one shared serial nonpreemptive link, and decode starting when both prefill and transfer are done. Layerwise overlap is a caller fraction that releases the transfer partway through prefill, as when early layers move while later layers still compute. Plans report per-request prefill, transfer wait, and time to first token, plus mean, p95, and maximum time to first token, deadline miss fraction over budgeted requests, slowdown against the same request alone on an empty system, link busy time and utilisation, and mean time to first token and miss fraction by tenant, so the tenant that paid for the queue is named rather than averaged away.</p>
+<h2>Four transfer policies, one link, and a break-even against recomputing</h2>
+<p><code>fcfs</code> moves state in the order transfers become ready; nobody is overtaken, and one bulk transfer at the head of the queue delays every interactive transfer behind it. <code>smallest</code> moves the fewest key-value bytes first; mean time to first token drops, and a large transfer under a steady stream of small ones waits until the stream ends, deadline or not. <code>deadline</code> moves the earliest stated time to first token deadline first, with unbudgeted requests last; it protects the requests that named a budget and charges the wait to the ones that did not, or named a loose one. <code>fair_share</code> moves state for the tenant that has moved the fewest bytes so far; one tenant flooding the link with bulk prompts cannot hold it, and the honest cost is that a tenant sending many tiny requests keeps a low byte count and can stay ahead of another tenant large urgent transfer. The link is work conserving and never idles waiting for a future small or urgent transfer, so a policy only orders transfers that are already ready. Two prices sit next to the policies. <code>break_even_prompt_tokens</code> prices the alternative to moving state at all, recomputing the prompt on the decode worker at a caller rate, and returns <code>None</code> when one mode is cheaper at every positive length, so transfer never pays on this link is a stated answer rather than a tuning problem. <code>link_load_ratio</code> states offered transfer work over a window; above 1 the queue grows without bound in that window and no ordering policy fixes it. <code>KVTransferContract</code> bounds mean and p95 time to first token, deadline miss fraction, and mean slowdown, names every bound that broke, and rejects an empty contract and a slowdown bound below 1. Policy choice keeps the candidates passing the contract, picks the lowest mean time to first token, and returns no policy at all when none pass, with every candidate scored, so a failing field is reported instead of a least-bad winner being crowned.</p>
+<h2>What the worked example and seeded evidence show, including where every policy loses</h2>
+<p>I re-ran the example and the seeded eval for this note. The example queues six bulk prompts of 8,000 tokens ahead of twelve interactive prompts of 500 tokens, under a contract of at most 2.0 seconds mean time to first token and at most 0.01 deadline miss fraction. Arrival order gave 2.487 seconds mean time to first token, a 0.500 deadline miss fraction, and 2.289 seconds mean time to first token for the interactive tenant, and failed the contract. Smallest-first, deadline, and fair share each gave 1.321 seconds, zero misses, and 0.420 seconds for the interactive tenant, all passed, and the contract chose smallest. The break-even prompt length, transfer against recompute, was 980 tokens. On a slow link a lone request still took 4.041 seconds time to first token at slowdown 1.00, because nothing was queueing and the link itself was the cost, and recompute was the cheaper mode at 4,000 tokens. The seeded eval (seed 42, 10 scenarios per family, same contract) separates the shapes. In the balanced mix family all four policies passed every scenario at 0.113 seconds mean time to first token, so the contract is not simply refusing everything. In the bulk flood family, arrival order gave 2.420 seconds mean time to first token, a 0.478 miss fraction, and 0.72 worst tenant miss, and passed no scenario, while the other three policies cleared the miss fraction and the worst tenant miss to 0.00 and passed every scenario, smallest at 1.276 seconds mean and deadline and fair share at 1.290. In the deadline mix family, small loose budget transfers queued ahead of a large tight budget transfer: smallest-first had the best mean time to first token, 1.294 seconds, with a 0.031 miss fraction, and failed, while only deadline ordering passed, at the worst mean on the page, 1.842 seconds, with zero misses. The dashboard number and the missed budget were the same policy. Fair share has its own harm case: in the fair share harm family it passed 0.80 of scenarios with a 0.009 miss fraction and 0.18 worst tenant miss, while deadline ordering passed every scenario and arrival order and smallest-first passed none.</p>
+<p>The negative results matter as much, and there are two. In the link saturation family every policy failed every scenario: miss fraction 0.970 under arrival order, deadline, and fair share and 0.802 under smallest-first, worst tenant miss 0.99 under all four, and the contract returned no policy at all. When offered transfer work exceeds what the link can move, ordering only chooses who misses. In the slow link family the miss fraction was 1.000 under every policy and the break-even prompt length fell to 52 tokens, which is the planner stating that on that link almost every prompt is cheaper to recompute on the decode worker than to move. Refusing every candidate is the correct answer in both families, not a tuning problem. The release adds 26 tests in the new module, 474 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. This is accounting, not serving. One prefill engine and one link, both serial and nonpreemptive; real deployments shard both, and sharding changes who waits, though not the total bytes. Bytes per token and both rates are caller constants; attention cost growth, compression, sparsity, and prefix reuse shortening the state are not modelled. Decode capacity is not modelled, so a plan can meet its time to first token contract and still have nowhere to decode. Deadlines are caller labels, and a request that understates its budget buys priority under <code>deadline</code>; nothing here audits the honesty of the label. Overlap hides transfer time behind prefill only when the link is free; under a queued link it just joins the queue earlier. The workloads here are constructed shapes and seeded scenarios, not a serving trace, and nothing ran on a GPU. Read the verdict as a statement about transfer policies under one stated model and as a deployment gate: which policy bounds the worst tenant miss, what it costs in mean time to first token, where recomputing beats moving state, and where the honest answer is that no ordering fixes the link.</p>
+<p>Neighbouring notes cover <a href="continuous-batching-admission-fairness-starvation-agent-loop-runtime.html">continuous batching admission fairness contracts</a>, which price which waiting request gets the next free slot, <a href="chunked-prefill-scheduling-latency-contracts-agent-loop-runtime.html">chunked prefill scheduling and latency contracts</a>, which price how prefill shares steps with decode on one worker, <a href="prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">prefix KV cache reuse safety contracts</a>, which ask whether a cache hit was allowed, and <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a>, which prices how many sequences fit.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
