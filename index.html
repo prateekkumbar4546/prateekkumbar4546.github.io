@@ -226,6 +226,8 @@ footer{border-top:1px solid var(--line)}
     <p class="sub">Notes from building the projects above, with the limits stated next to the results. <a href="writing/">All writing</a>.</p>
     <ul class="projects">
       <li class="project">
+        <h3><a href="writing/prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">The hit rate was 0.992 and 1,680 blocks crossed tenants: prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0</a></h3>
+        <p>agent-loop-runtime 0.14.0 adds prefix KV cache reuse safety contracts: four block identity policies priced against cross-tenant, stale, and expired reuse. In the seeded eval, naive identity reused 0.992 with 1,680 cross-tenant fault blocks per scenario, versioned identity kept 0.963 with zero faults, and blanket tenant isolation fell to 0.933. 421 tests. December 28, 2026.</p>
         <h3><a href="writing/moe-routing-contracts-dropped-token-agent-loop-contracts.html">The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0</a></h3>
         <p>agent-loop-contracts 0.22.0 adds MoE routing contracts: expert capacity from the capacity factor, exact accepted and dropped accounting, load balance bounds including a dead expert check, and router determinism under replay. Seeded cases catch 19 planted breaks, 0 false positives on 11 clean near misses. 861 tests. December 28, 2026.</p>
         <h3><a href="writing/speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html">The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0</a></h3>

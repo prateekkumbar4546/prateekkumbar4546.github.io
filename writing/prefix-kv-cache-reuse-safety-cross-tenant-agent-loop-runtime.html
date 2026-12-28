@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hit rate was 0.992 and 1,680 blocks crossed tenants: prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0</title>
+<meta name="description" content="agent-loop-runtime 0.14.0 adds prefix KV cache reuse safety contracts: four block identity policies priced against cross-tenant, stale, and expired reuse. In the seeded eval, naive identity reused 0.992 with 1,680 cross-tenant fault blocks per scenario, versioned identity kept 0.963 with zero faults, and blanket tenant isolation fell to 0.933. 421 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The hit rate was 0.992 and 1,680 blocks crossed tenants: prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0">
+<meta property="og:description" content="agent-loop-runtime 0.14.0 adds prefix KV cache reuse safety contracts: four block identity policies priced against cross-tenant, stale, and expired reuse. In the seeded eval, naive identity reused 0.992 with 1,680 cross-tenant fault blocks per scenario, versioned identity kept 0.963 with zero faults, and blanket tenant isolation fell to 0.933. 421 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The hit rate was 0.992 and 1,680 blocks crossed tenants: prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.14.0 adds prefix KV cache reuse safety contracts: four block identity policies priced against cross-tenant, stale, and expired reuse. In the seeded eval, naive identity reused 0.992 with 1,680 cross-tenant fault blocks per scenario, versioned identity kept 0.963 with zero faults, and blanket tenant isolation fell to 0.933. 421 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The hit rate was 0.992 and 1,680 blocks crossed tenants: prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0", "description": "agent-loop-runtime 0.14.0 adds prefix KV cache reuse safety contracts: four block identity policies priced against cross-tenant, stale, and expired reuse. In the seeded eval, naive identity reused 0.992 with 1,680 cross-tenant fault blocks per scenario, versioned identity kept 0.963 with zero faults, and blanket tenant isolation fell to 0.933. 421 tests.", "url": "https://prateekkumbar4546.github.io/writing/prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["prefix KV cache", "cache reuse safety", "multi-tenant serving", "cross-tenant leakage", "stale cache", "block identity"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The hit rate was 0.992 and 1,680 blocks crossed tenants: prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.14.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about asking whether a cache hit was allowed, not only how often hits happen.</p>
+<p>Prefix reuse is usually reported as a rate: how much of each prompt was served from key-value state a previous request already computed. That number cannot tell a good hit from a bad one. In a shared serving cache, a private segment stored under a slot name another tenant also uses can be served across the tenant boundary. A segment whose content was revised can keep serving the old state under the same slot name. A block kept past its stated lifetime can be reused long after the caller meant it to expire. Each of those reads as a hit in a hit-rate dashboard, which is exactly why they survive review: the metric that would expose them is the one they inflate.</p>
+<p>agent-loop-runtime 0.14.0 adds prefix KV cache reuse safety contracts for this shape, pure Python accounting with no model, GPU, or network. Each request is described as ordered segments, and a segment carries a slot key, a token count, a public or private scope, and a content version that changes when the underlying content changes. <code>PrefixReusePlanner</code> simulates a block cache where reuse is block aligned and segment aligned, so a segment tail that does not fill a block is always computed, reuse is a contiguous prefix that ends at the first non-reusable block, computed blocks are admitted, and eviction is least recently used with evictions attributed to the tenant that wrote the evicted block. Block age runs from the write and reuse does not refresh it, so a popular stale block stays stale instead of renewing itself by being served.</p>
+<h2>Four identity policies, one simulation, faults counted by kind</h2>
+<p>The variable under test is block identity: what makes a cached block the same block as the one a new request needs. <code>naive</code> identifies a block by slot key and block index only, so it gets the most reuse and every fault the workload contains. <code>tenant</code> adds the tenant to the identity, which stops private segments crossing tenants but still serves stale state after a version bump, and stops public segments being shared at all. <code>versioned</code> adds the content version, scopes private segments to their tenant, and lets public segments share across tenants, which removes stale and cross-tenant reuse but does not check expiry. <code>guarded</code> adds a caller time-to-live, where a block older than the limit is a miss, is removed, and is counted as an expiration. Fault blocks split into cross-tenant, stale, and expired counters, and one reused block can carry several kinds at once, so the per-kind counters can sum to more than the distinct fault count. <code>PrefixReuseContract</code> bounds fault blocks, reuse rate, and evictions per requested block, names every bound that broke, and rejects an empty contract. Policy choice keeps the candidates passing the contract, picks the highest reuse rate, and returns no policy at all when none pass, with every candidate scored, so a failing field is reported instead of a least-bad winner being crowned.</p>
+<h2>What the seeded evidence shows, including where every policy loses</h2>
+<p>I re-ran the example and the seeded eval for this note. In the example, eight tenants share a public system segment and each uses the same private slot name for its own account segment across 120 requests. Naive identity reused 0.992 with 1,680 fault blocks and failed a contract of zero fault blocks and at least 0.40 reuse. Blanket tenant isolation was safe at 0.933. Versioned and guarded identity were safe at 0.972, and the contract chose versioned. The seeded eval (seed 42, 10 scenarios per family, same contract, one fault kind isolated per family) tells the same story with sharper edges. Where tenants shared a private slot name, naive reuse was 0.992 with a mean of 1,680 cross-tenant fault blocks per scenario, versioned kept 0.963 with zero faults, and blanket isolation fell to 0.933, so scoping only the private part kept most of the reuse that blanket isolation gave up. A mid-window version bump left both naive and tenant identity serving a mean of 1,920 stale blocks per scenario at 0.992 and 0.967 reuse, while versioned and guarded served none at 0.983: tenant isolation alone does not fix staleness. The negative results matter as much. When request gaps were wider than the block lifetime, guarded reuse fell to 0.000 and no policy passed, against a mean of 1,404 expired fault blocks per scenario for every unguarded policy, so the safe setting and the useful setting were different settings and the contract said so. Rotating prefixes through a cache too small to hold them faulted nobody, reused 0.000 under every policy, and passed nothing. The release adds 28 tests in the new module, 421 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. This is accounting, not serving: segment keys, scopes, versions, token counts, and timestamps are trusted as described, so the planner cannot tell whether a segment marked public really is safe to share, or whether a version actually changed when the content did. Reuse is more conservative than a tokenizer-level cache, since only whole blocks inside one segment count, so real reuse can be higher than the plan and never lower for that reason. Eviction is least recently used over blocks with capacity in blocks, which is one stated policy, not a claim about any particular server. Nothing ran on a GPU, and no latency or cost number here is a measurement. Read the verdict as a statement about identity rules under a declared workload: which faults a policy permits, and what reuse it keeps once those faults are refused.</p>
+<p>Neighbouring notes cover <a href="prompt-prefix-cache-planning-kv-reuse-agent-loop-runtime.html">prompt prefix cache planning</a>, which prices how much reuse an ordering gets, <a href="kv-prefix-cache-fairness-contracts-agent-loop-contracts.html">KV prefix cache fairness contracts</a>, which stop one tenant taxing every other tenant through a shared cache, and <a href="kv-cache-preemption-recovery-contracts-agent-loop-runtime.html">KV cache preemption recovery contracts</a>, which price bringing an evicted sequence back.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
