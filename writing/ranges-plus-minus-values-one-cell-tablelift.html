@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One cell arrived as four columns: ranges and plus-minus values in TableLift</title>
+<meta name="description" content="TableLift now keeps ranges and plus-minus values whole: 10 - 15 %, $100 - $200, and 100 plus-minus 5 stay one cell instead of splitting into empty columns or losing the second endpoint. On synthetic slices, ranges went from mean cell F1 0.4200 and 0 of 17 tables exact, with seven documents returning no table, to 1.0000 and 17 of 17 exact. Plus-minus values went from 0.6304 and 0 of 18 exact to 1.0000 and 18 of 18 exact. Guards unchanged. 211 of 211 end-to-end checks.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/ranges-plus-minus-values-one-cell-tablelift.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="One cell arrived as four columns: ranges and plus-minus values in TableLift">
+<meta property="og:description" content="TableLift now keeps ranges and plus-minus values whole: 10 - 15 %, $100 - $200, and 100 plus-minus 5 stay one cell instead of splitting into empty columns or losing the second endpoint. On synthetic slices, ranges went from mean cell F1 0.4200 and 0 of 17 tables exact, with seven documents returning no table, to 1.0000 and 17 of 17 exact. Plus-minus values went from 0.6304 and 0 of 18 exact to 1.0000 and 18 of 18 exact. Guards unchanged. 211 of 211 end-to-end checks.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/ranges-plus-minus-values-one-cell-tablelift.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One cell arrived as four columns: ranges and plus-minus values in TableLift">
+<meta name="twitter:description" content="TableLift now keeps ranges and plus-minus values whole: 10 - 15 %, $100 - $200, and 100 plus-minus 5 stay one cell instead of splitting into empty columns or losing the second endpoint. On synthetic slices, ranges went from mean cell F1 0.4200 and 0 of 17 tables exact, with seven documents returning no table, to 1.0000 and 17 of 17 exact. Plus-minus values went from 0.6304 and 0 of 18 exact to 1.0000 and 18 of 18 exact. Guards unchanged. 211 of 211 end-to-end checks.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "One cell arrived as four columns: ranges and plus-minus values in TableLift", "description": "TableLift now keeps ranges and plus-minus values whole: 10 - 15 %, $100 - $200, and 100 plus-minus 5 stay one cell instead of splitting into empty columns or losing the second endpoint. On synthetic slices, ranges went from mean cell F1 0.4200 and 0 of 17 tables exact, with seven documents returning no table, to 1.0000 and 17 of 17 exact. Plus-minus values went from 0.6304 and 0 of 18 exact to 1.0000 and 18 of 18 exact. Guards unchanged. 211 of 211 end-to-end checks.", "url": "https://prateekkumbar4546.github.io/writing/ranges-plus-minus-values-one-cell-tablelift.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["PDF table extraction", "TableLift", "document AI", "spreadsheet conversion", "benchmarks"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One cell arrived as four columns: ranges and plus-minus values in TableLift</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/tablelift">TableLift</a>, a PDF table to Excel converter. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this note is about two values that look like three columns to a layout reader.</p>
+<p>A range is one fact written as two endpoints: <code>10 - 15 %</code>, <code>$100 - $200</code>, <code>Jan 12, 2026 - Jan 20, 2026</code>. A value with a tolerance is the same shape: <code>100 ± 5</code>, <code>10.5 ± 0.3</code>, <code>10 ± 2 %</code>, <code>100 +/- 5</code>. In a borderless table, the aligned gaps around the separator are exactly what column inference looks for, so one cell arrived in two, three, or four columns under one header and empty ones beside it. In the final column the failure was worse: the second endpoint ran past the inferred table edge, and the whole table was rejected or the range came back cut in half. Nothing in the output said a value had been split. The spreadsheet just had extra empty columns and half a fact.</p>
+<h2>Two typed endpoints are the evidence</h2>
+<p>The repair treats a separator flanked by two typed values as the same evidence a single typed value gives. For a range, both endpoints must be typed values of the same kind, dates with dates and values with values, so a dash inside a description is never read as a range. For a plus-minus value, both sides must type as numbers, amounts, or percentages, so a tolerance written in words is never read as a value. Split columns are rejoined only when the first header is the only labelled one and at least two rows join into that shape, which keeps a labelled pair of bound columns, and a labelled mean and error pair, as two columns. A tolerance on its own, <code>± 5 %</code>, closing a row under a short header also comes back whole.</p>
+<p>Both stay text in the workbook. That is deliberate: a range and a tolerance are two values, not one number, and typing either as a single number would invent a value the document never stated. The cell text is preserved exactly, so the reader sees what the PDF said.</p>
+<h2>What the synthetic slices show, and where they stop</h2>
+<p>Each fix was measured on its own synthetic slice with known ground truth, scored by cell-level F1 and exact tables. The ranges slice has 17 documents: percent, number, money, full date, ISO date, day and month, year-end, to, year, and negative percent ranges in the final column, money and ISO ranges in a middle column, one empty range cell, a four-column table, and booktabs rules, plus guards for a plain table, a ruled range table, a middle-column range, an unspaced range, a labelled pair of bound columns, an unlabelled negative column, a clipped description column, and a prose page. Before the fix it scored mean cell F1 0.4200 with 0 of 17 tables exact, and seven of the 17 documents returned no table at all. After it, all 17 return their tables clean: mean cell F1 1.0000, 17 of 17 tables exact, every guard unchanged.</p>
+<p>The plus-minus slice has 18 documents: plain, decimal, percent, money, currency-code, ascii, grouped, and empty-cell values with a tolerance in a middle column, a four-column table, plain, percent, decimal, and currency-code values and a tolerance on its own in the final column, and booktabs rules, plus guards for a plain table, a ruled table, an unspaced value, a labelled mean and error pair, unlabelled tolerance and plain columns, a clipped description column, and a prose page. Before the fix it scored mean cell F1 0.6304 with 0 of 18 tables exact. After it, all 18 return their tables clean: mean cell F1 1.0000, 18 of 18 tables exact, every guard unchanged. Re-running the earlier slices still gives mean cell F1 1.0000 on each, and the project reports 211 of 211 end-to-end checks passing.</p>
+<p>The limits are stated plainly. These slices are synthetic with fictional data; they locate failure modes and do not estimate accuracy on real documents. A range whose endpoints are not typed values, such as a time range or a word range, and a range split under a labelled second header keep the old behaviour. A value with a unit after the tolerance, <code>10.5 ± 0.3 kg</code>, keeps the unit in a column of its own. A value in scientific notation and a tolerance in words keep the old behaviour, and an unlabelled tolerance column written with spaces around the sign merges into the value column with its text preserved. TableLift is working locally and not yet deployed, so there is no hosted demo to try; the code and the benchmark slices are in the repository.</p>
+<p>A neighbouring note covers <a href="borderless-tables-without-inventing-columns.html">borderless tables without inventing columns in prose</a>, the gate that keeps number-heavy paragraphs from being sliced into fake tables. This one is the other side of that discipline: when the gaps inside one value look like column boundaries, the typed endpoints, not the gaps, decide.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/tablelift">github.com/prateekkumbar4546/tablelift</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
