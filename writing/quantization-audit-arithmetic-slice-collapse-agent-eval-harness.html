@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The headline held and arithmetic dropped 0.300: quantization audit in agent-eval-harness 0.20.0</title>
+<meta name="description" content="agent-eval-harness 0.20.0 adds a quantization audit: items paired across reference and quantized checkpoints, quality drop judged on the headline and inside every slice, and the benefit proven before acceptable is reachable. Constructed example: one checkpoint twice as fast and half the size clears over 600 items, one faster still drops 0.300 on its arithmetic slice while the headline reads 0.062, and one neither faster nor meaningfully smaller reads no benefit. Seeded faults 94 of 94 caught. 628 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The headline held and arithmetic dropped 0.300: quantization audit in agent-eval-harness 0.20.0">
+<meta property="og:description" content="agent-eval-harness 0.20.0 adds a quantization audit: items paired across reference and quantized checkpoints, quality drop judged on the headline and inside every slice, and the benefit proven before acceptable is reachable. Constructed example: one checkpoint twice as fast and half the size clears over 600 items, one faster still drops 0.300 on its arithmetic slice while the headline reads 0.062, and one neither faster nor meaningfully smaller reads no benefit. Seeded faults 94 of 94 caught. 628 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The headline held and arithmetic dropped 0.300: quantization audit in agent-eval-harness 0.20.0">
+<meta name="twitter:description" content="agent-eval-harness 0.20.0 adds a quantization audit: items paired across reference and quantized checkpoints, quality drop judged on the headline and inside every slice, and the benefit proven before acceptable is reachable. Constructed example: one checkpoint twice as fast and half the size clears over 600 items, one faster still drops 0.300 on its arithmetic slice while the headline reads 0.062, and one neither faster nor meaningfully smaller reads no benefit. Seeded faults 94 of 94 caught. 628 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The headline held and arithmetic dropped 0.300: quantization audit in agent-eval-harness 0.20.0", "description": "agent-eval-harness 0.20.0 adds a quantization audit: items paired across reference and quantized checkpoints, quality drop judged on the headline and inside every slice, and the benefit proven before acceptable is reachable. Constructed example: one checkpoint twice as fast and half the size clears over 600 items, one faster still drops 0.300 on its arithmetic slice while the headline reads 0.062, and one neither faster nor meaningfully smaller reads no benefit. Seeded faults 94 of 94 caught. 628 tests.", "url": "https://prateekkumbar4546.github.io/writing/quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evaluation", "quantization", "LLM inference", "paired comparison", "slice regression", "LLM evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The headline held and arithmetic dropped 0.300: quantization audit in agent-eval-harness 0.20.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.20.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about pricing a quantized checkpoint on both sides of the trade, the quality it may have lost and the benefit it claims to buy.</p>
+<p>A quantized checkpoint is usually sold on a speedup and a size, with quality waved through as roughly unchanged. Roughly hides three failure shapes. The headline pass rate holds while one slice collapses, because quantization error is not spread evenly over tasks and steady chat items can average away broken arithmetic. The pass rate holds while outputs churn underneath it, which matters the moment an exact-format parser reads them. And the benefit itself can be imaginary: a smaller file that runs no faster on the target hardware, carrying quantization risk for no return.</p>
+<p>agent-eval-harness 0.20.0 adds a quantization audit built on pairing. Each <code>QuantizedProbe</code> records pass or fail on the reference and quantized checkpoints, a slice label, per-item latencies on both sides, and optionally whether the outputs matched. <code>audit_quantization</code> reports the paired quality drop with a Newcombe interval on the headline and inside every slice, discordant items split by direction with an exact McNemar p-value, median and geometric mean speedup with the faster share and its interval, p95 latencies, checkpoint size saving, and the output flip rate when it was measured. <code>quantization_markdown</code> renders the audit for a pull request.</p>
+<h2>Acceptable has to be earned on both sides</h2>
+<p>The verdict is <code>acceptable</code> only when the drop interval upper bound clears the tolerance, 0.02 by default overall and 0.05 per slice, on at least 100 items over at least two slices with no thin slice, and at least one benefit is proven: a median speedup of at least 1.10x with the quantized side faster on a clear majority of items, or a size saving of at least 0.25. It reads <code>degraded</code> when a headline or slice drop, or the output flip rate, is proven past tolerance. It reads <code>no_benefit</code> when neither benefit is proven, however clean quality looks. Everything in between reads <code>unknown</code>, so thirty clean pairs, one slice, a thin slice, and heavy two-way churn all refuse an acceptable verdict. <code>pairs_needed_for_drop_tolerance</code> states the planning floor before the eval budget is spent: ruling out a quality drop above 0.02 at 95 percent confidence takes 189 items even when every item passes on both checkpoints.</p>
+<p>Those refusals are seeded faults, not just prose: a slice collapse hidden by a steady headline, a checkpoint neither faster nor smaller, thirty clean pairs presented as a proven safe quantization, a pass rate held while every output changed, and a steady faster checkpoint as a false positive guard. The benchmark grows to 94 faults, 94 of 94 caught.</p>
+<h2>What the constructed evidence shows, and where it stops</h2>
+<p>The bundled example works three constructed checkpoints. The first is twice as fast and half the size with quality intact over 600 items: acceptable, with a drop interval from -0.017 to 0.017 clearing the 0.02 tolerance. The second is faster still, and that is the trap: its arithmetic slice drops 0.300 while the headline drop reads only 0.062, so the verdict is degraded even though a headline-only check at a loose tolerance could wave it through. The third keeps quality intact and is neither faster nor meaningfully smaller: no benefit, because there is nothing on the other side of the trade to justify the risk. Speed ranks the second checkpoint first. The audit does not. The release ships with 628 tests.</p>
+<p>The limits are stated plainly. The numbers are constructed and nothing ran or quantized a model, so the counts describe the decision rule, not any real checkpoint. The audit judges the probes it is given: latencies only mean something when both sides ran on the same hardware with the same serving settings, slice labels are chosen by whoever builds the suite, and a slice nobody thought to label can still collapse unseen. Output match is optional, so without it the flip rate is unmeasured rather than zero, and a held pass rate says nothing about churn. The tolerances and benefit thresholds are defaults, not laws: 0.02 overall, 0.05 per slice, 1.10x median speedup, 0.25 size saving. A team that cares more about one slice should tighten that slice, not argue with the verdict. Correlated items from one source make the intervals read narrower than the evidence deserves. An acceptable verdict means the drop was bounded at the stated tolerances on the slices supplied and a benefit was proven on the measurements supplied. It does not mean the checkpoint is safe on traffic the suite never showed it.</p>
+<p>Neighbouring notes cover <a href="contamination-audit-verbatim-score-collapses-paraphrase-agent-eval-harness.html">the contamination audit</a>, which asks whether a score is solving the item or remembering it, and <a href="batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html">the batch invariance audit</a>, where a flat pass rate hid rewritten outputs under production batching. This release asks what a smaller, faster checkpoint actually cost, slice by slice, and whether the speed was real.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
