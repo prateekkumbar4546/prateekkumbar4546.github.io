@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0</title>
+<meta name="description" content="agent-eval-harness 0.21.0 adds a speculative decoding audit: greedy output divergence against target-only judged with an interval, quality drop paired overall and per slice, and the speedup proven slice by slice before lossless and faster is reachable. Constructed example: one setup matches on all 600 items at 1.818x median speedup, one faster still at 2.222x diverges on 0.080 of outputs under an identical pass rate, and one holds a 2.000x headline while its code slice runs at 0.833x. Seeded faults 99 of 99 caught. 650 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0">
+<meta property="og:description" content="agent-eval-harness 0.21.0 adds a speculative decoding audit: greedy output divergence against target-only judged with an interval, quality drop paired overall and per slice, and the speedup proven slice by slice before lossless and faster is reachable. Constructed example: one setup matches on all 600 items at 1.818x median speedup, one faster still at 2.222x diverges on 0.080 of outputs under an identical pass rate, and one holds a 2.000x headline while its code slice runs at 0.833x. Seeded faults 99 of 99 caught. 650 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0">
+<meta name="twitter:description" content="agent-eval-harness 0.21.0 adds a speculative decoding audit: greedy output divergence against target-only judged with an interval, quality drop paired overall and per slice, and the speedup proven slice by slice before lossless and faster is reachable. Constructed example: one setup matches on all 600 items at 1.818x median speedup, one faster still at 2.222x diverges on 0.080 of outputs under an identical pass rate, and one holds a 2.000x headline while its code slice runs at 0.833x. Seeded faults 99 of 99 caught. 650 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0", "description": "agent-eval-harness 0.21.0 adds a speculative decoding audit: greedy output divergence against target-only judged with an interval, quality drop paired overall and per slice, and the speedup proven slice by slice before lossless and faster is reachable. Constructed example: one setup matches on all 600 items at 1.818x median speedup, one faster still at 2.222x diverges on 0.080 of outputs under an identical pass rate, and one holds a 2.000x headline while its code slice runs at 0.833x. Seeded faults 99 of 99 caught. 650 tests.", "url": "https://prateekkumbar4546.github.io/writing/speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evaluation", "speculative decoding", "LLM inference", "draft model", "acceptance rate", "LLM evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.21.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about judging the two halves of the speculative decoding claim separately: that it changes nothing, and that it is faster.</p>
+<p>Speculative decoding is sold as a free speedup. A small draft model proposes tokens, the target model verifies them, and the acceptance rule preserves the target distribution, so quality is supposed to be untouched by construction. In exact arithmetic with a correct implementation that holds. A wrong acceptance ratio, a dropped or duplicated bonus token, draft state surviving a rejection, or a tree mask error breaks it quietly, and the pass rate is the last place it shows, because a changed output can still pass. The second half of the claim fails differently: high draft acceptance does not imply a speedup once draft cost and rejected tokens are paid for, and a headline speedup built on easy traffic can hide a slice that runs slower with the draft than without it.</p>
+<p>agent-eval-harness 0.21.0 adds a speculative decoding audit built on pairing and on greedy decoding, where speculative output should match target-only output item for item. Each <code>SpeculativeProbe</code> records pass or fail target-only and speculative, a slice label, per-item latencies on both sides, draft tokens proposed and accepted, verification steps, output tokens, and optionally exact output match. Telemetry that cannot be true is refused at the door: accepted cannot exceed proposed, and output tokens cannot exceed accepted plus verification steps, since each step emits at most the accepted tokens plus one bonus or correction token. <code>audit_speculative</code> reports the greedy divergence rate with a Wilson interval, the paired quality drop with a Newcombe interval on the headline and per slice, discordant items with an exact McNemar p-value, draft acceptance, tokens per verification step, wasted draft tokens per output token, and median and geometric mean speedup with the faster share and its interval. <code>speculative_markdown</code> renders the audit for a pull request.</p>
+<h2>Lossless and faster has to be earned on both halves</h2>
+<p>The verdict is <code>lossless_and_faster</code> only when divergence was measured on every item and its interval upper bound clears the tolerance, 0.01 by default, the quality drop clears overall and per slice, no slice is slower, and the speedup is proven on at least 100 items over at least two slices. It reads <code>diverged</code> when divergence or a quality drop is proven past tolerance, <code>no_benefit</code> when the speedup is not proven however strong acceptance looks, <code>mixed</code> when the headline speedup holds but a slice is proven slower under speculation, and <code>unknown</code> in between, so thirty matching items and unmeasured output match both refuse a lossless verdict. <code>pairs_needed_for_divergence_tolerance</code> states the planning floor before the eval budget is spent: ruling out a 0.01 divergence rate at 95 percent confidence takes 381 items even when every output matches.</p>
+<p>One number in most speculative reports is routinely misread. Accepted over proposed is not the per-token acceptance probability, because a draft truncates at its first rejection: at draft length four and a per-token probability of 0.75, the raw rate reads about 0.51. The summary therefore also reports the implied per-token probability solved from accepted tokens per verification step, and the planning helpers take that probability. <code>expected_tokens_per_step</code> models tokens per step under independent acceptance, and <code>best_draft_length</code> prices draft length against the draft to target step cost ratio, including zero, do not speculate, when the draft cannot pay for itself. At a per-token acceptance of 0.75 and a draft step costing 0.05 of a target step, the modelled best draft length is 7 for a 2.67x speedup. At a cost ratio of 1.0 the answer is 0.</p>
+<p>Those refusals are seeded faults, not just prose: speculative outputs diverging under a steady pass rate, thirty matching items presented as proof of losslessness, high acceptance with no speedup called a benefit, a slower code slice hidden by chat traffic, and a steady lossless faster setup as a false positive guard. The benchmark grows to 99 faults, 99 of 99 caught.</p>
+<h2>What the constructed evidence shows, and where it stops</h2>
+<p>The bundled example works three constructed setups against the same target. The first matches target-only output on all 600 items, divergence 0.000 with interval upper bound 0.006 against the 0.01 tolerance, at 1.818x median speedup, 3.60 tokens per verification step, and an implied per-token acceptance probability of 0.888 against a raw acceptance rate of 0.750: lossless and faster. The second is faster still at 2.222x with an identical pass rate of 0.920 on both sides, and that is the trap: 0.080 of its greedy outputs differ from target-only, interval 0.061 to 0.104, so the verdict is diverged even though every score-based check reads clean. The third holds a 2.000x headline speedup on chat traffic while its code slice accepts 0.200 of draft tokens and runs at 0.833x, slower than target-only: mixed, which is a routing decision, route code around the draft or shorten the draft for it, not a win. Speed ranks the second setup first. The audit does not. The release ships with 650 tests.</p>
+<p>The limits are stated plainly. The numbers are constructed and nothing ran a model or drafted a token, so the counts describe the decision rule, not any real draft and target pair. Greedy divergence is a sharp test for implementation bugs, but it says nothing direct about sampled decoding, where the claim is distributional and needs a different, larger test. The audit judges the probes it is given: latencies only mean something when both sides ran on the same hardware with the same serving settings and batching, slice labels are chosen by whoever builds the suite, and a slice nobody thought to label can still diverge or slow down unseen. Output match is optional in the probe, but a lossless verdict is not reachable without it measured on every item, so unmeasured reads unknown rather than zero. The planning helpers assume independent per-token acceptance and a constant draft to target cost ratio, both simplifications: acceptance is correlated within a response, and draft cost grows with context. The tolerances are defaults, not laws: 0.01 divergence, the quality drop bounds, 100 items, two slices. Correlated items from one source make the intervals read narrower than the evidence deserves. A lossless and faster verdict means divergence was bounded at the stated tolerance on the items supplied and the speedup was proven on the measurements supplied, slice by slice. It does not mean the implementation is correct on traffic the suite never showed it.</p>
+<p>Neighbouring notes cover <a href="quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html">the quantization audit</a>, which prices a smaller checkpoint slice by slice, and <a href="batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html">the batch invariance audit</a>, where a flat pass rate hid rewritten outputs under production batching. This release asks whether a draft model that is supposed to change nothing actually changed nothing, and whether the speed survived the slices.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
