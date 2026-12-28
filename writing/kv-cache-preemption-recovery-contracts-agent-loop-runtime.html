@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evicted, then evicted again: KV cache preemption recovery contracts in agent-loop-runtime 0.12.0</title>
+<meta name="description" content="agent-loop-runtime 0.12.0 adds KV cache preemption recovery contracts: recompute versus swap priced per victim, a break-even context length, and an anti-thrash resume guard. In the seeded eval, cheapest refused swap on a slow link at 3.200s makespan against 20.935s, and the guard lifted contract pass from 0.00 to 1.00 in the thrash family. 364 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/kv-cache-preemption-recovery-contracts-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Evicted, then evicted again: KV cache preemption recovery contracts in agent-loop-runtime 0.12.0">
+<meta property="og:description" content="agent-loop-runtime 0.12.0 adds KV cache preemption recovery contracts: recompute versus swap priced per victim, a break-even context length, and an anti-thrash resume guard. In the seeded eval, cheapest refused swap on a slow link at 3.200s makespan against 20.935s, and the guard lifted contract pass from 0.00 to 1.00 in the thrash family. 364 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/kv-cache-preemption-recovery-contracts-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Evicted, then evicted again: KV cache preemption recovery contracts in agent-loop-runtime 0.12.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.12.0 adds KV cache preemption recovery contracts: recompute versus swap priced per victim, a break-even context length, and an anti-thrash resume guard. In the seeded eval, cheapest refused swap on a slow link at 3.200s makespan against 20.935s, and the guard lifted contract pass from 0.00 to 1.00 in the thrash family. 364 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Evicted, then evicted again: KV cache preemption recovery contracts in agent-loop-runtime 0.12.0", "description": "agent-loop-runtime 0.12.0 adds KV cache preemption recovery contracts: recompute versus swap priced per victim, a break-even context length, and an anti-thrash resume guard. In the seeded eval, cheapest refused swap on a slow link at 3.200s makespan against 20.935s, and the guard lifted contract pass from 0.00 to 1.00 in the thrash family. 364 tests.", "url": "https://prateekkumbar4546.github.io/writing/kv-cache-preemption-recovery-contracts-agent-loop-runtime.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["KV cache", "preemption", "recompute versus swap", "anti-thrash guard", "inference serving", "recovery contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Evicted, then evicted again: KV cache preemption recovery contracts in agent-loop-runtime 0.12.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.12.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about pricing eviction recovery before load prices it for you.</p>
+<p>Admission planning decides how many sequences fit in the key-value cache. It cannot decide what happens when the running set outgrows the cache anyway, because contexts grow one token per decode step and a batch that fit at admission can stop fitting mid-generation. Servers answer by preempting a sequence: evict its key-value state, let the rest keep decoding, and bring it back later. Bringing it back is where the bill arrives. Recompute throws the state away and rebuilds it by running prefill over the whole context again. Swap copies the state to host memory on eviction and copies it back on resume. Both costs grow with context length, at different rates, and swap carries a fixed transfer cost, so which one is cheaper flips at a break-even context length. A recovery mode chosen once in a config file is a guess about every victim the server will ever evict.</p>
+<p>agent-loop-runtime 0.12.0 adds <code>PreemptionPlanner</code>, <code>RecoveryCostModel</code>, <code>RunningSequence</code>, and <code>RecoveryContract</code> in <code>preemption.py</code>, pure Python accounting with no model, GPU, or network. The rates are required caller inputs with no defaults, because a guessed bandwidth is how a recovery stall ships dressed as a policy. Every running sequence decodes one token per step at a flat caller step cost, measured at the batch being planned. When a step pushes total context past capacity, victims are chosen lowest priority first, then latest arrival, then largest context, and preempted until the running set fits. A preempted sequence keeps its generated tokens; only its key-value state is gone. Recovery is charged on resume as one serial stall, because that is how a recompute or a copy-back presents to the streams behind it. Initial prefill is not charged, and a sequence whose final context exceeds capacity is rejected up front, since no recovery policy can ever finish it.</p>
+<h2>Cheapest per victim, and a guard against thrash</h2>
+<p>Three policies share the simulation. <code>recompute</code> and <code>swap</code> pay one mode for every victim. <code>cheapest</code> prices both modes at each victim's context when evicted and pays the lower, so a short victim recomputes while a long one swaps in the same plan. <code>break_even_context_tokens</code> solves the two linear costs for the length where the cheaper mode flips and returns <code>None</code> when one mode wins at every length, so swap never pays on this link is a stated answer rather than a huge number.</p>
+<p>The second failure is thrash. A resumed sequence that only just fits is the first candidate for the next preemption, so it pays recovery, decodes a few tokens, and is evicted again. The anti-thrash guard is a resume rule: after a caller-set number of preemptions, a sequence only resumes when the cache has room for its full final context, prompt plus every output token still to come, so it cannot be evicted for growth it was always going to do. <code>RecoveryContract</code> states caller bounds on preemptions per sequence, total recovery seconds, and makespan slowdown against an uncapacitated baseline run of the same workload, and names every sequence that broke a bound. A contract with no bounds is rejected, because a gate that cannot fail is decoration. Policy choice keeps candidates passing the contract, picks the fastest makespan, and returns no policy at all when none pass, with every candidate scored.</p>
+<h2>What the seeded evidence shows, and where it stops</h2>
+<p>The seeded eval runs seed 42 with 10 scenarios per family. Costs are scenario inputs with seeded jitter, not measurements: 20 microseconds per recomputed token, 0.5 milliseconds per decode step, 64 KiB of key-value state per token, and a swap link whose speed is the variable under test. The contract bounds preemptions per sequence at 3 and makespan slowdown against the uncapacitated baseline at 2.5x. Read the harm rows first. On short contexts with a 50 millisecond fixed swap cost, swap nearly doubles makespan, 1.636s against 0.851s, because every victim pays the fixed cost to move a state that recompute rebuilds for less; cheapest never swaps there and matches recompute exactly. On a slow link swap is catastrophic, 20.935s of makespan and 18.438s of recovery, and cheapest refuses it in every scenario, landing at 3.200s. That refusal is the safety property: the per-victim price check is what stands between a configured policy and a link that cannot carry it. Where contexts are long and the link is fast, swap wins honestly, 2.995s against 3.497s, and cheapest tracks it.</p>
+<p>The guard is the second result. In the thrash family, one low-priority sequence beside a stream of high-priority arrivals is preempted 7.2 times unguarded and passes the contract in 0.00 of scenarios; guarded, it is held out until its full final context fits, preemptions fall to 3.4, recovery falls from 0.077s to 0.034s, and contract pass rises to 1.00, at 2.263s against 2.212s of makespan. The guard buys bounded preemption with waiting, and both sides of that trade are in the table. It also lifts pass rates in the other families, most sharply on short contexts, 0.00 to 0.80, where repeat preemption was the binding failure. Nothing ran on a GPU, and the module says so. Costs are linear and caller measured; attention cost grows with context length, prefix cache hits shorten a recompute, and real transfers can overlap decode, none of which is modelled here. Victim choice is one stated rule, not a claim about any particular server, and arrivals are a fixed list rather than a queue under sustained load. Read the numbers as a comparison between recovery policies under one stated model and as a deployment gate, not as a latency prediction. The test suite grew to 364 tests.</p>
+<p>Neighbouring notes cover <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a>, which decides who gets in before preemption is needed, and <a href="chunked-prefill-scheduling-latency-contracts-agent-loop-runtime.html">chunked prefill scheduling and latency contracts</a>, which decide what schedule the admitted set produces.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
