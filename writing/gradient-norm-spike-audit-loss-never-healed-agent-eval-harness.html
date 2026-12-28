@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One 8x spike and the loss never healed: gradient norm spike audit in agent-eval-harness 0.22.0</title>
+<meta name="description" content="agent-eval-harness 0.22.0 adds a gradient norm spike audit: each logged step judged against a trailing median baseline, episodes judged on recovery, and clipping priced separately from detection. Constructed example: a steady 1,000 step log reads stable over 950 judged steps, one 8x spike at step 500 with the loss settling 30 percent higher reads diverged, and a run clipped on half its steps reads unstable. Seeded faults 104 of 104 caught. 689 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/gradient-norm-spike-audit-loss-never-healed-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="One 8x spike and the loss never healed: gradient norm spike audit in agent-eval-harness 0.22.0">
+<meta property="og:description" content="agent-eval-harness 0.22.0 adds a gradient norm spike audit: each logged step judged against a trailing median baseline, episodes judged on recovery, and clipping priced separately from detection. Constructed example: a steady 1,000 step log reads stable over 950 judged steps, one 8x spike at step 500 with the loss settling 30 percent higher reads diverged, and a run clipped on half its steps reads unstable. Seeded faults 104 of 104 caught. 689 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/gradient-norm-spike-audit-loss-never-healed-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One 8x spike and the loss never healed: gradient norm spike audit in agent-eval-harness 0.22.0">
+<meta name="twitter:description" content="agent-eval-harness 0.22.0 adds a gradient norm spike audit: each logged step judged against a trailing median baseline, episodes judged on recovery, and clipping priced separately from detection. Constructed example: a steady 1,000 step log reads stable over 950 judged steps, one 8x spike at step 500 with the loss settling 30 percent higher reads diverged, and a run clipped on half its steps reads unstable. Seeded faults 104 of 104 caught. 689 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "One 8x spike and the loss never healed: gradient norm spike audit in agent-eval-harness 0.22.0", "description": "agent-eval-harness 0.22.0 adds a gradient norm spike audit: each logged step judged against a trailing median baseline, episodes judged on recovery, and clipping priced separately from detection. Constructed example: a steady 1,000 step log reads stable over 950 judged steps, one 8x spike at step 500 with the loss settling 30 percent higher reads diverged, and a run clipped on half its steps reads unstable. Seeded faults 104 of 104 caught. 689 tests.", "url": "https://prateekkumbar4546.github.io/writing/gradient-norm-spike-audit-loss-never-healed-agent-eval-harness.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["gradient norm", "training stability", "gradient clipping", "loss spike", "divergence detection", "pre-training", "fine-tuning"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One 8x spike and the loss never healed: gradient norm spike audit in agent-eval-harness 0.22.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.22.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about proving a training run was stable from its log, not from a smooth looking loss curve.</p>
+<p>A training run is usually declared stable from two pieces of evidence: a loss curve that looks smooth at the logging interval, and a final checkpoint that scores well. Both can hide the event that matters. A gradient norm spike is a step where one batch, a bad shard, or a loss scale failure dominates the update. The loss may recover, in which case the run paid steps relearning what the spike damaged, or it may settle higher, in which case every later checkpoint is built on the damage and the smooth curve is just the damage, averaged. A fixed threshold on the raw norm cannot judge any of this, because healthy norms differ by orders of magnitude across models, batch sizes, and training stages, and they drift as the learning rate decays. A fixed line judges the model size, not the stability.</p>
+<p>agent-eval-harness 0.22.0 adds a gradient norm spike audit for this shape, pure Python over caller telemetry, with no model trained and no checkpoint read. Each logged step carries its pre-clip gradient norm, its loss, and whether clipping rescaled the step. <code>audit_gradient_norms</code> judges each step against its own recent past: a step spikes when its pre-clip norm reaches five times the median norm of the trailing 200 logged steps, with the first 50 steps unjudged while the baseline forms, so warmup transients are not flagged. Consecutive spike steps form one episode, because a three step excursion is one event, not three independent ones. Each episode is then judged on what followed: whether the norm came back within 1.5x baseline inside 50 logged steps, and whether the median loss after stayed elevated against the median before. Sustained loss elevation past 0.10 is <code>diverged</code>, with a timestamp, and so is any non-finite norm or loss. The spike rate over judged steps carries a Wilson interval against a 0.01 tolerance, and <code>stable</code> needs at least 400 judged steps with the interval upper bound clearing tolerance, so eighty clean logged steps read <code>unknown</code>. Ruling out a spike rate above 0.01 takes 381 judged steps even with no spikes at all, which <code>steps_needed_for_spike_rate</code> states up front instead of after the claim.</p>
+<h2>Clipping is priced separately from detection</h2>
+<p>Detection uses the pre-clip norm, because that is the optimisation event. Severity uses the effective peak after clipping when the clip threshold is supplied, so a 50x spike clipped to 1.2x baseline never reached the weights and does not convict the run, while the same spike unclipped does, and a severe spike whose clipping state was never logged cannot be cleared, because mitigation that is not measured is where damage hides. Telemetry that contradicts the clip threshold is refused rather than averaged over. The clipped share of the whole run is gated at 0.25 as well: a run clipped on half its steps is not running the learning rate schedule it declares, the clip bound is setting the step size and the schedule on paper is fiction. Two quiet failures round it out. A long run of exactly zero norms reads as frozen training, a dead data pipeline or a loss scale underflow producing a beautifully flat curve, not as stability. And a slow explosion raises its own trailing baseline so no single step ever spikes, which is why the late to early median norm ratio is gated too, at 10.0x by default.</p>
+<h2>What the constructed example shows</h2>
+<p>I re-ran the example and the full test suite for this note. The example works three constructed logs of 1,000 steps each, same baseline norm and loss. The steady log reads <code>stable</code>: 950 judged steps, zero spikes, spike rate interval [0.0000, 0.0040] against the 0.01 tolerance. The second log takes one 8x spike at step 500 and its loss settles 30 percent higher afterwards, a sustained change of +0.300 against the 0.10 bound, and reads <code>diverged</code> even though its spike rate, 0.0011 of judged steps, clears tolerance easily: one episode that never healed outweighs a clean rate. The third log never spikes at all but is clipped on half its steps, a clipped share of 0.500 against the 0.25 bound, and reads <code>unstable</code>. The seeded-fault benchmark grows to 104 faults with five new ones for this audit, including a spike whose loss never heals called stable, eighty clean logged steps presented as proven stability, and a steady log flagged as unstable, and catches 104 of 104. The release adds 39 tests in the new module, 689 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. The audit sees logged steps only, so a spike between logging intervals is invisible, and every window counts logged steps, not optimiser steps, so subsampled logs need thresholds chosen for that cadence. Spike steps inside an episode are correlated, so the Wilson interval treats them as more independent than they are and reads narrower than the evidence deserves; the episode count ships next to it as the conservative read. Loss elevation is relative to the pre-episode median, so it needs a positive loss on a comparable scale on both sides, and a curriculum change or data phase boundary inside a recovery window can look like damage, so phase segments should be audited separately. The baseline adapts to genuine regime changes, which is the point, but a run that gets steadily worse at a steady ratio under the spike multiple is judged by the growth ratio alone. Nothing here trained a model: the example numbers are constructed to show the arithmetic, and the verdict is a statement about a declared log under declared thresholds, not about any real run.</p>
+<p>Neighbouring notes cover <a href="training-run-contracts-checkpoint-selection-agent-eval-harness.html">training run contracts for checkpoint selection</a>, which judge which checkpoint a run may promote, <a href="rollout-contracts-stale-group-post-training-agent-loop-contracts.html">rollout contracts for post-training</a>, which price stale groups in reinforcement learning rollouts, and <a href="speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html">the speculative decoding audit</a>, which applies the same prove the claim shape to inference speed.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
