@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three of four ranks sealed as the full batch: gradient synchronisation contracts in agent-loop-contracts 0.23.0</title>
+<meta name="description" content="agent-loop-contracts 0.23.0 adds gradient synchronisation contracts for data-parallel training: a partial all-reduce cannot pass as a full batch, a stale gradient cannot join the update, and an uneven shard cannot silently reweight its samples. Seeded cases catch 24 of 24 planted breaks, 0 false positives on 14 clean near misses. 892 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/gradient-synchronisation-contracts-partial-all-reduce-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Three of four ranks sealed as the full batch: gradient synchronisation contracts in agent-loop-contracts 0.23.0">
+<meta property="og:description" content="agent-loop-contracts 0.23.0 adds gradient synchronisation contracts for data-parallel training: a partial all-reduce cannot pass as a full batch, a stale gradient cannot join the update, and an uneven shard cannot silently reweight its samples. Seeded cases catch 24 of 24 planted breaks, 0 false positives on 14 clean near misses. 892 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/gradient-synchronisation-contracts-partial-all-reduce-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Three of four ranks sealed as the full batch: gradient synchronisation contracts in agent-loop-contracts 0.23.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.23.0 adds gradient synchronisation contracts for data-parallel training: a partial all-reduce cannot pass as a full batch, a stale gradient cannot join the update, and an uneven shard cannot silently reweight its samples. Seeded cases catch 24 of 24 planted breaks, 0 false positives on 14 clean near misses. 892 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Three of four ranks sealed as the full batch: gradient synchronisation contracts in agent-loop-contracts 0.23.0", "description": "agent-loop-contracts 0.23.0 adds gradient synchronisation contracts for data-parallel training: a partial all-reduce cannot pass as a full batch, a stale gradient cannot join the update, and an uneven shard cannot silently reweight its samples. Seeded cases catch 24 of 24 planted breaks, 0 false positives on 14 clean near misses. 892 tests.", "url": "https://prateekkumbar4546.github.io/writing/gradient-synchronisation-contracts-partial-all-reduce-agent-loop-contracts.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["gradient synchronisation", "all-reduce", "data-parallel training", "stale gradients", "loss scaling", "distributed training"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Three of four ranks sealed as the full batch: gradient synchronisation contracts in agent-loop-contracts 0.23.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.23.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about refusing a partial all-reduce that claims to be the full batch.</p>
+<p>Data-parallel training replicates the weights on every rank, computes a gradient on each rank shard, and synchronises the gradients before the optimiser step. The failures are quiet because every rank still produces a plausible gradient. One rank is missing from the all-reduce, so the update is computed from a subset of the batch while the logs claim the full batch. A rank contributes a gradient computed at an old weight version, so the update mixes gradients from different models. Shards are uneven and each rank averages over its own shard before a mean all-reduce, so a sample on a small shard counts more than a sample on a large shard, and the loss the run reports is not the loss it optimised. After the sync the replicas hold different checksums, so the next step starts from different weights on different ranks. None of these crash. They read as a slightly worse model and no record of why.</p>
+<p>agent-loop-contracts 0.23.0 adds gradient synchronisation contracts for this shape, pure Python bookkeeping with no model, GPU, or network. <code>GradientSyncPolicy</code> declares the synchronisation shape up front: how many ranks, how stale a contributed gradient may be in weight versions as <code>max_staleness</code> and how wide the version spread inside one step may be, the weighting the synchronised gradient must realise (<code>sample_weighted</code>, so every sample counts alike, <code>equal</code>, so every participating rank counts alike, or <code>sum</code>, so local mean gradients are summed), whether a partial all-reduce may stand and with how many participants at minimum, whether post-sync replica checksums and dynamic loss scales must agree, and optional bounds on the recorded gradient norm and shard size imbalance. Weighting is checked as arithmetic, not as a named mode: a rank whose local mean gradient is multiplied by <code>scale</code> before a reduction that divides by <code>divisor</code> has effective weight <code>scale / divisor</code>, and that must equal the declared target weight. A mean all-reduce with corrected scales and a sum all-reduce with fractional scales both pass, and an uncorrected uneven shard fails under either spelling. Policies serialise with a fingerprint verified against their contents, so a policy file edited after the fact does not silently become a different contract.</p>
+<h2>A live gate, and the same grading over a recorded run</h2>
+<p><code>GradientSyncLedger</code> is the live gate. <code>begin_step</code> opens an optimiser step in increasing order. <code>contribute</code> records one rank gradient with the weight version it was computed at, its shard size, and its scale, and optionally its gradient norm, loss scale, and local checksum, refusing a duplicate rank, an unknown rank, a zero-sample shard, and a stale or future gradient against the version the step applies to. <code>seal_step</code> freezes the step only after checking that the participant set is complete or a declared partial set at or above the minimum, that claimed participants, missing ranks, and total samples match the recorded contributions exactly, that staleness and version spread sit inside the declared bounds, that effective weights match the declared weighting, that loss scales and post-sync checksums agree where the policy requires it, and that the claimed new weight version is exactly one past the version the update applied to. Steps seal in the order they began, a sealed step cannot be replayed or joined late, and a refused seal mutates nothing, so the step stays open to be corrected instead of half-frozen.</p>
+<p>The same checks grade a recorded run after the fact. <code>check_gradient_sync</code> reads <code>begin_grad_step</code>, <code>contribute_gradient</code>, and <code>seal_grad_step</code> records, and findings name the failure: <code>partial_all_reduce</code>, <code>too_few_participants</code>, <code>stale_gradient</code>, <code>future_gradient</code>, <code>version_spread_exceeded</code>, <code>loss_scaling_mismatch</code>, <code>participant_miscount</code>, <code>total_samples_miscount</code>, <code>replica_divergence</code>, and <code>loss_scale_disagreement</code>, among a named list, so a post-mortem reads as a specific broken rule rather than a vague quality regression. <code>gradient_sync_contract</code> packages the grading as a trajectory contract, and the CLI gains a <code>gradsync</code> command over a trace file with world size, staleness, weighting, partial, checksum, and loss scale options, exit code 1 on a violated verdict.</p>
+<h2>What the seeded evidence shows, and where it stops</h2>
+<p>The example in <code>examples/gradsync.py</code> runs the cases that matter, and I re-ran it for this note. Four ranks hold uneven shards of 30, 10, 10, and 10 samples. With uncorrected scales the seal is refused as <code>loss_scaling_mismatch</code>, rank 0 effective weight 0.250 against a declared 0.500, because half the samples would have counted for a quarter of the update. With corrected scales the step seals, 60 samples, weights now at version 1, every sample counting alike. A step with three of four ranks cannot seal as a full batch and is refused as <code>partial_all_reduce</code> with rank 3 named missing, and a stale gradient from that missing rank is refused as <code>stale_gradient</code> rather than quietly joining late. Across the seeded cases, 24 of 24 planted breaks are caught with 0 missed and 0 false positives on 14 clean near misses, including staleness and version spread met exactly at the bound, a declared partial all-reduce at its minimum, and the same update spelled with fractional scales over a sum reduction. The seeded fault benchmark gains a twenty-seventh scenario, a training loop sealing a step with one rank missing from the all-reduce, with a clean counterpart. The release adds 31 tests, 892 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. Ranks, weight versions, shard sizes, scales, norms, loss scales, and checksums are trusted as recorded, so this checks the arithmetic and the bookkeeping around them, not whether a gradient points the right way or whether a checksum really hashes the weights. Two ranks can agree on a checksum and both be wrong. The norm of the synchronised gradient cannot be derived from per-rank norms, so only a declared per-rank bound is checked. What the policy does not declare is not judged: a step with no checksum policy passes with no checksums recorded, and differing loss scales pass when agreement is not declared. Staleness counts weight versions, not wall time. The seeded cases are synthetic by construction; they show the rules behave as stated, not how often real training runs break them. Read the verdict as proof that the synchronisation did what the record claims, under bounds declared before the step ran.</p>
+<p>Neighbouring notes cover <a href="moe-routing-contracts-dropped-token-agent-loop-contracts.html">MoE routing contracts</a>, which count every dropped token and hold the router to its own replay, <a href="rollout-contracts-stale-group-post-training-agent-loop-contracts.html">rollout contracts for group-relative post-training</a>, which refuse a stale group training as a fresh update, and <a href="gradient-norm-spike-audit-loss-never-healed-agent-eval-harness.html">the gradient norm spike audit</a>, which judges a logged training run on whether the loss recovered after a spike.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
