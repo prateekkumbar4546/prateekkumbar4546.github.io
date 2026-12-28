@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The score collapsed when the wording changed: contamination audit in agent-eval-harness 0.19.0</title>
+<meta name="description" content="agent-eval-harness 0.19.0 adds a contamination audit: each item run as written and under a surface change, judged on the paired gap between verbatim and perturbed pass rates. Constructed example over 200 items: one model drops from 0.900 verbatim to 0.625 perturbed, gap 0.275, one churns 50 items each way and nets to zero and still reads unknown, and one steady model clears. Seeded faults 89 of 89 caught. 608 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/contamination-audit-verbatim-score-collapses-paraphrase-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The score collapsed when the wording changed: contamination audit in agent-eval-harness 0.19.0">
+<meta property="og:description" content="agent-eval-harness 0.19.0 adds a contamination audit: each item run as written and under a surface change, judged on the paired gap between verbatim and perturbed pass rates. Constructed example over 200 items: one model drops from 0.900 verbatim to 0.625 perturbed, gap 0.275, one churns 50 items each way and nets to zero and still reads unknown, and one steady model clears. Seeded faults 89 of 89 caught. 608 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/contamination-audit-verbatim-score-collapses-paraphrase-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The score collapsed when the wording changed: contamination audit in agent-eval-harness 0.19.0">
+<meta name="twitter:description" content="agent-eval-harness 0.19.0 adds a contamination audit: each item run as written and under a surface change, judged on the paired gap between verbatim and perturbed pass rates. Constructed example over 200 items: one model drops from 0.900 verbatim to 0.625 perturbed, gap 0.275, one churns 50 items each way and nets to zero and still reads unknown, and one steady model clears. Seeded faults 89 of 89 caught. 608 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The score collapsed when the wording changed: contamination audit in agent-eval-harness 0.19.0", "description": "agent-eval-harness 0.19.0 adds a contamination audit: each item run as written and under a surface change, judged on the paired gap between verbatim and perturbed pass rates. Constructed example over 200 items: one model drops from 0.900 verbatim to 0.625 perturbed, gap 0.275, one churns 50 items each way and nets to zero and still reads unknown, and one steady model clears. Seeded faults 89 of 89 caught. 608 tests.", "url": "https://prateekkumbar4546.github.io/writing/contamination-audit-verbatim-score-collapses-paraphrase-agent-eval-harness.html", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent evaluation", "benchmark contamination", "data contamination", "memorization", "LLM evals", "paired comparison"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The score collapsed when the wording changed: contamination audit in agent-eval-harness 0.19.0</h1>
+    <p class="meta">December 27, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.19.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a benchmark score that may be measuring memory of the item instead of ability on the task.</p>
+<p>A benchmark score means one thing if the model can solve the problem and another if it has seen the problem. The direct check, overlap against the training corpus, needs a corpus an outside evaluator rarely has. Behaviour leaves a cheaper trace. Keep the underlying problem and change the surface: paraphrase the wording, swap the named entities, change the numbers, reorder the options. A model that learned the task should survive the change. A model that memorised the item often does not, because the answer was attached to the surface it saw.</p>
+<p>agent-eval-harness 0.19.0 adds a contamination audit built on that pairing. Each <code>PerturbedProbe</code> records pass or fail as written and perturbed, plus which perturbation was applied. <code>audit_contamination</code> reports the paired gap, original pass rate minus perturbed pass rate, with a Newcombe interval for a paired difference, because the same item sits on both sides and an unpaired interval overstates the uncertainty enough to hide a real gap. Discordant items split by direction with an exact McNemar p-value, and per-perturbation gaps ship next to the headline so a loss concentrated in one perturbation type reads as what it is.</p>
+<h2>Verdicts weaker than the word contamination, on purpose</h2>
+<p>The verdict is <code>memorization_signal</code> when the gap interval lower bound exceeds the tolerance, 0.05 by default. It is <code>no_signal_detected</code> only when the upper bound clears the tolerance on at least 100 items spread over at least two perturbation types. Everything in between reads <code>unknown</code>. Thirty concordant items prove nothing, one perturbation type can never clear a model, and heavy two-way churn netting to zero reads unknown rather than clean, because a model flipping half its answers in both directions is unstable, not exonerated. <code>pairs_needed_for_gap_tolerance</code> states the planning floor before the perturbation budget is spent: ruling out a gap above 0.05 at 95 percent confidence takes 73 items even when every item passes both ways.</p>
+<p>Those refusals are seeded faults, not just prose: a verbatim score collapsing under paraphrase and entity swap, thirty concordant items presented as proof of no contamination, one perturbation type presented as a clean bill, heavy two-way churn netting to zero called clean, and a steady model with symmetric discordance flagged as a false positive guard. The benchmark grows to 89 faults, 89 of 89 caught.</p>
+<h2>What the constructed evidence shows, and where it stops</h2>
+<p>The bundled example works three constructed models over the same 200 items, each run as written and once perturbed, split between paraphrase and entity swap. The verbatim-strong model has the best headline score and the worst audit: 0.900 as written, 0.625 perturbed, paired gap 0.275 with interval 0.205 to 0.344, discordant items split 60 original only against 5 perturbed only, exact McNemar p of 4.87e-13. The gap is not hiding in one perturbation type either: entity swap gaps 0.280 and paraphrase gaps 0.270, each over 100 items. Verdict: memorization signal. The unstable model passes 0.650 both ways and nets to a gap of exactly zero, but it churns 50 items in each direction, so its interval runs from -0.097 to 0.097 and straddles the tolerance: unknown, not clean. The steady model passes 0.800 both ways with discordance split 10 against 10, interval upper bound 0.045 clearing the 0.05 tolerance: no signal detected. Headline accuracy ranks the memorising model first. The audit does not. I reran the example and the full suite for this note: 608 tests, all passing.</p>
+<p>The limits are stated in the module. The numbers are constructed and nothing ran a model, so the counts describe the decision rule, not any real system. A gap is evidence, not proof: a perturbation can make items harder, and a paraphrase that changes difficulty will manufacture a gap that looks like memorisation, which is why per-perturbation gaps ship next to the headline. The reverse hole is just as real. No signal never proves a clean training set, because contamination that taught the underlying skill, rather than the specific item, leaves no gap to find. Perturbed items have to be built and checked by someone, and a sloppy perturbation set grades its own sloppiness. Correlated items from one source make the intervals read narrower than the evidence deserves. A clean verdict means a verbatim advantage was looked for at the stated tolerance, over at least two perturbation types, and not found. It does not mean the training data was clean.</p>
+<p>Neighbouring notes cover <a href="judge-bias-audit-swap-flips-longer-answer-agent-eval-harness.html">the pairwise judge bias audit</a>, which grades the grader, and <a href="suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">suite hygiene audits</a>, which grade the suite itself before its scores are believed. This release asks whether the model is solving the suite or remembering it.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
