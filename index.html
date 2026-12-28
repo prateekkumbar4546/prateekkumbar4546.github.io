@@ -226,6 +226,8 @@ footer{border-top:1px solid var(--line)}
     <p class="sub">Notes from building the projects above, with the limits stated next to the results. <a href="writing/">All writing</a>.</p>
     <ul class="projects">
       <li class="project">
+        <h3><a href="writing/lora-adapter-swap-thrash-cycle-agent-loop-runtime.html">Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0</a></h3>
+        <p>agent-loop-runtime 0.13.0 adds LoRA adapter swap contracts: resident capacity, load stalls, and eviction policy priced before deployment on one serial server. In the seeded eval, five adapters rotating against room for four thrashed lru, lfu, and admission identically at 1.000 load fraction and 2.461s mean latency, and only pinning four passed, at 0.200 and 0.044s. A wrong pin set was the harm case at 0.322 against 0.024s for lru. 393 tests. December 28, 2026.</p>
         <h3><a href="writing/ranges-plus-minus-values-one-cell-tablelift.html">One cell arrived as four columns: ranges and plus-minus values in TableLift</a></h3>
         <p>TableLift now keeps ranges and plus-minus values whole: 10 - 15 %, $100 - $200, and 100 plus-minus 5 stay one cell instead of splitting into empty columns or losing the second endpoint. On synthetic slices, ranges went from mean cell F1 0.4200 and 0 of 17 tables exact, with seven documents returning no table, to 1.0000 and 17 of 17 exact. Plus-minus values went from 0.6304 and 0 of 18 exact to 1.0000 and 18 of 18 exact. Guards unchanged. 211 of 211 end-to-end checks. December 27, 2026.</p>
         <h3><a href="writing/quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html">The headline held and arithmetic dropped 0.300: quantization audit in agent-eval-harness 0.20.0</a></h3>

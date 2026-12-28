@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0</title>
+<meta name="description" content="agent-loop-runtime 0.13.0 adds LoRA adapter swap contracts: resident capacity, load stalls, and eviction policy priced before deployment on one serial server. In the seeded eval, five adapters rotating against room for four thrashed lru, lfu, and admission identically at 1.000 load fraction and 2.461s mean latency, and only pinning four passed, at 0.200 and 0.044s. A wrong pin set was the harm case at 0.322 against 0.024s for lru. 393 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/lora-adapter-swap-thrash-cycle-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0">
+<meta property="og:description" content="agent-loop-runtime 0.13.0 adds LoRA adapter swap contracts: resident capacity, load stalls, and eviction policy priced before deployment on one serial server. In the seeded eval, five adapters rotating against room for four thrashed lru, lfu, and admission identically at 1.000 load fraction and 2.461s mean latency, and only pinning four passed, at 0.200 and 0.044s. A wrong pin set was the harm case at 0.322 against 0.024s for lru. 393 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/lora-adapter-swap-thrash-cycle-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.13.0 adds LoRA adapter swap contracts: resident capacity, load stalls, and eviction policy priced before deployment on one serial server. In the seeded eval, five adapters rotating against room for four thrashed lru, lfu, and admission identically at 1.000 load fraction and 2.461s mean latency, and only pinning four passed, at 0.200 and 0.044s. A wrong pin set was the harm case at 0.322 against 0.024s for lru. 393 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0", "description": "agent-loop-runtime 0.13.0 adds LoRA adapter swap contracts: resident capacity, load stalls, and eviction policy priced before deployment on one serial server. In the seeded eval, five adapters rotating against room for four thrashed lru, lfu, and admission identically at 1.000 load fraction and 2.461s mean latency, and only pinning four passed, at 0.200 and 0.044s. A wrong pin set was the harm case at 0.322 against 0.024s for lru. 393 tests.", "url": "https://prateekkumbar4546.github.io/writing/lora-adapter-swap-thrash-cycle-agent-loop-runtime.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["LoRA adapters", "LLM inference serving", "adapter residency", "eviction policies", "agent-loop-runtime"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a>, a runtime for agent loops with inference serving contracts. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this note is about the adapter that is never resident when its request arrives.</p>
+<p>A base model can serve many LoRA adapters, but only the adapters resident in device memory are free to use. A request that names a non-resident adapter pays a load stall before it can decode, and loading one adapter into a full cache evicts another, so the next request for the evicted adapter pays again. Which failure a given resident capacity and eviction policy produces, a rare stall, a steady tax, or a thrash cycle where every request loads, is usually discovered under load, after the capacity decision has already been made.</p>
+<h2>Pricing residency before deployment</h2>
+<p><code>AdapterSwapPlanner</code> prices that decision before deployment. It is arithmetic, not serving: no model, no GPU, and no network. Load cost is a fixed term plus adapter size at a required caller bandwidth, service time is a caller input per request, and requests run on one serial server in arrival order, so a load stall delays every request queued behind it. That serial queue is the point: a swap policy that looks cheap per request can be expensive per queue. An adapter larger than the whole capacity can never be retained under any policy; it loads transiently on every request and the plan says so per request instead of pretending it fits.</p>
+<p>Four policies share one simulation. <code>lru</code> evicts the least recently used resident adapter. <code>lfu</code> evicts the least frequently used, ties broken by least recent use. <code>admission</code> is LRU behind a second-touch admission filter: an adapter is only retained after its second request, so one-hit adapters load transiently and never evict a resident, at the price of the second request also paying a load. <code>pinned</code> preloads a caller-named set before the window and never evicts it; other adapters share the remaining capacity, and when the pins fill the cache every other adapter loads transiently on every request, which is how a wrong pin set shows up. Pins that exceed capacity are rejected up front.</p>
+<p><code>AdapterSwapContract</code> states caller bounds on load fraction, total load seconds, and mean latency slowdown against an all-resident baseline run of the same workload, and names every bound that broke. A contract with no bounds is rejected, because a gate that cannot fail is decoration, and a slowdown bound below 1 is rejected because no policy beats the all-resident baseline. Policy choice keeps the candidates passing the contract, picks the lowest mean latency, and returns no policy at all when none pass, with every candidate scored.</p>
+<h2>What the seeded eval shows, and where it stops</h2>
+<p>The seeded eval (seed 42, 10 scenarios per family, contract at most 0.35 load fraction and 3x mean latency slowdown) covers four families. Five adapters rotating against room for four thrashed lru, lfu, and admission identically at 1.000 load fraction and 2.461s mean latency, and only pinning four passed, at 0.200 load fraction and 0.044s. No eviction cleverness fixes a working set one adapter too large for the cache; the honest answers are more capacity or an explicit pin set. In the one-hit family the admission filter cut load fraction from 0.417 to 0.250 and mean latency from 0.376s to 0.091s, yet still failed the slowdown bound at 4.55x, and lfu matched lru at 0.417. Where the hot set fit, admission was pure cost, 0.050 load fraction against 0.025. A pin set naming two cold adapters was the harm case, 0.322 load fraction and 0.178s mean latency against 0.024s for lru, and the contract refused it while lru passed. The project reports 393 unit tests, standard library only.</p>
+<p>The limits are plain. One serial server is a stated model, not a claim about a batched serving stack: continuous batching overlaps some load stalls with decode, and adapter loads can overlap each other. Adapter size is the only load driver, so per-adapter kernel setup differences are the caller fixed term to measure. Arrivals are a fixed list rather than a queue under sustained load, and nothing ran on a GPU. Read the numbers as a comparison between residency policies under one stated model and as a deployment gate, not as a latency prediction.</p>
+<p>A neighbouring note covers <a href="kv-cache-preemption-recovery-contracts-agent-loop-runtime.html">KV cache preemption recovery contracts</a>, the same discipline one layer down: price the eviction before it happens, and let a contract refuse the configuration that thrashes.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
