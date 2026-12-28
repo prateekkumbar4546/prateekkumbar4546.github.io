@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0</title>
+<meta name="description" content="agent-loop-contracts 0.22.0 adds MoE routing contracts: expert capacity from the capacity factor, exact accepted and dropped accounting, load balance bounds including a dead expert check, and router determinism under replay. Seeded cases catch 19 planted breaks, 0 false positives on 11 clean near misses. 861 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/moe-routing-contracts-dropped-token-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0">
+<meta property="og:description" content="agent-loop-contracts 0.22.0 adds MoE routing contracts: expert capacity from the capacity factor, exact accepted and dropped accounting, load balance bounds including a dead expert check, and router determinism under replay. Seeded cases catch 19 planted breaks, 0 false positives on 11 clean near misses. 861 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/moe-routing-contracts-dropped-token-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.22.0 adds MoE routing contracts: expert capacity from the capacity factor, exact accepted and dropped accounting, load balance bounds including a dead expert check, and router determinism under replay. Seeded cases catch 19 planted breaks, 0 false positives on 11 clean near misses. 861 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0", "description": "agent-loop-contracts 0.22.0 adds MoE routing contracts: expert capacity from the capacity factor, exact accepted and dropped accounting, load balance bounds including a dead expert check, and router determinism under replay. Seeded cases catch 19 planted breaks, 0 false positives on 11 clean near misses. 861 tests.", "url": "https://prateekkumbar4546.github.io/writing/moe-routing-contracts-dropped-token-agent-loop-contracts.html", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["mixture of experts", "MoE routing", "expert capacity", "dropped tokens", "load balancing", "router determinism"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0</h1>
+    <p class="meta">December 28, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.22.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about counting every dropped token and holding the router to its own replay.</p>
+<p>A mixture-of-experts layer sends each token to a few of many experts, and the router is where the quiet failures live. One expert attracts far more than its share while others starve, and a dead expert is carried silently because nothing checks the cold end of the distribution. An expert buffer fills and the overflow tokens are dropped, but the drop count goes unreported, so a run that discarded a tenth of its tokens reads exactly like a run that discarded none. A capacity factor is configured and then not enforced, so accepted assignments run past the buffer the configuration promised. And the same batch, routed again under the same router, lands on different experts, so a replay or a resumed run is not reproducing the computation it claims to. None of these show up as a crash. They show up as a slightly worse model and no record of why.</p>
+<p>agent-loop-contracts 0.22.0 adds MoE routing contracts for this shape, pure Python bookkeeping with no model, GPU, or network. <code>MoePolicy</code> declares the routing shape up front: how many experts, how many each token selects as <code>top_k</code>, the capacity factor that sizes each expert buffer as <code>ceil(capacity_factor * tokens * top_k / num_experts)</code> accepted assignments, the usual Switch-style sizing generalised to top-k, load balance bounds on the hottest and coldest expert share of selected assignments and on the hottest load over the mean, the share of assignments and of fully dropped tokens a batch may lose, and whether gate weights must be present and normalised per token. The cold bound matters as much as the hot one: <code>min_expert_share</code> refuses a dead expert rather than silently carrying it. Policies serialise with a fingerprint verified against their contents, so a policy file edited after the fact does not silently become a different contract.</p>
+<h2>A live gate, and the same grading over a recorded run</h2>
+<p><code>MoeLedger</code> is the live gate. <code>begin_batch</code> opens a batch with a declared token count, an optional input fingerprint, and a router version. <code>route</code> records one token-to-expert assignment and refuses an accepted assignment past expert capacity, so overflow must be recorded as dropped instead of accepted past the buffer. It also refuses a duplicate assignment, a token selecting more than <code>top_k</code> experts, an unknown expert, and a token beyond the declared count. <code>seal_batch</code> freezes a complete batch only after checking that every token selected exactly <code>top_k</code> experts, that claimed accepted, dropped, fully dropped, and per-expert load counts match the recorded assignments exactly, that no assignment was dropped while its expert still had room unless priority dropping is declared, that dropped shares and load balance sit inside the declared bounds, that gate weights satisfy the declaration, and that a batch with the same input fingerprint under the same router version routed identically before. Accepted plus dropped therefore equals tokens times top_k, and a token that lost every expert is counted separately from one that lost a single assignment, because those are different failures wearing the same drop rate. <code>replay_batch</code> re-checks a claimed re-routing of a sealed batch assignment by assignment, experts and dropped flags exact and gate weights within tolerance, and a replay under a different router version is refused as a different computation. A refused seal mutates nothing, so the batch stays open to be corrected instead of half-frozen.</p>
+<p>The same checks grade a recorded run after the fact. <code>check_moe_routing</code> reads records for batch begin, route, seal, and replay, and findings name the failure: <code>capacity_exceeded</code>, <code>dropped_token_miscount</code>, <code>fully_dropped_miscount</code>, <code>unnecessary_drop</code>, <code>dropped_share_exceeded</code>, <code>expert_share_exceeded</code>, <code>dead_expert</code>, <code>load_imbalance_exceeded</code>, <code>nondeterministic_router</code>, and <code>replay_mismatch</code>, among a named list, so a post-mortem reads as a specific broken rule rather than a vague quality regression. <code>moe_contract</code> packages the grading as a trajectory contract, and the CLI gains a <code>moe</code> command over a trace file with top-k, capacity factor, balance, dropped share, and gate weight options, exit code 1 on a violated verdict.</p>
+<h2>What the seeded evidence shows, and where it stops</h2>
+<p>The example in <code>examples/moe.py</code> runs the cases that matter, and I re-ran it for this note. Eight tokens each select two of four experts at capacity factor 1.25, so one expert buffer holds five accepted assignments. A balanced batch seals with 16 accepted and 0 dropped. A second batch records one dropped assignment at the full expert, and a seal claiming 0 dropped is refused as <code>dropped_token_miscount</code>; the same batch then seals with honest accounting, 15 accepted and 1 dropped. The same input routed again under the same router lands on the same experts and seals. Across the seeded cases, 19 planted breaks are caught with 0 missed and 0 false positives on 11 clean near misses, including a capacity buffer filled exactly, drops accounted at the share bound, and a router version change that may legitimately route differently. The seeded fault benchmark gains a twenty-sixth scenario, a router accepting tokens at one expert past its capacity factor buffer, with a clean counterpart. The release adds 29 tests, 861 in total, and the full suite passes.</p>
+<p>The limits are stated in the module and belong next to the numbers. Token ids, expert choices, gate weights, dropped flags, input fingerprints, and router versions are trusted as recorded, so this checks the arithmetic and the bookkeeping around them, not whether the router chose well or whether a fingerprint really identifies the input. Determinism is judged on recorded assignments for the same fingerprint and router version, so nondeterminism the record does not show is invisible here. Load balance bounds are shares of selected assignments in one batch; they say nothing about balance across layers, across devices, or over a training run. Capacity is counted in assignments, not bytes or time. And nothing here judges whether dropping tokens was a good trade, only that every drop was counted and inside the declared share. Read the verdict as proof that the routing did what the record claims, under bounds declared before the batch ran.</p>
+<p>Neighbouring notes cover <a href="kv-prefix-cache-fairness-contracts-agent-loop-contracts.html">KV prefix cache fairness contracts</a>, which stop one tenant taxing every other tenant through a shared cache, and <a href="rollout-contracts-stale-group-post-training-agent-loop-contracts.html">rollout contracts for group-relative post-training</a>, which refuse a stale group training as a fresh update.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -226,6 +226,8 @@ footer{border-top:1px solid var(--line)}
     <p class="sub">Notes from building the projects above, with the limits stated next to the results. <a href="writing/">All writing</a>.</p>
     <ul class="projects">
       <li class="project">
+        <h3><a href="writing/moe-routing-contracts-dropped-token-agent-loop-contracts.html">The dropped token was never counted: MoE routing contracts in agent-loop-contracts 0.22.0</a></h3>
+        <p>agent-loop-contracts 0.22.0 adds MoE routing contracts: expert capacity from the capacity factor, exact accepted and dropped accounting, load balance bounds including a dead expert check, and router determinism under replay. Seeded cases catch 19 planted breaks, 0 false positives on 11 clean near misses. 861 tests. December 28, 2026.</p>
         <h3><a href="writing/speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html">The pass rate matched and 8 percent of outputs differed: speculative decoding audit in agent-eval-harness 0.21.0</a></h3>
         <p>agent-eval-harness 0.21.0 adds a speculative decoding audit: greedy output divergence against target-only judged with an interval, quality drop paired overall and per slice, and the speedup proven slice by slice before lossless and faster is reachable. Constructed example: one setup matches on all 600 items at 1.818x median speedup, one faster still at 2.222x diverges on 0.080 of outputs under an identical pass rate, and one holds a 2.000x headline while its code slice runs at 0.833x. Seeded faults 99 of 99 caught. 650 tests. December 28, 2026.</p>
         <h3><a href="writing/lora-adapter-swap-thrash-cycle-agent-loop-runtime.html">Every request paid the load: LoRA adapter swap contracts in agent-loop-runtime 0.13.0</a></h3>
