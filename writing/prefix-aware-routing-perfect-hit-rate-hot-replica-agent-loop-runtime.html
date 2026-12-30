@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A perfect cache hit rate sent 77 percent of traffic to one replica: prefix-aware routing contracts in agent-loop-runtime 0.18.0</title>
+<meta name="description" content="agent-loop-runtime 0.18.0 adds prefix-aware routing contracts for multi-replica inference serving: round robin, least loaded, cache affinity, and bounded affinity replayed on one stream, with a stale routing view option. In the worked example cache affinity hit 1.000 of prefix tokens but sent 0.770 of traffic to one replica at p95 1.641s and failed, while bounded affinity hit 0.975 at p95 0.108s and passed. 560 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/prefix-aware-routing-perfect-hit-rate-hot-replica-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="A perfect cache hit rate sent 77 percent of traffic to one replica: prefix-aware routing contracts in agent-loop-runtime 0.18.0">
+<meta property="og:description" content="agent-loop-runtime 0.18.0 adds prefix-aware routing contracts for multi-replica inference serving: round robin, least loaded, cache affinity, and bounded affinity replayed on one stream, with a stale routing view option. In the worked example cache affinity hit 1.000 of prefix tokens but sent 0.770 of traffic to one replica at p95 1.641s and failed, while bounded affinity hit 0.975 at p95 0.108s and passed. 560 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/prefix-aware-routing-perfect-hit-rate-hot-replica-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A perfect cache hit rate sent 77 percent of traffic to one replica: prefix-aware routing contracts in agent-loop-runtime 0.18.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.18.0 adds prefix-aware routing contracts for multi-replica inference serving: round robin, least loaded, cache affinity, and bounded affinity replayed on one stream, with a stale routing view option. In the worked example cache affinity hit 1.000 of prefix tokens but sent 0.770 of traffic to one replica at p95 1.641s and failed, while bounded affinity hit 0.975 at p95 0.108s and passed. 560 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "A perfect cache hit rate sent 77 percent of traffic to one replica: prefix-aware routing contracts in agent-loop-runtime 0.18.0", "description": "agent-loop-runtime 0.18.0 adds prefix-aware routing contracts for multi-replica inference serving: round robin, least loaded, cache affinity, and bounded affinity replayed on one stream, with a stale routing view option. In the worked example cache affinity hit 1.000 of prefix tokens but sent 0.770 of traffic to one replica at p95 1.641s and failed, while bounded affinity hit 0.975 at p95 0.108s and passed. 560 tests.", "url": "https://prateekkumbar4546.github.io/writing/prefix-aware-routing-perfect-hit-rate-hot-replica-agent-loop-runtime.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["prefix-aware routing", "KV cache", "inference serving", "load balancing", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>A perfect cache hit rate sent 77 percent of traffic to one replica: prefix-aware routing contracts in agent-loop-runtime 0.18.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.18.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a routing decision that looks optimal on the cache dashboard and wrong everywhere else.</p>
+<p>When several replicas serve the same model, each one holds its own prefix KV cache. A request that shares a long prefix with earlier traffic, a system prompt, a retrieved document, a conversation history, is cheaper on the replica that already cached that prefix, because those tokens do not need prefill again. So the obvious routing rule is cache affinity: send every request to the replica holding the longest matching prefix. The hit rate climbs toward perfect. The problem is that a popular shared prefix lives on one replica, so affinity sends every request carrying it to the same place. Perfect cache hit rate can be the failure mode.</p>
+<p>Version 0.18.0 adds prefix-aware routing contracts. Several replicas each hold a prefix KV cache with a token capacity and LRU eviction. Requests carry a prefix id, prefix tokens, and new tokens. Four routing policies replay on the same stream: round robin, least loaded, cache affinity (route to the replica caching the longest prefix match), and bounded affinity (affinity only if the holder backlog is within a slack of the least loaded replica, otherwise least loaded and pay the recompute). A stale routing view option models advertisement lag: the router snapshot refreshes every N requests, and routes sent on prefixes that have since been evicted are counted as stale routes. The contract bounds the minimum hit token fraction, maximum p95 latency, maximum replica share, and maximum stale fraction, and <code>choose_policy</code> picks the lowest prefill total among the policies that pass, or none if none pass. Standard library only, no model, no GPU. This is accounting, not serving.</p>
+<h2>The worked example</h2>
+<p>In the worked example, cache affinity hits 1.000 of prefix tokens and prefill drops to 76,800 tokens, the lowest in the table. It also sends 0.770 of all traffic to one replica, and p95 latency reaches 1.641s, the worst in the table. It fails the contract. Bounded affinity gives up 2.5 points of hit rate, 0.975 against 1.000, pays 90,112 prefill tokens instead of 76,800, and cuts p95 to 0.108s, about 15 times lower, with the busiest replica at 0.307 of traffic. It is the only policy that passes, and it is the one chosen. Round robin and least loaded spread traffic evenly and still fail, on hit rate and latency respectively: ignoring the cache costs prefill on every request, and least loaded still queues behind recompute.</p>
+<table>
+<tr><th>Policy</th><th>Hit token fraction</th><th>Prefill tokens</th><th>p95 latency</th><th>Max replica share</th><th>Contract</th></tr>
+<tr><td>round_robin</td><td>0.824</td><td>168,960</td><td>1.187s</td><td>0.250</td><td>fails</td></tr>
+<tr><td>least_loaded</td><td>0.875</td><td>142,336</td><td>0.553s</td><td>0.297</td><td>fails</td></tr>
+<tr><td>cache_affinity</td><td>1.000</td><td>76,800</td><td>1.641s</td><td>0.770</td><td>fails</td></tr>
+<tr><td>bounded_affinity</td><td>0.975</td><td>90,112</td><td>0.108s</td><td>0.307</td><td>passes, chosen</td></tr>
+</table>
+<h2>What the seeded eval shows</h2>
+<p>The seeded eval runs seed 42, 10 scenarios per family, under a contract of hit fraction at least 0.80, p95 at most 0.25s, replica share at most 0.50, and stale fraction at most 0.05. With uniform prefixes, affinity and bounded affinity both hit 1.000 at p95 0.006s and pass every scenario, while round robin hits 0.488 and least loaded 0.479. Affinity is free when no prefix is hot. With one hot shared prefix, affinity still hits 1.000 but p95 reaches 1.536s and one replica takes 0.740 of traffic, failing every scenario. Bounded affinity hits 0.986 at p95 0.095s with share 0.263 and is the only policy that passes. Round robin and least loaded hit 0.878 and 0.876 but sit at p95 0.642s and 0.547s, so spreading blindly is not enough either.</p>
+<p>Two families keep the result honest. On cold start, plain affinity wins: hit 0.968 and p95 0.058s, chosen, while bounded affinity is worse on both at 0.959 and 0.074s, because early diversions plant duplicate prefixes on other replicas before any queue exists to justify them. The slack that saves the hot prefix case costs something when there is no hotspot yet. On small cache churn, no policy passes at all: affinity hits 0.319 against 0.082 for round robin with 153 mean evictions, so affinity is still the best of a bad set, and the contract says so instead of picking a winner. A contract that sometimes chooses nothing is doing its job.</p>
+<p>The stale routing view family refreshes the router snapshot every 25 requests. Affinity then makes 29.5 stale routes per scenario, sending requests to replicas that have already evicted the prefix, and its hit fraction falls to 0.116 against 0.200 for the same streams under a fresh view. Bounded affinity makes 29.1 stale routes, barely better, because the slack check reads backlog, not cache contents. Round robin and least loaded make 0 stale routes by construction since they never route on cache state, but hit only 0.046. No policy passes. Advertisement lag quietly taxes exactly the policies that trust the advertisement.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The streams are synthetic, service is a token rate model, and there is no decode batching interaction and no network cost, so the latency figures compare policies inside the model rather than predict a deployment. Prefix identity is exact match on prefix id and cached length only, with no partial radix tree matching beyond cached length, so real prefix trees would find reuse this model misses. The stale view is a simple snapshot refreshed on a request count, not a gossip or heartbeat protocol. What the contracts do establish is the shape of the trade: hit rate, queueing, and replica share have to be bounded together, because any one of them optimised alone fails one of the families above. The full suite is 560 tests, up from 512.</p>
+<p>Neighbouring notes cover <a href="paged-attention-block-table-copy-on-write-fork-agent-loop-runtime.html">paged attention block table copy-on-write fork contracts in agent-loop-runtime 0.17.0</a>, <a href="prefill-decode-disaggregation-kv-transfer-agent-loop-runtime.html">prefill and decode disaggregation KV transfer contracts in agent-loop-runtime 0.16.0</a>, and <a href="prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">prefix KV cache reuse safety contracts in agent-loop-runtime 0.14.0</a>, which prices who may reuse a cached prefix rather than where the request should go.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
