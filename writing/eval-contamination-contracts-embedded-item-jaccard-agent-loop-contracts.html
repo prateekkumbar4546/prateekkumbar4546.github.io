@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaccard said 0.5 and the whole eval item was inside: eval contamination contracts in agent-loop-contracts 0.25.0</title>
+<meta name="description" content="agent-loop-contracts 0.25.0 adds eval contamination contracts for train and eval splits: Jaccard and containment bounds on normalised word shingles, answer and canary leak checks, and source group refusal. In the worked example an embedded eval item scored Jaccard 0.5 inside its bound and containment 1.0, and was refused. Seeded cases catch 12 of 12 planted breaks, 0 false positives on 6 clean near misses. 982 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/eval-contamination-contracts-embedded-item-jaccard-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Jaccard said 0.5 and the whole eval item was inside: eval contamination contracts in agent-loop-contracts 0.25.0">
+<meta property="og:description" content="agent-loop-contracts 0.25.0 adds eval contamination contracts for train and eval splits: Jaccard and containment bounds on normalised word shingles, answer and canary leak checks, and source group refusal. In the worked example an embedded eval item scored Jaccard 0.5 inside its bound and containment 1.0, and was refused. Seeded cases catch 12 of 12 planted breaks, 0 false positives on 6 clean near misses. 982 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/eval-contamination-contracts-embedded-item-jaccard-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Jaccard said 0.5 and the whole eval item was inside: eval contamination contracts in agent-loop-contracts 0.25.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.25.0 adds eval contamination contracts for train and eval splits: Jaccard and containment bounds on normalised word shingles, answer and canary leak checks, and source group refusal. In the worked example an embedded eval item scored Jaccard 0.5 inside its bound and containment 1.0, and was refused. Seeded cases catch 12 of 12 planted breaks, 0 false positives on 6 clean near misses. 982 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Jaccard said 0.5 and the whole eval item was inside: eval contamination contracts in agent-loop-contracts 0.25.0", "description": "agent-loop-contracts 0.25.0 adds eval contamination contracts for train and eval splits: Jaccard and containment bounds on normalised word shingles, answer and canary leak checks, and source group refusal. In the worked example an embedded eval item scored Jaccard 0.5 inside its bound and containment 1.0, and was refused. Seeded cases catch 12 of 12 planted breaks, 0 false positives on 6 clean near misses. 982 tests.", "url": "https://prateekkumbar4546.github.io/writing/eval-contamination-contracts-embedded-item-jaccard-agent-loop-contracts.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["eval contamination", "data decontamination", "train eval split", "Jaccard similarity", "containment", "canary", "benchmark leakage"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Jaccard said 0.5 and the whole eval item was inside: eval contamination contracts in agent-loop-contracts 0.25.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.25.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about keeping an eval item, its answer key, its canary, and its source group out of the training set.</p>
+<p>An eval score only means something if the model has not already seen the test. The leaks are rarely a verbatim copy of the whole suite. An eval item sits embedded inside a long training document, so a similarity score averaged over both texts looks modest. A short excerpt is admitted on its own. The question never travels, but the answer key does. A canary string planted in the suite shows up in training data, which proves the suite itself leaked. Or train and eval rows are split by row instead of by source, so two rows from one document land on opposite sides and the split leaks through the shared source even when no text matches. A single overlap number catches only the first of these shapes, and only when the two texts are similar in length.</p>
+<p>agent-loop-contracts 0.25.0 adds eval contamination contracts for train and eval splits, checked before an item is admitted rather than audited after training. Text is normalised (Unicode NFKC, case folded, punctuation treated as a separator), then compared as sets of word shingles under two bounds. Jaccard similarity catches near-duplicates of similar length. Containment, shared shingles over the smaller set, catches an eval item embedded in a long document and a short excerpt admitted on its own. Items shorter than the shingle size fall back to token sets, so a short eval item is still compared instead of skipped.</p>
+<h2>Two bounds, an answer check, a canary, and a source group</h2>
+<p><code>ContaminationPolicy</code> declares the overlap shape. The Jaccard bound is required, because an overlap bound is meaningless without the value its owner chose for their data, and the containment bound defaults to 0.8. An exact normalised match is refused at any thresholds. <code>ContaminationLedger</code> is the live gate: <code>register_eval</code> refuses exact duplicates inside the suite and checks a late eval item against admitted training items in reverse, including its answer, so a late eval set cannot launder a leak. <code>register_canary</code> pins one canary and refuses it if admitted training data already contains it. <code>freeze_eval_suite</code> pins the suite version and stops further registration. <code>admit_training</code> checks one item against every registered eval item through a shingle inverted index and refuses exact matches, near-duplicates, containment breaches, answer leaks, canary leaks, and source group leaks, reporting the closest match and its measured overlap. Registered answers of at least <code>min_answer_tokens</code> tokens and a registered canary are searched as token sequences inside training text, a shared source group across the split is refused even with no textual overlap, and <code>require_source_group</code> refuses items that declare no group. An optional <code>max_eval_overlap</code> bound keeps near-duplicate eval items from inflating the effective sample size. <code>audit_training</code> runs the same check without mutating anything, and <code>seal_dataset</code> freezes both sides only after the suite is frozen, the declared minimums are met, a declared answer check actually had answers to search, and claimed decontamination statistics match the recorded checks exactly, so a report cannot claim a maximum similarity the checked items do not support. <code>check_contamination</code> grades a recorded run from the same record shapes, <code>contamination_contract</code> packages the grading as a trajectory contract, and the CLI gains <code>contamination trace.json --max-jaccard X</code>.</p>
+<h2>What the worked example and seeded cases show</h2>
+<p>I re-ran the example and the full test suite for this note. Under a policy of max Jaccard 0.5, max containment 0.8, and shingle size 3, a clean training item was admitted with closest Jaccard 0. A long document embedding the eval item was refused as <code>containment_exceeded</code> with Jaccard 0.5, inside its bound, and containment 1.0: every shingle of the eval item was present, and only the second bound saw it. An item carrying only the answer was refused as <code>answer_leak</code> naming the matched eval item. Sealing with matching claimed statistics was allowed. The seeded cases catch 12 of 12 planted breaks with 0 false positives on 6 clean near misses. The release adds 46 tests in the new module, 982 in total, and the full suite passes.</p>
+<p>The clean near misses include the honest failure, and it belongs next to the numbers. A paraphrase passes the lexical bounds, because this is lexical overlap, not semantic overlap. A translation, or a reworded question with the same answer and different words, can pass every bound here; the answer and canary checks catch only the leaks that carry those exact token sequences. Normalisation folds case, punctuation, and compatibility characters, but not number formats, synonyms, or code reformatting that renames identifiers. Thresholds are declared shapes, not findings about what overlap is safe for a given benchmark: boilerplate shared by every item in a domain can trip a tight bound, and a loose bound admits real near-duplicates. Answers shorter than <code>min_answer_tokens</code> are not searched, because a two word answer matches everywhere. Ids, source groups, and the text itself are trusted as recorded; this checks the overlap arithmetic around them, not whether the registered suite is the suite that was actually run, or whether training data the ledger never saw contained the eval set. The seeded cases are synthetic by construction; they show the rules behave as stated, not how often real datasets are contaminated.</p>
+<p>Neighbouring notes cover <a href="contamination-audit-verbatim-score-collapses-paraphrase-agent-eval-harness.html">the contamination audit in agent-eval-harness</a>, which measures what a verbatim score collapses to under paraphrase after the fact, <a href="checkpoint-promotion-gate-contamination-fde-toolkit.html">the checkpoint promotion gate in fde-toolkit</a>, which refuses a checkpoint whose training data contained the eval set, <a href="reward-drift-contracts-proxy-climbed-reference-flat-agent-loop-contracts.html">reward drift contracts</a>, which check whether a post-training gain is real, and <a href="suite-hygiene-audit-answer-in-prompt-agent-eval-harness.html">suite hygiene audits</a>, which check whether the answer was already in the prompt.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
