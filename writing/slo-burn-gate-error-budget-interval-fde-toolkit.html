@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three times the allowed error rate and still not proven: SLO burn gate in fde-toolkit 0.10.0</title>
+<meta name="description" content="fde-toolkit 0.10.0 adds an SLO burn rate and error budget gate: recent windows judged by a Wilson interval on the bad event rate against fast and slow burn thresholds, with a remaining budget floor and an exhaustion projection. In the synthetic demo, burn rates of 0.4, 0.5, and 0.4 over 1, 6, and 24 hour windows at a 99.9 percent SLO stay within budget, while 6 bad events in 2000 holds because its interval straddles the slow threshold. Seeded eval: 13 families, 40 scenarios each, every family as expected. 403 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/slo-burn-gate-error-budget-interval-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Three times the allowed error rate and still not proven: SLO burn gate in fde-toolkit 0.10.0">
+<meta property="og:description" content="fde-toolkit 0.10.0 adds an SLO burn rate and error budget gate: recent windows judged by a Wilson interval on the bad event rate against fast and slow burn thresholds, with a remaining budget floor and an exhaustion projection. In the synthetic demo, burn rates of 0.4, 0.5, and 0.4 over 1, 6, and 24 hour windows at a 99.9 percent SLO stay within budget, while 6 bad events in 2000 holds because its interval straddles the slow threshold. Seeded eval: 13 families, 40 scenarios each, every family as expected. 403 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/slo-burn-gate-error-budget-interval-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Three times the allowed error rate and still not proven: SLO burn gate in fde-toolkit 0.10.0">
+<meta name="twitter:description" content="fde-toolkit 0.10.0 adds an SLO burn rate and error budget gate: recent windows judged by a Wilson interval on the bad event rate against fast and slow burn thresholds, with a remaining budget floor and an exhaustion projection. In the synthetic demo, burn rates of 0.4, 0.5, and 0.4 over 1, 6, and 24 hour windows at a 99.9 percent SLO stay within budget, while 6 bad events in 2000 holds because its interval straddles the slow threshold. Seeded eval: 13 families, 40 scenarios each, every family as expected. 403 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Three times the allowed error rate and still not proven: SLO burn gate in fde-toolkit 0.10.0", "description": "fde-toolkit 0.10.0 adds an SLO burn rate and error budget gate: recent windows judged by a Wilson interval on the bad event rate against fast and slow burn thresholds, with a remaining budget floor and an exhaustion projection. In the synthetic demo, burn rates of 0.4, 0.5, and 0.4 over 1, 6, and 24 hour windows at a 99.9 percent SLO stay within budget, while 6 bad events in 2000 holds because its interval straddles the slow threshold. Seeded eval: 13 families, 40 scenarios each, every family as expected. 403 tests.", "url": "https://prateekkumbar4546.github.io/writing/slo-burn-gate-error-budget-interval-fde-toolkit.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["SLO", "error budget", "burn rate", "GenAI deployment", "reliability"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Three times the allowed error rate and still not proven: SLO burn gate in fde-toolkit 0.10.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.10.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the question that starts after a deployment goes live: how fast is the error budget burning, and is that fast enough to act on now?</p>
+<p>Most burn alerts compare a point estimate against a threshold. On a small window that pages on noise: a handful of bad events in a quiet hour can read as many times the allowed error rate, and the next hour reads calm again. The opposite failure is just as common. A long window averages a bad hour into a calm day, so the budget drains while every dashboard stays green. Burn rate itself is simple arithmetic, the observed bad event rate divided by the rate the SLO allows, where 1 spends the budget exactly as fast as the SLO window permits. The decision around it is where the care belongs.</p>
+<p>fde-toolkit already had a canary decision, which compares a candidate against a baseline while a slice is serving, and an inference budget gate, which prices a candidate before a model swap. Neither watches the objective once a deployment is live. Version 0.10.0 adds <code>evaluate_slo_burn</code> in a new <code>slo_burn</code> module, with a <code>fde-toolkit slo-burn</code> command for JSON configs. It takes recent windows, each a length in hours plus total, bad, and good event counts, and returns within budget, hold, or alert.</p>
+<h2>The interval decides, not the point estimate</h2>
+<p>Each window is judged by a Wilson confidence interval on its bad event rate, scaled into burn rate units. The whole interval at or above the fast threshold, 14.4 by default, is a fast burn alert: at that rate a 30 day budget is gone in about two days if it continues. The whole interval at or above the slow threshold, 3 by default, is a slow burn alert. The whole interval below the slow threshold is within budget. An interval straddling the slow threshold holds for more events instead of paging on a guess. That means a point estimate above the fast threshold can still hold on a small window, which is the honest answer when the window cannot tell a burn from noise yet. The defaults are starting points in the shape of common multiwindow alerting practice, not standards, and the docs say to set them with the service owner.</p>
+<p>The gate fails closed to hold. No windows, a missing required window, duplicate window names, unknown fields, inconsistent counts, a non-positive window length, and a window below the minimum event count all hold with explicit reasons. Required windows matter because a missing short window otherwise leaves only the calm long one, and the verdict reads healthy for the wrong reason. A confirmed burn still alerts when another window is broken, because a fast burn should not wait for a metrics fix, and the reasons list names every hold next to the alert. When the caller supplies the fraction of budget remaining, it is checked against a floor, zero by default so an exhausted budget alerts even when recent windows are calm, and each window reports the fraction of the whole budget it consumed and how many hours the remaining budget lasts if that burn continues.</p>
+<h2>What the demo and seeded cases show</h2>
+<p>I re-ran the demo, the seeded eval, and the full test suite for this note. The synthetic demo windows burn at 0.4, 0.5, and 0.4 over 1, 6, and 24 hours at a 99.9 percent SLO, with 72 percent of the budget remaining, so the verdict is within budget and the remaining budget lasts about 1,296 hours at the 1 hour burn rate if it continues. A window with 400 bad events in 20,000 burns at 20, interval 18.2 to 22.0, and alerts as a fast burn. A window with 6 bad events in 2,000 sits exactly on the slow threshold at a burn rate of 3, but its interval runs 1.4 to 6.5, so it holds. Same threshold, different evidence, different verdict. That is the point of the interval.</p>
+<p>The seeded eval covers 13 families at 40 synthetic scenarios each, seed 42, and every family lands 40 of 40 as expected: healthy windows within budget; fast burn, slow burn, an exhausted budget, and a fast burn next to a broken window alert; a straddling interval, an undersized severe burn, a missing required window, a duplicate window, inconsistent counts, an unknown field, and an invalid remaining fraction hold. One family pins the documented limit: a bad event definition that counts no failures stays within budget 40 of 40, because the gate judges the counts it is given and cannot audit what a bad event means. The full suite is 403 tests, up from 352.</p>
+<p>The limits belong next to the numbers. The gate does not fetch metrics, define bad events, or page anyone, and a within budget verdict proves only that the supplied windows stayed below the supplied thresholds at the stated confidence. The exhaustion projection is arithmetic, not a forecast: it assumes the burn rate and traffic mix stay put. Windows usually overlap, so per window consumption must not be summed. Repeatedly re-checking as events accumulate makes the stated confidence optimistic, the same peeking caveat as the other interval gates in the toolkit. The seeded cases are synthetic by construction; they show the decision rule behaves as stated, not how often real services burn their budgets.</p>
+<p>Neighbouring notes cover <a href="checkpoint-promotion-gate-contamination-fde-toolkit.html">the checkpoint promotion gate in fde-toolkit 0.8.0</a>, which decides before serving, <a href="inference-budget-gate-cost-per-success-fde-toolkit.html">the inference budget gate in fde-toolkit 0.7.0</a>, which prices a candidate against absolute budgets, and <a href="shadow-mode-paired-intervals-straddling-margin-fde-toolkit.html">shadow mode comparison in fde-toolkit 0.6.0</a>, where an interval straddling a margin holds the same way.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
