@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet came back as WALLET: categorical drift contracts in holds 0.22.0</title>
+<meta name="description" content="holds 0.22.0 adds categorical drift contracts: a category column checked against a reference batch for unseen labels, vanished labels, and total variation distance between the mixes. In the worked example a renamed payment method failed with an unseen share of 0.2, named with the row it first arrived on. Seeded faults 57 of 57 caught, 300 of 300 correct seeded batches pass. 525 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/categorical-drift-contracts-renamed-label-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Wallet came back as WALLET: categorical drift contracts in holds 0.22.0">
+<meta property="og:description" content="holds 0.22.0 adds categorical drift contracts: a category column checked against a reference batch for unseen labels, vanished labels, and total variation distance between the mixes. In the worked example a renamed payment method failed with an unseen share of 0.2, named with the row it first arrived on. Seeded faults 57 of 57 caught, 300 of 300 correct seeded batches pass. 525 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/categorical-drift-contracts-renamed-label-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Wallet came back as WALLET: categorical drift contracts in holds 0.22.0">
+<meta name="twitter:description" content="holds 0.22.0 adds categorical drift contracts: a category column checked against a reference batch for unseen labels, vanished labels, and total variation distance between the mixes. In the worked example a renamed payment method failed with an unseen share of 0.2, named with the row it first arrived on. Seeded faults 57 of 57 caught, 300 of 300 correct seeded batches pass. 525 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Wallet came back as WALLET: categorical drift contracts in holds 0.22.0", "description": "holds 0.22.0 adds categorical drift contracts: a category column checked against a reference batch for unseen labels, vanished labels, and total variation distance between the mixes. In the worked example a renamed payment method failed with an unseen share of 0.2, named with the row it first arrived on. Seeded faults 57 of 57 caught, 300 of 300 correct seeded batches pass. 525 tests.", "url": "https://prateekkumbar4546.github.io/writing/categorical-drift-contracts-renamed-label-holds.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["categorical drift", "data drift", "contracts", "data pipelines", "machine learning"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Wallet came back as WALLET: categorical drift contracts in holds 0.22.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.22.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the column type numeric drift checks cannot judge: a category.</p>
+<p>A category column breaks in three quiet ways. An upstream rename turns wallet into WALLET, and a one-hot encoder fitted on the old labels maps the new one to all zeros without a word. A filter or a retired code makes a category vanish, and its segment report reads zero instead of missing, which looks like a business result. Or the mix itself walks: no label is new, none is missing, but half the batch is suddenly one category, and every model trained on the old mix is scoring a different population. The schema passes through all three, because every value is still a plausible string.</p>
+<p>holds already had numeric drift contracts, which compare numbers against a reference batch with population stability index and quantile shifts, and value domain contracts, which judge values against a stated allowed list. Neither compares the category shares of two batches. A domain list cannot say the mix moved, and bins and quantiles mean nothing for labels. Version 0.22.0 adds categorical drift contracts: <code>category_drift_ok</code>, <code>category_drift_contract</code>, and <code>check_category_drift</code> compare a current batch against a reference batch column by column, and <code>category_drift_stats</code> reports the arithmetic without a verdict.</p>
+<h2>Three bounds, each naming a different failure</h2>
+<p>The unseen fraction is the share of current rows carrying a category the reference never carried, zero by default, so one renamed label fails and the counterexample names the label, its share, and the row it first arrived on. The vanished fraction is the share of reference rows whose category the current batch no longer carries, checked only when a bound is stated, because a rare category missing from a small batch can be ordinary sampling rather than a dropped segment. Total variation distance is half the sum of absolute share changes over every category on either side: the share of the batch that would have to change category to restore the reference mix. That is the bound that catches a mix shift inventing and retiring nothing. A value exactly at a bound passes, compared in exact rational arithmetic rather than float rounding, and batches below a stated minimum row count fail as insufficient evidence instead of passing quietly, because shares over a handful of rows are noise wearing a number.</p>
+<p>Category values compare by repr, the same rule group values follow elsewhere in holds, so 1, True, 1.0, and "1" are four different categories and an upstream cast is a rename the check can see. None is a category like any other, so a null surge shows up as mix shift instead of being skipped, and a NaN or a container value fails with the side, row, and column named. A bound outside 0 to 1 raises instead of stating nothing, since these bounds are shares of a batch.</p>
+<h2>What the worked example and seeded cases show</h2>
+<p>I ran the example and the full test suite for this note. The worked example publishes a payment method column against a reference batch of 100 rows, half card, then cash, then wallet, with an unseen bound of 0, a vanished bound of 0.05, and a total variation bound of 0.25. The reference mix passes. The same batch with wallet renamed upstream fails with an unseen share of 0.2, naming WALLET and row 80, where it first arrived. Three categorical drift faults joined the seeded-bug benchmark, method renamed upstream, method dropped entirely, and mix walked toward one method, and the benchmark now catches 57 of 57. In the seeded eval behind the tests, 300 seeded reference batches with the same category counts shuffled pass 300 of 300, a renamed label is detected in 300 of 300 cases, and a mix shift moving half of every other label into the first is detected in 300 of 300 cases where its output differs from the clean batch, against a stated total variation bound of 0.1 in that eval. The release adds 18 tests, 525 in total, and the full suite passes.</p>
+<p>The limits belong next to the numbers. The bounds are the contract, stated by whoever writes them, not a significance test: nothing here says whether a mix shift is real or sampling noise, only whether it crossed the line someone wrote down, and a bound set loose will wave through exactly the drift it was meant to catch. The check is univariate per column, so two columns can keep their own mixes while their combinations change, and it will not see that. Whether the reference batch was the right reference is outside what these rows can settle, and a reference captured from an already broken week makes the broken mix the standard. The vanished bound is opt-in for a reason stated above, which also means a segment can retire unnoticed if nobody states it. The seeded cases are synthetic by construction; they show the rules behave as stated, not how often real pipelines rename a label.</p>
+<p>Neighbouring notes cover <a href="distribution-drift-contracts-schema-passes-data-moved.html">distribution drift contracts</a>, the numeric sibling this release completes, <a href="value-domain-contracts-percentage-140-schema-passes.html">value domain contracts</a>, which judge a column against a stated allowed list rather than a reference batch, and <a href="lag-feature-contracts-forgotten-shift-holds.html">lag feature contracts in holds 0.21.0</a>, the previous release.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
