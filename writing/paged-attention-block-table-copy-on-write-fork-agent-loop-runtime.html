@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven of eight beam branches read another branch tokens: paged attention block table copy-on-write fork contracts in agent-loop-runtime 0.17.0</title>
+<meta name="description" content="agent-loop-runtime 0.17.0 adds paged attention block table copy-on-write fork contracts: reference counted block sharing priced against eager copy and unsafe shared mutable writing. In the seeded eval shared mutable writing corrupted 7 of 8 beam branches and 31 of 32 fanout branches with no error raised, while copy-on-write copied 67 and 240 tokens against eager copy at 8,259 and 65,776. 512 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/paged-attention-block-table-copy-on-write-fork-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Seven of eight beam branches read another branch tokens: paged attention block table copy-on-write fork contracts in agent-loop-runtime 0.17.0">
+<meta property="og:description" content="agent-loop-runtime 0.17.0 adds paged attention block table copy-on-write fork contracts: reference counted block sharing priced against eager copy and unsafe shared mutable writing. In the seeded eval shared mutable writing corrupted 7 of 8 beam branches and 31 of 32 fanout branches with no error raised, while copy-on-write copied 67 and 240 tokens against eager copy at 8,259 and 65,776. 512 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/paged-attention-block-table-copy-on-write-fork-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Seven of eight beam branches read another branch tokens: paged attention block table copy-on-write fork contracts in agent-loop-runtime 0.17.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.17.0 adds paged attention block table copy-on-write fork contracts: reference counted block sharing priced against eager copy and unsafe shared mutable writing. In the seeded eval shared mutable writing corrupted 7 of 8 beam branches and 31 of 32 fanout branches with no error raised, while copy-on-write copied 67 and 240 tokens against eager copy at 8,259 and 65,776. 512 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Seven of eight beam branches read another branch tokens: paged attention block table copy-on-write fork contracts in agent-loop-runtime 0.17.0", "description": "agent-loop-runtime 0.17.0 adds paged attention block table copy-on-write fork contracts: reference counted block sharing priced against eager copy and unsafe shared mutable writing. In the seeded eval shared mutable writing corrupted 7 of 8 beam branches and 31 of 32 fanout branches with no error raised, while copy-on-write copied 67 and 240 tokens against eager copy at 8,259 and 65,776. 512 tests.", "url": "https://prateekkumbar4546.github.io/writing/paged-attention-block-table-copy-on-write-fork-agent-loop-runtime.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["paged attention", "block table", "copy-on-write", "reference counting", "KV cache", "beam search", "inference serving"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Seven of eight beam branches read another branch tokens: paged attention block table copy-on-write fork contracts in agent-loop-runtime 0.17.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.17.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about what happens when a sequence forks and two block tables point at the same physical key-value blocks.</p>
+<p>Paged key-value cache allocation stores a sequence as a block table: a list of fixed size physical blocks, shared between sequences when one sequence forks from another, as in beam search, parallel sampling, and speculative branches. Sharing is where the savings are, and also where a quiet correctness bug lives. If a fork shares the parent tail block and both branches then append different tokens into that same block, the second writer overwrites the first writer tokens. Neither sequence errors. Each one simply reads back a history that is partly the other branch history, and generation continues from corrupted state. Prefix reuse asked whether a cache hit was allowed, and capacity planning priced how many sequences fit. Neither one checked what a fork does to the blocks both sides still point at.</p>
+<p>agent-loop-runtime 0.17.0 adds paged attention block table copy-on-write fork contracts for this shape, pure Python accounting with no model, GPU, or kernel. Physical blocks hold caller token ids so corruption is observable as a read-back mismatch instead of a claim. <code>PagedBlockManager</code> owns one block pool: create allocates, fork shares or copies, append writes, free returns blocks only at reference count zero, and <code>audit</code> re-derives every reference count from the live block tables and names any mismatch, any block both free and referenced, and any block referenced twice by one sequence. <code>PagedBlockPlanner</code> replays a caller operation list under each fork mode while tracking the expected logical tokens of every live sequence independently, reading every sequence back after each step, so a sequence corrupted and then freed is still counted.</p>
+<h2>Three fork modes, atomic allocation, and a contract that bounds corruption at zero</h2>
+<p><code>copy_on_write</code> shares every block at fork, increments reference counts, and copies only a shared partial tail block before appending into it, so one append copies at most one block minus one token whatever the prefix length; a fork whose tail block is already full copies nothing, because the next token lands in a fresh block. <code>eager_copy</code> copies every block at fork, safe under any later write pattern and paying the full prefix copy for every branch, including branches that never write. <code>shared_mutable</code> shares blocks and writes in place. It is the unsafe baseline, kept so the eval can show the corruption a missing copy-on-write guard produces, and so a workload where it happens not to corrupt is visible as luck rather than proof. Allocation is atomic: a create, fork, or append that cannot get every block it needs raises <code>BlockAllocationError</code> and leaves sequence contents, block tables, and reference counts exactly as they were, with only the failed allocation counter moving, because a half appended sequence or a reference count bumped for a fork that never happened is a leak or a double free waiting for a later step. <code>PagedBlockContract</code> bounds corrupted sequences, leaked blocks, tokens copied, allocation failure fraction, and peak block fraction, names every bound that broke, and rejects an empty contract. Mode choice keeps the modes passing the contract, picks the fewest tokens copied, then the lowest peak block use, and returns no mode at all when none pass. A contract that does not bound corruption can pick the unsafe mode on copy cost alone, which is why the eval contract bounds corruption at zero.</p>
+<h2>What the worked example and seeded evidence show, including where the bug hides</h2>
+<p>I re-ran the example and the seeded eval for this note. The example forks a 1,032 token parent into eight branches that each append 64 different tokens, under a contract of at most 0 corrupted sequences, 0 leaked blocks, 4,096 tokens copied, and 0.05 allocation failure fraction. Copy-on-write corrupted nothing, copied 64 tokens in total, eight partial tails, peaked at 105 blocks, and passed. Eager copy also corrupted nothing and copied 8,256 tokens, peaking at 617 blocks, and failed the copy bound. Shared mutable writing copied nothing, peaked at 97 blocks, and corrupted 7 of the 8 branches without raising any error: the last writer branch read its own tokens and every earlier branch read a history someone else had overwritten. The contract chose copy-on-write. Forking the same shape at an exact block boundary, a 1,024 token parent, changed the unsafe row completely: shared mutable corrupted nothing and passed, because appends landed in fresh blocks and never wrote into a shared one.</p>
+<p>The seeded eval (seed 42, 10 scenarios per family, blocks of 16 tokens, same contract) separates the shapes. In the beam divergence family shared mutable writing corrupted 7.0 branches per scenario while copy-on-write copied 67 tokens against eager copy at 8,259. In the prefix fanout family, 32 branches off a long shared prefix, it corrupted 31.0 branches, and copy-on-write copied 240 tokens against 65,776, a factor of about 274, because eager copy cost grows with prefix length times branch count while copy-on-write stays at one tail block per branch. In the append heavy family both safe modes passed every scenario, copy-on-write copying 46 tokens and eager copy 1,582, because branches that append far more than the prefix they forked from make copy cost stop being the deciding term. Churn cycles, forty create, fork, append, and free cycles per scenario, leaked zero blocks under copy-on-write and corrupted 80 sequences per scenario under shared mutable writing. The release adds 38 tests in the new module, 512 in total, and the full suite passes.</p>
+<p>The negative results matter as much, and there are two. In the pool exhaustion family the pool is too small for the branches asked for: copy-on-write failed 0.413 of steps and eager copy 0.908, because each eager fork needs the whole prefix in fresh blocks before it can start, and no mode passed. Atomic allocation means the safe modes corrupted nothing while failing, but the fix is a bigger pool or fewer branches, not a different fork mode, and the contract returned no mode at all rather than crowning a least-bad winner. In the tail full fork family the parent length is an exact block multiple and even the unsafe mode corrupted nothing and passed every scenario. That is how a missing copy-on-write guard hides from a test suite that only forks at block boundaries, and it is why the other families fork mid-block on purpose.</p>
+<p>The limits are stated in the module and belong next to the numbers. This is accounting, not serving. One block pool, one block size, append only sequences: truncation, sliding window eviction, and block swapping to host memory are not modelled. Token ids stand in for key-value state, so copy cost is counted in tokens copied, not bytes, bandwidth, or kernel time, and a real copy moves every layer and head. Reference counts are exact integers updated in one thread, so races between a finishing sequence and a fork on another worker are not modelled. Prefix sharing is by fork only; two unrelated sequences with the same prompt do not share blocks here, and hash based prefix lookup is a separate mechanism. Corruption detection compares token ids, where a real cache holds floats and a partial overwrite could corrupt some heads and not others. The workloads are constructed shapes and seeded scenarios, not a serving trace, and nothing ran on a GPU. Read the verdict as a statement about fork modes under one stated model and as a deployment gate: which mode bounds corruption at zero, what the safe modes cost in copies and peak blocks, and where the honest answer is a bigger pool.</p>
+<p>Neighbouring notes cover <a href="prefill-decode-disaggregation-kv-transfer-agent-loop-runtime.html">prefill and decode disaggregation KV transfer contracts</a>, which price moving key-value state across a shared link, <a href="prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">prefix KV cache reuse safety contracts</a>, which ask whether a cache hit was allowed, <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a>, which prices how many sequences fit, and <a href="continuous-batching-admission-fairness-starvation-agent-loop-runtime.html">continuous batching admission fairness contracts</a>, which price which waiting request gets the next free slot.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
