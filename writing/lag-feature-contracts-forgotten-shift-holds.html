@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yesterday carried today's amount: lag feature contracts in holds 0.21.0</title>
+<meta name="description" content="holds 0.21.0 adds lag feature contracts: an output column checked row by row against the exact value from the stated number of rows earlier in the same group, warm-up rows null, a null source copied as null. In the worked example a forgotten shift failed on the warm-up row with 9 violations over 9 rows. Seeded faults 54 of 54 caught, 300 of 300 correct seeded tables pass. 507 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/lag-feature-contracts-forgotten-shift-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Yesterday carried today's amount: lag feature contracts in holds 0.21.0">
+<meta property="og:description" content="holds 0.21.0 adds lag feature contracts: an output column checked row by row against the exact value from the stated number of rows earlier in the same group, warm-up rows null, a null source copied as null. In the worked example a forgotten shift failed on the warm-up row with 9 violations over 9 rows. Seeded faults 54 of 54 caught, 300 of 300 correct seeded tables pass. 507 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/lag-feature-contracts-forgotten-shift-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Yesterday carried today's amount: lag feature contracts in holds 0.21.0">
+<meta name="twitter:description" content="holds 0.21.0 adds lag feature contracts: an output column checked row by row against the exact value from the stated number of rows earlier in the same group, warm-up rows null, a null source copied as null. In the worked example a forgotten shift failed on the warm-up row with 9 violations over 9 rows. Seeded faults 54 of 54 caught, 300 of 300 correct seeded tables pass. 507 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Yesterday carried today's amount: lag feature contracts in holds 0.21.0", "description": "holds 0.21.0 adds lag feature contracts: an output column checked row by row against the exact value from the stated number of rows earlier in the same group, warm-up rows null, a null source copied as null. In the worked example a forgotten shift failed on the warm-up row with 9 violations over 9 rows. Seeded faults 54 of 54 caught, 300 of 300 correct seeded tables pass. 507 tests.", "url": "https://prateekkumbar4546.github.io/writing/lag-feature-contracts-forgotten-shift-holds.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["lag features", "feature engineering", "data leakage", "contracts", "data pipelines"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Yesterday carried today's amount: lag feature contracts in holds 0.21.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.21.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the plainest history feature there is: yesterday's value, copied onto today's row.</p>
+<p>A lag feature is one line of code and one of the easiest leaks to ship. Forget the shift and the feature copies the current row, which is the target wearing a feature name. Shift the wrong way and it copies tomorrow. Compute it over the whole table instead of per group and a new store's first day carries the previous store's yesterday. Fill the first row with zero and no history reads as a real day of no sales. Every one of these produces plausible values on every row, and the first two score better offline than they can ever score live, which is exactly why they survive review.</p>
+<p>holds already had rolling window contracts, which recompute an aggregate over a stated window, and point in time contracts, which check when a feature was observed. Neither judges the plain copy. Version 0.21.0 adds lag feature contracts: <code>lag_ok</code>, <code>lag_contract</code>, and <code>check_lag</code> verify that an output column is exactly the value from the stated number of rows earlier in the same group, in row order, and <code>lag_stats</code> reports the arithmetic without a verdict.</p>
+<h2>The statement, and what fails against it</h2>
+<p>The statement is the distance and the group. <code>periods</code> states how many rows back the copy comes from, and a lag of zero rows raises instead of failing every batch, because copying the current row is not history. <code>group_cols</code> names whose history it is; with none stated, the whole table is one group, so the grouping is part of the statement and judging grouped data as one group fails. The first stated number of rows of each group are warm-up and must carry null. A null source value copies as null and counts as computed, which keeps missing history distinguishable from no history in the stats; a NaN source fails, since it names no value a later row can copy. The copy is exact, same type and equal value, so 1 lagged as 1.0 or True fails, and categorical values copy the same way numeric ones do. Rows are judged in the order given and never reordered, because row order is the statement: sort by event time first.</p>
+<h2>What the worked example and seeded cases show</h2>
+<p>I re-ran the example and the full test suite for this note. The worked example carries daily store sales with the previous day as a feature, first day per store null, paired with input conservation so a step cannot rewrite the amounts and lag the rewrite. The correct feature passes. The same rows with the shift forgotten fail on row 0, the warm-up row carrying 1000 where null belongs, with 9 violations over 9 rows: every row is wrong, and the counterexample names the first one with its group, source row, and expected copy. Three lag faults joined the seeded-bug benchmark, forgotten shift, yesterday ignoring the store, and warm-up filled with zero, and the benchmark now catches 54 of 54. In the seeded eval behind the tests, 300 seeded random tables lagged correctly pass 300 of 300, and a forgotten shift is detected in 290 of 290 cases where its output differs from the correct one. The release adds 19 tests, 507 in total, and the full suite passes.</p>
+<p>The limits belong next to the numbers. A correct lag is not thereby a correct feature: the values copied can be wrong, the rows can arrive in the wrong order before they reach the check, and history before the first row given is outside what these rows can settle, which is why the warm-up rule matters and also why it cannot see a batch that starts mid-history. The check is exact over the rows given and silent about the next batch. It judges row distance, not time distance, so a lag over irregularly spaced events copies the previous event however old it is; cadence and freshness contracts cover the time side. The seeded cases are synthetic by construction; they show the rules behave as stated, not how often real pipelines forget the shift.</p>
+<p>Neighbouring notes cover <a href="as-of-join-contracts-future-price-priced-order-holds.html">as-of join contracts in holds 0.19.0</a>, which check which past row a joined feature was copied from, <a href="contracts-for-python-data-code.html">contracts for Python data code</a>, which explains how holds grades its verdicts by evidence, and <a href="prove-the-contract-not-the-code-holds-preprint-zenodo.html">the holds preprint on Zenodo</a>. The citation for that preprint now uses the concept DOI, <a href="https://doi.org/10.5281/zenodo.25696001">10.5281/zenodo.25696001</a>, which always resolves to the latest version.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
