@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The distribution was exact and the bonus token was missing: speculative sampling audit in agent-eval-harness 0.25.0</title>
+<meta name="description" content="agent-eval-harness 0.25.0 adds a speculative sampling distribution equivalence audit: emitted counts judged against the declared target distribution by total variation distance with chi-square support, acceptance against its theoretical rate, and one bonus token per fully accepted step. In the seeded eval the correct rejection rule reads equivalent at worst total variation 0.0086, eight fault variants read distorted, and the correct rule at 500 tokens per scenario reads unknown at 0.0740 on noise alone. 813 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The distribution was exact and the bonus token was missing: speculative sampling audit in agent-eval-harness 0.25.0">
+<meta property="og:description" content="agent-eval-harness 0.25.0 adds a speculative sampling distribution equivalence audit: emitted counts judged against the declared target distribution by total variation distance with chi-square support, acceptance against its theoretical rate, and one bonus token per fully accepted step. In the seeded eval the correct rejection rule reads equivalent at worst total variation 0.0086, eight fault variants read distorted, and the correct rule at 500 tokens per scenario reads unknown at 0.0740 on noise alone. 813 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The distribution was exact and the bonus token was missing: speculative sampling audit in agent-eval-harness 0.25.0">
+<meta name="twitter:description" content="agent-eval-harness 0.25.0 adds a speculative sampling distribution equivalence audit: emitted counts judged against the declared target distribution by total variation distance with chi-square support, acceptance against its theoretical rate, and one bonus token per fully accepted step. In the seeded eval the correct rejection rule reads equivalent at worst total variation 0.0086, eight fault variants read distorted, and the correct rule at 500 tokens per scenario reads unknown at 0.0740 on noise alone. 813 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The distribution was exact and the bonus token was missing: speculative sampling audit in agent-eval-harness 0.25.0", "description": "agent-eval-harness 0.25.0 adds a speculative sampling distribution equivalence audit: emitted counts judged against the declared target distribution by total variation distance with chi-square support, acceptance against its theoretical rate, and one bonus token per fully accepted step. In the seeded eval the correct rejection rule reads equivalent at worst total variation 0.0086, eight fault variants read distorted, and the correct rule at 500 tokens per scenario reads unknown at 0.0740 on noise alone. 813 tests.", "url": "https://prateekkumbar4546.github.io/writing/speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["speculative decoding", "rejection sampling", "total variation distance", "inference serving", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The distribution was exact and the bonus token was missing: speculative sampling audit in agent-eval-harness 0.25.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.25.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the half of the speculative decoding claim that text comparison cannot judge.</p>
+
+<p>Speculative decoding under greedy decoding has an easy audit: the speculative output should match target-only output token for token, and any difference is a bug. Version 0.21.0 of this harness shipped that audit and stated its limit plainly. Under sampling there is no text to match. The promise is distributional: the emitted token distribution equals the target distribution at the declared temperature and top-p, exactly, by rejection sampling. A draft token drawn from the draft law q is accepted with probability min(1, p(x) / q(x)), and on rejection the token is redrawn from the residual norm(max(0, p - q)). Break any part of that and nothing crashes. Outputs still read well, pass rates barely move, and the server quietly serves a different distribution than the one configured. Comparing sampled texts cannot see it, because two correct sampled runs differ too.</p>
+<p>Version 0.25.0 adds the distributional test. A scenario carries the known target and draft laws for one position, and an observation carries emitted counts, single-position acceptance telemetry, and bonus token counts from the sampler under audit. The verdict is a conjunction. Empirical total variation distance from the emitted counts to the target must sit inside a declared tolerance, default 0.02, and a gap beyond it needs chi-square support before it convicts, so sampling noise is not mistaken for distortion. Observed acceptance must match the theoretical rate sum(min(p, q)) that the two distributions predict, because acceptance is not a free parameter of a correct implementation. No emitted token may sit where the target assigns zero probability. And exactly one bonus token must arrive per fully accepted step, with unreported bonus telemetry reading unknown, never equivalent. When the counts are distorted, counterfactual emitted laws (the draft served as target, a wrong residual redraw, a tempered target, a top-p truncated target) are scored against the counts and the closest is named as the suspected fault, because distorted alone does not tell a serving team which line to fix.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval runs a reference rejection sampler plus eight named faults over peaked, flat, and tail-heavy eight-token scenarios, 20,000 seeded steps each. The correct rule reads equivalent at worst total variation 0.0086, with acceptance 0.893, 0.868, and 0.805 against theoretical 0.890, 0.870, and 0.800. Every fault reads distorted, and the five distribution faults are attributed to the right counterfactual in every scenario.</p>
+<table>
+<tr><th>Implementation</th><th>Worst TV to target</th><th>Acceptance by scenario</th><th>Verdict</th></tr>
+<tr><td>correct</td><td>0.0086</td><td>0.893, 0.868, 0.805</td><td>equivalent</td></tr>
+<tr><td>accept_always</td><td>0.2051</td><td>1.000, 1.000, 1.000</td><td>distorted</td></tr>
+<tr><td>biased_acceptance</td><td>0.1040</td><td>0.946, 0.933, 0.903</td><td>distorted</td></tr>
+<tr><td>wrong_residual_draft</td><td>0.1654</td><td>0.893, 0.868, 0.805</td><td>distorted</td></tr>
+<tr><td>wrong_residual_target</td><td>0.1268</td><td>0.893, 0.868, 0.805</td><td>distorted</td></tr>
+<tr><td>temperature_mismatch</td><td>0.1205</td><td>0.795, 0.823, 0.904</td><td>distorted</td></tr>
+<tr><td>top_p_mismatch</td><td>0.0709</td><td>0.869, 0.835, 0.809</td><td>distorted</td></tr>
+<tr><td>missing_bonus</td><td>0.0086</td><td>0.893, 0.868, 0.805</td><td>distorted</td></tr>
+<tr><td>duplicate_bonus</td><td>0.0086</td><td>0.893, 0.868, 0.805</td><td>distorted</td></tr>
+</table>
+<p>Two rows carry the argument. The wrong residual faults keep acceptance exactly at the correct rule's values, because the acceptance step is untouched; only the redraw law is wrong, and only the emitted distribution shows it. The bonus faults keep the worst distance at the correct rule's own 0.0086, because a dropped bonus token leaves the distribution exact while quietly returning the speedup, and a duplicated one emits a token no target distribution produced. A distribution test alone clears both, which is why the bonus count is a gate and not a footnote. The temperature and top-p rows matter for a different reason: verifying against a target computed at 0.7 times the declared temperature, or truncated at top-p 0.9 the caller never declared, are configuration bugs, not sampler bugs, and they still serve a sharpened or truncated distribution that no pass rate will flag.</p>
+<h2>What does not work yet</h2>
+<p>The honest limit is sample size. The correct rule at 500 tokens per scenario sits 0.0740 total variation from the target on noise alone, further than the top-p fault sits at 20,000 tokens, and the audit reads unknown there rather than convicting or clearing. At 2,000 tokens it reads unknown at 0.0310, at 5,000 unknown at 0.0120 because the minimum sample gate has not been met, and only at 20,000 does it read equivalent. A planning helper puts the floor at roughly 7,800 to 10,800 emitted tokens for these targets at a 0.02 tolerance, where expected noise falls under half the tolerance. That is the price of auditing a distribution instead of a text, and any cheaper claim is reading noise. The audit also needs scenarios where the true target and draft laws are supplied, so it fits synthetic probes and logged logits replayed offline, not raw production traffic where the target law is unknown. Acceptance telemetry must count a single draft position, and counts pooled across positions of real generations are correlated through context, so the chi-square value gates constructed probes and only diagnoses elsewhere. Nothing here ran a model or measured a serving stack; the numbers are from the reference sampler over constructed distributions, and they are reproducible from the seed in the example.</p>
+<p>Neighbouring notes cover <a href="speculative-decoding-audit-pass-rate-matched-outputs-differed-agent-eval-harness.html">the greedy speculative decoding audit in agent-eval-harness 0.21.0</a>, which this release completes on the sampling side, <a href="quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html">the quantization audit in agent-eval-harness 0.20.0</a>, and <a href="batch-invariance-audit-pass-rate-flat-outputs-rewritten-agent-eval-harness.html">the batch invariance audit in agent-eval-harness 0.17.0</a>, which makes the same point for batching that this one makes for sampling: the headline can hold while the thing actually served changes. The full suite is 813 tests, up from 787, and the seeded-fault benchmark grows to 123 of 123 caught.</p>
+
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
