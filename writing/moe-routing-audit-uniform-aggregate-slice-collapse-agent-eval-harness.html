@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The aggregate was uniform and every slice went to one expert: mixture of experts routing audit in agent-eval-harness 0.26.0</title>
+<meta name="description" content="agent-eval-harness 0.26.0 adds a mixture of experts routing audit: per layer and per slice expert shares tested against uniform or declared expected shares with Holm correction, dead experts, effective expert count, load balancing loss, and dropped selections at capacity, with thin telemetry reading unknown. In the constructed example a uniform aggregate built from single expert domain slices reads imbalanced, a collapsed router sits at 3.47 effective experts of 8, and 400 tokens read unknown. 850 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/moe-routing-audit-uniform-aggregate-slice-collapse-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The aggregate was uniform and every slice went to one expert: mixture of experts routing audit in agent-eval-harness 0.26.0">
+<meta property="og:description" content="agent-eval-harness 0.26.0 adds a mixture of experts routing audit: per layer and per slice expert shares tested against uniform or declared expected shares with Holm correction, dead experts, effective expert count, load balancing loss, and dropped selections at capacity, with thin telemetry reading unknown. In the constructed example a uniform aggregate built from single expert domain slices reads imbalanced, a collapsed router sits at 3.47 effective experts of 8, and 400 tokens read unknown. 850 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/moe-routing-audit-uniform-aggregate-slice-collapse-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The aggregate was uniform and every slice went to one expert: mixture of experts routing audit in agent-eval-harness 0.26.0">
+<meta name="twitter:description" content="agent-eval-harness 0.26.0 adds a mixture of experts routing audit: per layer and per slice expert shares tested against uniform or declared expected shares with Holm correction, dead experts, effective expert count, load balancing loss, and dropped selections at capacity, with thin telemetry reading unknown. In the constructed example a uniform aggregate built from single expert domain slices reads imbalanced, a collapsed router sits at 3.47 effective experts of 8, and 400 tokens read unknown. 850 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The aggregate was uniform and every slice went to one expert: mixture of experts routing audit in agent-eval-harness 0.26.0", "description": "agent-eval-harness 0.26.0 adds a mixture of experts routing audit: per layer and per slice expert shares tested against uniform or declared expected shares with Holm correction, dead experts, effective expert count, load balancing loss, and dropped selections at capacity, with thin telemetry reading unknown. In the constructed example a uniform aggregate built from single expert domain slices reads imbalanced, a collapsed router sits at 3.47 effective experts of 8, and 400 tokens read unknown. 850 tests.", "url": "https://prateekkumbar4546.github.io/writing/moe-routing-audit-uniform-aggregate-slice-collapse-agent-eval-harness.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["mixture of experts", "load balancing", "expert collapse", "token dropping", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The aggregate was uniform and every slice went to one expert: mixture of experts routing audit in agent-eval-harness 0.26.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.26.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a balance claim that aggregate utilisation cannot judge.</p>
+
+<p>A sparse mixture of experts model advertises capacity cheaply: many experts, a router that sends each token to a few of them, and a load balancing loss that is supposed to keep the work spread. The failure mode is quiet. The router collapses onto a handful of experts, the rest go dead and stop learning, the hot experts overflow their capacity and tokens are dropped, and the training loss still goes down, because the surviving experts are the ones doing all the work. The dashboard number, expert utilisation averaged over layers and traffic, hides every part of that. Worse, it can look perfect while the routing is degenerate: eight domain slices each sent to a different single expert average to an exactly uniform split.</p>
+<p>Version 0.26.0 adds an audit for the claim itself. Telemetry arrives per layer and per traffic slice: tokens routed, the top-k selections that landed on each expert, selections dropped at capacity, and optionally summed router probability mass and per expert capacity. The accounting has to close before anything is judged: selections landed plus selections dropped equals tokens times top-k, and telemetry that does not add up reads unknown, never balanced. Expert shares are then tested per layer and per slice against uniform, or against declared expected shares when the router claims a non-uniform split. An expert is flagged only when its share sits outside a declared ratio band, by default below half or above one and a half times expected, and the deviation survives Holm correction across every expert, layer, and slice tested. That pairing matters in both directions: at production token counts every share deviates significantly from uniform, so significance alone would convict routers whose imbalance costs nothing, and a family of uncorrected slice tests would manufacture false alarms. Dead experts beyond a declared allowance, an effective expert count below a fraction of the roster, a Switch style load balancing loss above its bound when gate mass is reported, and a dropped selection rate above its bound each fail the claim on their own. Thin evidence reads unknown: too few tokens in a layer or a slice, or capacity declared with dropped selections unreported.</p>
+<h2>The constructed example</h2>
+<p>The example works constructed telemetry over eight experts. Nothing here ran a model or a router; the counts are built so each verdict has a known right answer.</p>
+<table>
+<tr><th>Router</th><th>Effective experts</th><th>Share ratios</th><th>Dropped rate</th><th>Verdict</th></tr>
+<tr><td>balanced</td><td>8.00 of 8</td><td>0.98 to 1.02</td><td>0.0000</td><td>balanced</td></tr>
+<tr><td>collapsed</td><td>3.47 of 8</td><td>0.10 to 5.20</td><td>0.0000</td><td>imbalanced</td></tr>
+<tr><td>slice-collapsed</td><td>8.00 of 8 aggregate</td><td>1.00 to 1.00 aggregate</td><td>0.0000</td><td>imbalanced</td></tr>
+<tr><td>thin evidence</td><td>7.99 of 8</td><td>0.90 to 1.10</td><td>0.0000</td><td>unknown</td></tr>
+<tr><td>dropping at capacity</td><td>8.00 of 8</td><td>1.00 to 1.00</td><td>0.0476</td><td>imbalanced</td></tr>
+</table>
+<p>Two rows carry the argument. The slice-collapsed router is the one an aggregate dashboard certifies: effective experts a perfect 8.00, every aggregate share ratio exactly 1.00, and every domain slice routed to a single expert, which the per slice tests flag at ratio 8.00. Domain specialisation is what routers are trained toward, so slice level concentration is the expected direction of travel; the balance claim has to answer whether it stays inside the declared band, and only slice level tests can answer that. The dropping row is the mirror case: dispatch is perfectly uniform and the verdict still fails, because 4.76 percent of selections never landed. Balance among the survivors is not balance.</p>
+<h2>What does not work yet</h2>
+<p>The limits belong next to the numbers. The audit judges whether work spread as claimed, not whether the right expert got the token: balanced routing can still route badly, and no utilisation telemetry can see that. Uniform is the default expected split because that is the claim most load balancing losses make, but a router designed to specialise by domain will read imbalanced on a domain slice unless the caller declares the expected shares or looser ratios; that is a statement about the declared claim, not about quality. Selections from one token under top-k above 1, and tokens inside one sequence, are correlated, so the intervals read narrower than independent draws would deserve. Gate probability mass must be summed over the same tokens as the selections or the load balancing loss judges a different window than the one that ran, and when gate mass is absent the loss is reported as an estimate from dispatch fractions and does not gate the verdict. The seeded-fault benchmark grows by seven routing faults, collapsed router, slice collapse under a uniform aggregate, dead expert, capacity dropping, thin evidence presented as proof, accounting that does not close, and a clean balanced guard, to 130 of 130 caught. The full suite is 850 tests.</p>
+<p>Neighbouring notes cover <a href="moe-routing-contracts-dropped-token-agent-loop-contracts.html">MoE routing contracts in agent-loop-contracts 0.22.0</a>, which checks capacity arithmetic at contract level, <a href="speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html">the speculative sampling audit in agent-eval-harness 0.25.0</a>, and <a href="quantization-audit-arithmetic-slice-collapse-agent-eval-harness.html">the quantization audit in agent-eval-harness 0.20.0</a>, where a slice collapse also hid under a steady headline.</p>
+
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
