@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The worse beam stayed and the winner was never proved: beam search contracts in agent-loop-contracts 0.29.0</title>
+<meta name="description" content="agent-loop-contracts 0.29.0 adds beam search contracts: kept beams must be the top recorded candidates by cumulative log probability, cumulative scores recompute from parent plus token, the length normalised winner must be the best finished hypothesis, and a search cannot finish while a live beam could still beat it under an optimistic bound. In the seeded example, keeping a beam scoring -0.7 over a recorded expansion scoring -0.6 is refused as kept_not_top_k, and a finish declared while a live beam at -0.6 could still beat the winner at normalised score -0.40 is refused as premature_finish. Seeded beam cases catch 21 of 21 planted breaks with 0 false positives on 8 clean near misses. The seeded fault benchmark reads 33 of 33 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 27 clean scenarios. 1,118 tests. The contracts grade recorded token ids and scores, not logits, so a candidate pool truncated before recording passes unranked.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/beam-search-contracts-worse-beam-kept-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The worse beam stayed and the winner was never proved: beam search contracts in agent-loop-contracts 0.29.0">
+<meta property="og:description" content="agent-loop-contracts 0.29.0 adds beam search contracts: kept beams must be the top recorded candidates by cumulative log probability, cumulative scores recompute from parent plus token, the length normalised winner must be the best finished hypothesis, and a search cannot finish while a live beam could still beat it under an optimistic bound. In the seeded example, keeping a beam scoring -0.7 over a recorded expansion scoring -0.6 is refused as kept_not_top_k, and a finish declared while a live beam at -0.6 could still beat the winner at normalised score -0.40 is refused as premature_finish. Seeded beam cases catch 21 of 21 planted breaks with 0 false positives on 8 clean near misses. The seeded fault benchmark reads 33 of 33 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 27 clean scenarios. 1,118 tests. The contracts grade recorded token ids and scores, not logits, so a candidate pool truncated before recording passes unranked.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/beam-search-contracts-worse-beam-kept-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The worse beam stayed and the winner was never proved: beam search contracts in agent-loop-contracts 0.29.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.29.0 adds beam search contracts: kept beams must be the top recorded candidates by cumulative log probability, cumulative scores recompute from parent plus token, the length normalised winner must be the best finished hypothesis, and a search cannot finish while a live beam could still beat it under an optimistic bound. In the seeded example, keeping a beam scoring -0.7 over a recorded expansion scoring -0.6 is refused as kept_not_top_k, and a finish declared while a live beam at -0.6 could still beat the winner at normalised score -0.40 is refused as premature_finish. Seeded beam cases catch 21 of 21 planted breaks with 0 false positives on 8 clean near misses. The seeded fault benchmark reads 33 of 33 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 27 clean scenarios. 1,118 tests. The contracts grade recorded token ids and scores, not logits, so a candidate pool truncated before recording passes unranked.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The worse beam stayed and the winner was never proved: beam search contracts in agent-loop-contracts 0.29.0", "description": "agent-loop-contracts 0.29.0 adds beam search contracts: kept beams must be the top recorded candidates by cumulative log probability, cumulative scores recompute from parent plus token, the length normalised winner must be the best finished hypothesis, and a search cannot finish while a live beam could still beat it under an optimistic bound. In the seeded example, keeping a beam scoring -0.7 over a recorded expansion scoring -0.6 is refused as kept_not_top_k, and a finish declared while a live beam at -0.6 could still beat the winner at normalised score -0.40 is refused as premature_finish. Seeded beam cases catch 21 of 21 planted breaks with 0 false positives on 8 clean near misses. The seeded fault benchmark reads 33 of 33 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 27 clean scenarios. 1,118 tests. The contracts grade recorded token ids and scores, not logits, so a candidate pool truncated before recording passes unranked.", "url": "https://prateekkumbar4546.github.io/writing/beam-search-contracts-worse-beam-kept-agent-loop-contracts.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["beam search", "decoding", "length penalty", "log probability", "inference", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The worse beam stayed and the winner was never proved: beam search contracts in agent-loop-contracts 0.29.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.29.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a beam search whose pruning and stopping rules can quietly stop matching the scores it recorded.</p>
+<p>Beam search keeps a fixed number of partial hypotheses alive, expands each by one token, and prunes the expansions back to the beam width by cumulative log probability. Finished hypotheses are set aside and the winner is picked at the end, usually after a length penalty normalises the cumulative score so short hypotheses do not win by saying less. Every step is arithmetic on recorded scores, and every step has a quiet failure mode. A kept beam whose cumulative score is not its parent score plus the token log probability was scored by something other than the model. A beam kept over a higher scoring recorded expansion means the pruning did not rank what it claims to rank. A beam that shrinks below the declared width while recorded expansions remain throws away search that was already paid for. An end of sequence token kept before the declared minimum length, or a repeated ngram kept under a no repeat rule, means the masks were not applied. A winner selected over a better length normalised score, or a search declared finished while a live beam could still beat the winner, reports a winner the search never proved. None of these faults stop decoding. The text still reads fine.</p>
+<p>Version 0.29.0 adds <code>BeamPolicy</code>, <code>BeamLedger</code>, <code>check_beam</code>, and <code>beam_contract</code>, plus a CLI form, <code>beam trace.json --beam-width N</code>. The policy requires the beam width, because pruning is meaningless without the width its owner chose. Length penalty exponent, end of sequence token, vocabulary size, minimum and maximum length, no repeat ngram size, model version pin, and optimal finish are declared switches, and what the policy does not declare is not judged. A step records the parent beams, the candidate expansions considered, and the beams kept. Kept beams must be exactly the top beam width candidates by cumulative score, ties broken by parent index then token id, in descending order, with cumulative scores that recompute from parent plus token. End of sequence selections move to the finished pool and do not refill the beam that step, and the next step must expand exactly the live beams the last accepted step kept. A finish record names the finished hypotheses, any live beams left, and the selection. Claimed normalised scores are recomputed as cumulative score over length to the declared exponent, and the selection must be the best normalised score. Refusals name the failure, including <code>kept_not_top_k</code>, <code>cum_logprob_mismatch</code>, <code>beam_underfilled</code>, <code>selected_not_best</code>, and <code>premature_finish</code>, and a refusal mutates nothing except the checked and rejected counters.</p>
+<p>The stopping rule is the part worth stating plainly. With optimal finish required, which needs a declared maximum length, the finish is refused while a live beam could still beat the winner. Future log probabilities are at most zero, so a live beam best possible normalised score is its current cumulative score over the maximum length to the exponent. If that optimistic bound beats the winner, stopping was premature, whatever the live beam would eventually have produced.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>python3 examples/beam.py</code>, works constructed records at beam width 2 with length penalty exponent 1.0 and maximum length 10. Nothing ran a model, so the numbers describe the contracts on recorded scores, not a decoding stack.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Worse beam kept: expansions scoring -0.3, -0.6, and -0.7 recorded, beams scoring -0.3 and -0.7 kept</td><td>refused as <code>kept_not_top_k</code></td></tr>
+<tr><td>Faithful top two kept from the same three expansions</td><td>accepted, kept 2 of 3</td></tr>
+<tr><td>Finish declared with winner at normalised score -0.40 and a live beam at cumulative score -0.6, whose optimistic bound is -0.06</td><td>refused as <code>premature_finish</code></td></tr>
+<tr><td>Same finish with the live beam at cumulative score -6.0, whose optimistic bound is -0.60</td><td>accepted, selected score -0.40</td></tr>
+<tr><td>Seeded beam cases</td><td>21 of 21 planted breaks caught, 0 false positives on 8 clean near misses</td></tr>
+</table>
+<p>The clean near misses matter as much as the catches. They include a length penalty picking the longer hypothesis, raw scores picking the shorter, an optimal finish bound that clears, and a tie broken by parent then token, so the rules are shown accepting the cases a stricter reading would wrongly refuse. The seeded fault benchmark gains a thirty-third scenario, a decoding loop keeping a beam scoring -0.7 over a recorded expansion scoring -0.6 and publishing its text as the winner. Across the benchmark, 33 of 33 faulty scenarios are detected with harm prevented and rollback verified, and 0 false positives on 27 clean scenarios. The full suite at this release is 1,118 tests, 36 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. These contracts grade recorded token ids and scores, not logits. A step whose parents, candidates, and kept beams are internally consistent passes even if the candidate pool was truncated before recording, because an expansion nobody recorded cannot be ranked; the top beam width rule is judged over the recorded pool only. The declared selection semantics are one coherent variant, not every serving stack: stacks that refill the beam after an end of sequence selection, rank finished hypotheses into the same top k, or prune by a score threshold will not match this shape. The length penalty is cumulative score over length to the exponent, and other normalisations are different formulas that this release does not grade. The premature finish bound is optimistic, so it can refuse a finish that would in fact have kept its winner; it proves stopping was safe, not that stopping was wrong about the eventual text. The seeded cases are synthetic by construction. They show the rules behave as stated, not how often real decoding stacks prune wrong. What the contracts do settle is narrower and checkable: given these parents, these recorded expansions, this beam width, and this length penalty, the kept beams are the top recorded candidates with scores that recompute, the winner is the best finished hypothesis, and stopping was proved safe under the bound, or the refusal names where they are not.</p>
+<p>Neighbouring notes cover <a href="speculative-decoding-contracts-rejected-token-leak-agent-loop-contracts.html">speculative decoding contracts in agent-loop-contracts 0.28.0</a>, the previous release in this repo, and <a href="nucleus-top-p-truncation-contracts-crossing-candidate-holds.html">nucleus (top-p) truncation contracts in holds 0.23.0</a>, which grades the sampling side of the same decoding step.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
