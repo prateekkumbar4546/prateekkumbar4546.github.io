@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The retry charged twice and the key alone answered wrong: tool call idempotency and replay guard contracts in agent-loop-runtime 0.22.0</title>
+<meta name="description" content="agent-loop-runtime 0.22.0 adds tool call idempotency and replay guard contracts: an idempotency ledger keyed by caller supplied key plus an exact fingerprint of tool and arguments, answering execute, replay with the stored result, in flight while a first attempt may still be applying its effect, or conflict when a key is reused for a different call, with claim leases, retryable and non-retryable failure handling, retention expiry, and a log audit that names duplicate executions and wrong replays. In the seeded eval (seed 42, 10 scenarios per family, 20 logical calls per scenario) no guard executed all 1000 retry storm attempts with 800 duplicates, key-only replay answered 200 of 400 key reuse attempts with the wrong result, and the ledger held duplicates and wrong replays at zero in every family, turned key reuse into 200 named conflicts, and counted 200 expiry re-executions apart as the stated retention limit. 709 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/tool-call-idempotency-replay-guard-second-charge-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The retry charged twice and the key alone answered wrong: tool call idempotency and replay guard contracts in agent-loop-runtime 0.22.0">
+<meta property="og:description" content="agent-loop-runtime 0.22.0 adds tool call idempotency and replay guard contracts: an idempotency ledger keyed by caller supplied key plus an exact fingerprint of tool and arguments, answering execute, replay with the stored result, in flight while a first attempt may still be applying its effect, or conflict when a key is reused for a different call, with claim leases, retryable and non-retryable failure handling, retention expiry, and a log audit that names duplicate executions and wrong replays. In the seeded eval (seed 42, 10 scenarios per family, 20 logical calls per scenario) no guard executed all 1000 retry storm attempts with 800 duplicates, key-only replay answered 200 of 400 key reuse attempts with the wrong result, and the ledger held duplicates and wrong replays at zero in every family, turned key reuse into 200 named conflicts, and counted 200 expiry re-executions apart as the stated retention limit. 709 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/tool-call-idempotency-replay-guard-second-charge-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The retry charged twice and the key alone answered wrong: tool call idempotency and replay guard contracts in agent-loop-runtime 0.22.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.22.0 adds tool call idempotency and replay guard contracts: an idempotency ledger keyed by caller supplied key plus an exact fingerprint of tool and arguments, answering execute, replay with the stored result, in flight while a first attempt may still be applying its effect, or conflict when a key is reused for a different call, with claim leases, retryable and non-retryable failure handling, retention expiry, and a log audit that names duplicate executions and wrong replays. In the seeded eval (seed 42, 10 scenarios per family, 20 logical calls per scenario) no guard executed all 1000 retry storm attempts with 800 duplicates, key-only replay answered 200 of 400 key reuse attempts with the wrong result, and the ledger held duplicates and wrong replays at zero in every family, turned key reuse into 200 named conflicts, and counted 200 expiry re-executions apart as the stated retention limit. 709 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The retry charged twice and the key alone answered wrong: tool call idempotency and replay guard contracts in agent-loop-runtime 0.22.0", "description": "agent-loop-runtime 0.22.0 adds tool call idempotency and replay guard contracts: an idempotency ledger keyed by caller supplied key plus an exact fingerprint of tool and arguments, answering execute, replay with the stored result, in flight while a first attempt may still be applying its effect, or conflict when a key is reused for a different call, with claim leases, retryable and non-retryable failure handling, retention expiry, and a log audit that names duplicate executions and wrong replays. In the seeded eval (seed 42, 10 scenarios per family, 20 logical calls per scenario) no guard executed all 1000 retry storm attempts with 800 duplicates, key-only replay answered 200 of 400 key reuse attempts with the wrong result, and the ledger held duplicates and wrong replays at zero in every family, turned key reuse into 200 named conflicts, and counted 200 expiry re-executions apart as the stated retention limit. 709 tests.", "url": "https://prateekkumbar4546.github.io/writing/tool-call-idempotency-replay-guard-second-charge-agent-loop-runtime.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["agent runtime", "idempotency", "tool calls", "exactly once"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The retry charged twice and the key alone answered wrong: tool call idempotency and replay guard contracts in agent-loop-runtime 0.22.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.22.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about what a loop should do when it cannot tell whether a tool call already happened.</p>
+<p>An agent loop retries for ordinary reasons. A call times out after the downstream system applied it. A checkpoint resumes and replays the last step. The model reissues a call whose observation never arrived. Loop detection can count the repeats after the fact, but it cannot tell a safe retry from a second charge, because the question is not how often the call was issued. The question is whether this exact call already took effect, and what it returned when it did.</p>
+<p>Version 0.22.0 adds <code>IdempotencyLedger</code>, <code>IdempotencyContract</code>, <code>fingerprint_call</code>, and <code>verify_execution_log</code>, pure Python with caller supplied time and no network. Before executing, the loop calls <code>begin</code> with a caller supplied idempotency key and the call itself. The ledger answers one of four things: <code>execute</code>, meaning no record exists and this attempt owns the effect; <code>replay</code>, with the stored result of the earlier execution; <code>in_flight</code>, while a first attempt may still be applying its effect; or <code>conflict</code>, when the key is reused for a different call. That last answer is the one a key-only cache cannot give. A key names an intent, and the fingerprint proves the retry is the same intent.</p>
+<p>The fingerprint is exact: tool plus arguments as canonical JSON, so a near-miss surfaces as a conflict and never replays. Only <code>10</code> and <code>10.0</code> fingerprint alike. A claim abandoned by a crash blocks retries until its lease expires, then a retry takes over with an incremented attempt count; with no lease it blocks forever, which is stated rather than hidden. Retryable failures release the claim under the same key and fingerprint, non-retryable failures are stored and replayed, completed entries expire after a stated TTL, and eviction under size pressure drops the oldest settled entry and never an in-flight claim, raising instead when every entry is in flight. State is plain JSON for checkpoints, so a resumed run keeps its replay protection. <code>verify_execution_log</code> audits a recorded log after the fact and names duplicate executions, key reuse executed under a different fingerprint, replays with no prior execution, and replayed results that differ from the executed result, reading <code>unknown</code> on thin evidence.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval (seed 42, 10 scenarios per family, 20 logical calls per scenario, 60 second lease, 3600 second retention) runs three policies over the same attempt streams: no guard, key-only replay, and the ledger.</p>
+<table>
+<tr><th>Family</th><th>No guard</th><th>Key only</th><th>Ledger</th></tr>
+<tr><td>Retry storm, 1000 attempts</td><td>1000 executions, 800 duplicates</td><td>200 executions, 800 replays</td><td>200 executions, 800 replays, 0 duplicates</td></tr>
+<tr><td>Key reuse for a different call, 400 attempts</td><td>400 executions</td><td>200 executions, 200 wrong replays</td><td>200 executions, 200 named conflicts, 0 wrong replays</td></tr>
+<tr><td>Distinct near-miss calls, 400 attempts</td><td>400 executions</td><td>400 executions</td><td>400 executions, no false replays</td></tr>
+<tr><td>Crash and resume, 600 attempts</td><td>600 executions, 200 duplicates</td><td>400 executions, 200 replays</td><td>400 executions, 200 replays, 0 duplicates</td></tr>
+<tr><td>Retry after retention expiry, 400 attempts</td><td>400 executions</td><td>400 executions</td><td>400 executions, 200 expiry re-executions counted apart</td></tr>
+</table>
+<p>Two rows carry the argument. In the retry storm, no guard turns 200 logical calls into 1000 executions and 800 duplicates, and both guarded policies fix that. In key reuse, key-only replay fixes the storm and then answers 200 of 400 attempts with the wrong result, because the key matched and nothing checked that the call behind it was the same call. The ledger turns those 200 into named conflicts instead. A wrong replay is worse than a duplicate in one respect: nothing downstream errors, and the loop proceeds on a result that belongs to a different call.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Exactly-once holds only inside the retention window: the 200 expiry re-executions are counted apart from duplicates because they are the stated retention limit, not a surprise, and a retry that arrives after the TTL executes again. A takeover after a crash between the effect and <code>complete</code> can still duplicate unless the downstream system accepts the same idempotency key, because the ledger cannot observe an effect it never recorded. One ledger instance is one process, so concurrent workers need shared storage behind the same contract, which this release does not provide. The fingerprint is exact, so a semantically identical call with reordered list arguments or a reformatted string reads as a conflict and needs a human or a caller side canonical form. The eval is seeded and constructed; it shows the rules behave as stated on these attempt streams, not how often real loops retry. The full suite at this release is 709 tests, 35 of them new.</p>
+<p>Neighbouring notes cover <a href="exactly-once-effects-rollback-cannot-uncharge-a-card.html">exactly-once effects and why rollback cannot uncharge a card</a>, and <a href="kv-eviction-attention-sink-sliding-window-agent-loop-runtime.html">the attention sink and sliding window KV eviction contracts in agent-loop-runtime 0.21.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
