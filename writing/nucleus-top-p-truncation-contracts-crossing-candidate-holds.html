@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The kept tokens summed to 0.8 at top_p 0.9: nucleus (top-p) truncation contracts in holds 0.23.0</title>
+<meta name="description" content="holds 0.23.0 adds nucleus (top-p) truncation contracts: the kept candidates of a sampling distribution checked as the smallest set of highest probability candidates reaching a stated top_p, per group, with renormalized values summing to 1. In the seeded eval (seed 20261231, 300 constructed distributions over 3 to 12 candidates, top_p 0.5 to 0.99) correct truncation passed 300 of 300, dropping the crossing candidate was detected 300 of 300, and keeping one candidate too many and forgetting to renormalize were each detected in 284 of 284 cases where the output differed beyond tolerance. Seeded-bug benchmark 60 of 60. 543 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/nucleus-top-p-truncation-contracts-crossing-candidate-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The kept tokens summed to 0.8 at top_p 0.9: nucleus (top-p) truncation contracts in holds 0.23.0">
+<meta property="og:description" content="holds 0.23.0 adds nucleus (top-p) truncation contracts: the kept candidates of a sampling distribution checked as the smallest set of highest probability candidates reaching a stated top_p, per group, with renormalized values summing to 1. In the seeded eval (seed 20261231, 300 constructed distributions over 3 to 12 candidates, top_p 0.5 to 0.99) correct truncation passed 300 of 300, dropping the crossing candidate was detected 300 of 300, and keeping one candidate too many and forgetting to renormalize were each detected in 284 of 284 cases where the output differed beyond tolerance. Seeded-bug benchmark 60 of 60. 543 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/nucleus-top-p-truncation-contracts-crossing-candidate-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The kept tokens summed to 0.8 at top_p 0.9: nucleus (top-p) truncation contracts in holds 0.23.0">
+<meta name="twitter:description" content="holds 0.23.0 adds nucleus (top-p) truncation contracts: the kept candidates of a sampling distribution checked as the smallest set of highest probability candidates reaching a stated top_p, per group, with renormalized values summing to 1. In the seeded eval (seed 20261231, 300 constructed distributions over 3 to 12 candidates, top_p 0.5 to 0.99) correct truncation passed 300 of 300, dropping the crossing candidate was detected 300 of 300, and keeping one candidate too many and forgetting to renormalize were each detected in 284 of 284 cases where the output differed beyond tolerance. Seeded-bug benchmark 60 of 60. 543 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The kept tokens summed to 0.8 at top_p 0.9: nucleus (top-p) truncation contracts in holds 0.23.0", "description": "holds 0.23.0 adds nucleus (top-p) truncation contracts: the kept candidates of a sampling distribution checked as the smallest set of highest probability candidates reaching a stated top_p, per group, with renormalized values summing to 1. In the seeded eval (seed 20261231, 300 constructed distributions over 3 to 12 candidates, top_p 0.5 to 0.99) correct truncation passed 300 of 300, dropping the crossing candidate was detected 300 of 300, and keeping one candidate too many and forgetting to renormalize were each detected in 284 of 284 cases where the output differed beyond tolerance. Seeded-bug benchmark 60 of 60. 543 tests.", "url": "https://prateekkumbar4546.github.io/writing/nucleus-top-p-truncation-contracts-crossing-candidate-holds.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["nucleus sampling", "top-p", "LLM inference", "data contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The kept tokens summed to 0.8 at top_p 0.9: nucleus (top-p) truncation contracts in holds 0.23.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.23.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a sampling step that looks right candidate by candidate and is wrong as a set.</p>
+<p>Nucleus sampling, usually called top-p sampling, keeps the smallest set of highest probability candidates whose cumulative probability reaches a stated top_p, drops the rest, and renormalizes the kept probabilities so they sum to 1. Each part is easy to get subtly wrong. Drop the candidate that crosses the threshold and the kept mass falls short of top_p. Keep one candidate too many and the distribution is wider than stated. Forget to renormalize and the kept values sum to the kept mass instead of 1, which biases every sampler and logprob computed from them. Truncate logits or other numbers that never summed to 1 and the arithmetic was never a nucleus at all. A domain check judges each probability on its own and an ordering check judges columns within a row, so all four faults pass both, because neither recomputes the nucleus.</p>
+<p>Version 0.23.0 adds <code>nucleus_ok</code>, <code>nucleus_contract</code>, and <code>check_nucleus</code> in <code>holds.frames</code>. The check recomputes the nucleus per group when a group column is stated, so next token candidates for many prompts can be checked in one frame, and with a renormalized column stated it also checks that a kept candidate carries its probability divided by the kept mass and a dropped candidate carries zero. Failures name the group, the total, kept, and dropped mass, and the boundary rows. A tie at the boundary passes either way, a kept zero probability candidate is not minimal, an empty candidate list fails as no evidence, and a bool, NaN, or a probability outside 0 to 1 fails instead of being skipped. Arithmetic is exact rational arithmetic with a stated tolerance, default 1e-9, on the mass, the threshold crossing, and the renormalized values, because probabilities arrive rounded. A top_p outside (0, 1] raises instead of stating nothing. <code>nucleus_stats</code> reports the candidate and kept counts, the masses, and the boundary probabilities per group, without a verdict.</p>
+<p>The worked example truncates next token candidates for two prompts at top_p 0.9. In the broken version the crossing candidate was dropped for one prompt, and the counterexample reads: kept mass 0.8 against top_p 0.9, dropped mass 0.2, 2 of 4 candidates kept, and the most probable dropped candidate at probability 0.12. Every kept probability is plausible on its own and the renormalized values still sum to 1 over the kept set, which is exactly why a per-value check misses it. The correctly truncated frame passes with verdict TESTED over 7 cases.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval behind the tests uses seed 20261231: 300 constructed distributions over 3 to 12 candidates with top_p between 0.5 and 0.99, each truncated correctly and then broken three ways. A fault is counted only where its output differs from the correct one beyond the stated tolerance, so a forgotten renormalization over a kept mass within tolerance of 1 is not counted as a miss, because it states the same distribution.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Correct truncation</td><td>300 of 300 pass</td></tr>
+<tr><td>Crossing candidate dropped</td><td>detected in 300 of 300 cases</td></tr>
+<tr><td>One candidate too many kept, renormalization redone</td><td>detected in 284 of 284 differing cases</td></tr>
+<tr><td>Renormalization forgotten</td><td>detected in 284 of 284 differing cases</td></tr>
+</table>
+<p>The three faults also joined the seeded-bug benchmark, which now catches 60 of 60 seeded faults. The full suite at this release is 543 tests, 18 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are constructed distributions and seeded faults, not production traffic, so the eval shows the contract behaves as stated on these inputs and says nothing about how often a real serving stack truncates wrongly, or what its candidate lists look like. The check also cannot settle whether top_p and the probabilities were the right ones, or whether the candidate list was the full vocabulary rather than a shortlist with a missing tail; the report note says so, because those questions are outside what the rows contain. What the contract does settle is narrower and still useful: given these probabilities and this top_p, the kept set is the nucleus, the boundary is minimal, and the renormalized values are the ones that follow.</p>
+<p>Neighbouring notes cover <a href="categorical-drift-contracts-renamed-label-holds.html">categorical drift contracts in holds 0.22.0</a>, and <a href="speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html">the speculative sampling audit where the distribution is the claim</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
