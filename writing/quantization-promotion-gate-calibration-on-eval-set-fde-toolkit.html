@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The calibration set was the eval set and the score still looked clean: the quantization promotion gate in fde-toolkit 0.15.0</title>
+<meta name="description" content="fde-toolkit 0.15.0 adds a quantization promotion gate that decides whether a compressed artifact may replace the full precision baseline it was derived from. Candidate and baseline must agree on base model, tokenizer, parameter count, and environment, declared size is checked as arithmetic against parameter count and bit width, calibration on the eval set rejects, and paired quality, slice quality, latency, output length, and error rate are judged by confidence intervals against stated margins. In the seeded eval at seed 42, 30 families of 40 synthetic scenarios each, a clean int4 candidate promoted 40/40, 18 violation families rejected 40/40 each, 10 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 703 tests. Synthetic records only: no model was quantized and no GPU was measured.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The calibration set was the eval set and the score still looked clean: the quantization promotion gate in fde-toolkit 0.15.0">
+<meta property="og:description" content="fde-toolkit 0.15.0 adds a quantization promotion gate that decides whether a compressed artifact may replace the full precision baseline it was derived from. Candidate and baseline must agree on base model, tokenizer, parameter count, and environment, declared size is checked as arithmetic against parameter count and bit width, calibration on the eval set rejects, and paired quality, slice quality, latency, output length, and error rate are judged by confidence intervals against stated margins. In the seeded eval at seed 42, 30 families of 40 synthetic scenarios each, a clean int4 candidate promoted 40/40, 18 violation families rejected 40/40 each, 10 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 703 tests. Synthetic records only: no model was quantized and no GPU was measured.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The calibration set was the eval set and the score still looked clean: the quantization promotion gate in fde-toolkit 0.15.0">
+<meta name="twitter:description" content="fde-toolkit 0.15.0 adds a quantization promotion gate that decides whether a compressed artifact may replace the full precision baseline it was derived from. Candidate and baseline must agree on base model, tokenizer, parameter count, and environment, declared size is checked as arithmetic against parameter count and bit width, calibration on the eval set rejects, and paired quality, slice quality, latency, output length, and error rate are judged by confidence intervals against stated margins. In the seeded eval at seed 42, 30 families of 40 synthetic scenarios each, a clean int4 candidate promoted 40/40, 18 violation families rejected 40/40 each, 10 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 703 tests. Synthetic records only: no model was quantized and no GPU was measured.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The calibration set was the eval set and the score still looked clean: the quantization promotion gate in fde-toolkit 0.15.0", "description": "fde-toolkit 0.15.0 adds a quantization promotion gate that decides whether a compressed artifact may replace the full precision baseline it was derived from. Candidate and baseline must agree on base model, tokenizer, parameter count, and environment, declared size is checked as arithmetic against parameter count and bit width, calibration on the eval set rejects, and paired quality, slice quality, latency, output length, and error rate are judged by confidence intervals against stated margins. In the seeded eval at seed 42, 30 families of 40 synthetic scenarios each, a clean int4 candidate promoted 40/40, 18 violation families rejected 40/40 each, 10 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 703 tests. Synthetic records only: no model was quantized and no GPU was measured.", "url": "https://prateekkumbar4546.github.io/writing/quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["quantization", "inference", "calibration", "promotion gate", "evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The calibration set was the eval set and the score still looked clean: the quantization promotion gate in fde-toolkit 0.15.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.15.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the decision a size label cannot make: whether a compressed artifact has earned the place of the baseline it came from.</p>
+<p>A quantized artifact can load cleanly, serve at full speed, and still be the wrong model. It may have been derived from a different base model or tokenizer than the baseline in the comparison, so the quality number measures a model swap rather than compression. Its declared size may not match the stated bit width and parameter count, so the saving is a label. Calibration may have run on the eval set itself, so the quality score is partly memorized, or on too few samples to set scales that hold outside the calibration data. Quality may hold on average while one slice collapses, output may get longer and eat the latency win, and peak memory may fill the device once activations and cache are counted. None of these raise an error at load time. The model just serves worse, and a headline score next to a smaller file size will not say which of them happened.</p>
+<p>Version 0.15.0 adds <code>evaluate_quantization_promotion</code> in <code>fde_toolkit.quantization_gate</code>. It takes candidate identity, baseline identity, paired records of the same cases run on both artifacts, and a stated evaluation time, and returns promote, hold, or reject with every reason named. Identity comes first: candidate and baseline must agree on base model name, version, and digest, tokenizer digest, parameter count, and environment, with different artifact digests, and a disagreement rejects because a comparison across different weights says nothing about quantization. Candidate bits must sit below baseline bits, a named method must match the bit width its name carries, and a sub-8-bit candidate must state its group size, with a missing group size holding rather than passing unstated.</p>
+<p>Size is checked as arithmetic, not as a label. Declared candidate weight bytes must sit within a band, 0.75 to 1.4 by default, around parameter count times bits over eight: below the floor the artifact cannot hold the stated weights, and above the ceiling overhead has eaten the compression. The realized compression ratio must clear a floor of 1.5, peak memory on both sides must exceed the weight bytes it claims to hold, the peak memory ratio must clear a ceiling of 0.8, and when device memory is declared the candidate peak must fit inside a headroom fraction of 0.9 instead of planning to fill the device exactly. Calibration must be named and clean. Methods that set scales from data need a calibration dataset digest and at least 128 samples by default, with too few holding. A calibration digest equal to the eval dataset digest, or calibration record ids overlapping the paired eval cases, rejects: the evidence set the scales it is judged by. Dynamic int8 is exempt, since it computes scales at runtime. The recorded rollback artifact must be the baseline artifact, so a missing rollback record holds and a different one rejects.</p>
+<p>Only paired records pinned to the candidate and baseline versions in the candidate environment count, with artifact digests checked when present: a digest disagreement rejects, and records of another version or environment are reported and ignored. Quality is judged by a confidence interval on the paired score difference against a non-inferiority margin of 0.01 by default, overall and per slice at 0.02, and a slice thinner than the slice minimum of 10 records holds rather than passing unjudged, with required slices nameable in advance. The latency ratio interval must sit at or below 1.05, with an optional absolute p95 budget, the output token ratio interval must sit inside 0.9 to 1.1, and the error rate delta interval must sit at or below its margin. Evidence older than 30 days, or dated in the future, holds as stale. A measured reject still reports when other evidence is missing, with every hold named next to it, so a leak next to a missing group size reads reject and not a softer hold. The command line form is <code>fde-toolkit quantization-gate &lt;config.json&gt;</code>, with exit code 0 for promote, 2 for hold, and 3 for reject.</p>
+<h2>The seeded eval</h2>
+<p><code>eval/run_quantization_gate_eval.py</code> replays 30 seeded families of 40 synthetic scenarios each at seed 42, 1,200 scenarios in total, each family breaking or thinning one part of a clean int4 candidate. The synthetic demo candidate behind the clean family promotes on 60 pinned records with compression ratio 3.4783, declared to theoretical size 1.15, peak memory ratio 0.3421, quality delta mean -0.00205, latency ratio mean 0.72, candidate p95 latency 936.0 ms, output token ratio mean 1.000033, and error rate delta 0.0. Those are constructed records, not measurements from a served model.</p>
+<table>
+<tr><th>Family group</th><th>Families</th><th>Scenarios</th><th>Verdict</th></tr>
+<tr><td>Clean int4 candidate</td><td>1</td><td>40</td><td>promote 40/40</td></tr>
+<tr><td>Identity and method breaks: base digest, tokenizer, or parameter mismatch, method and bit width disagreement</td><td>4</td><td>160</td><td>reject 40/40 each</td></tr>
+<tr><td>Size and memory breaks: declared size too small or carrying too much overhead, peak memory ratio or device memory fraction past its bound</td><td>4</td><td>160</td><td>reject 40/40 each</td></tr>
+<tr><td>Calibration leakage: calibration digest or record ids overlapping the eval set</td><td>2</td><td>80</td><td>reject 40/40 each</td></tr>
+<tr><td>Measured regressions: quality or slice collapse, latency, output length, or error rate regression</td><td>5</td><td>200</td><td>reject 40/40 each</td></tr>
+<tr><td>Rollback artifact that is not the baseline, record digest mismatch, calibration leakage next to a missing group size</td><td>3</td><td>120</td><td>reject 40/40 each</td></tr>
+<tr><td>Thin, missing, or stale evidence: missing group size, thin or unnamed calibration, quality interval straddling the margin, thin or unpinned records, duplicate case ids, missing required slice, stale measurement, missing rollback record</td><td>10</td><td>400</td><td>hold 40/40 each</td></tr>
+<tr><td>Undeclared slice, the documented limit</td><td>1</td><td>40</td><td>promote 40/40</td></tr>
+</table>
+<p>Read the split before the totals. Eighteen violation families reject and ten evidence families hold, and the difference is the point of a three way verdict: a measured break is a refusal, while thin calibration, a straddling quality interval, or a stale measurement is not proof the artifact is bad, only proof the promotion case is not finished. The undeclared slice family promotes in every scenario, and that is stated as a limit rather than hidden: a slice nobody declared and nobody required cannot be judged, so the gate can only price the slices it is given. The full suite at this release is 703 tests, up from 648.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. Every record here is synthetic: no model was quantized and no GPU was measured for this eval, so the counts describe the decision rule, not real quantization quality, real kernels, or real memory behaviour. The gate cannot prove the records ran on the hardware the memory numbers describe, that the declared slices cover production traffic, or that the scores mean anything beyond their supplied zero to one scale. It checks declared identity, digests, sizes, and intervals for consistency; it does not load weights, rerun calibration, or inspect a serving stack, so a consistent set of false declarations passes the arithmetic it is given. Thresholds such as the 0.01 quality margin, the 128 sample calibration floor, and the 0.9 device headroom fraction are defaults to set before looking at records, not standards. What the gate does settle is narrower and checkable: given this candidate, this baseline, and these paired records, whether the comparison is about quantization at all, whether the size and memory claims add up, whether calibration stayed off the eval set, and whether quality, latency, output length, and errors stayed inside stated margins, or the refusal names where they did not.</p>
+<p>Neighbouring notes cover <a href="tokenizer-chat-template-pinning-gate-floating-revision-fde-toolkit.html">the tokenizer and chat template pinning gate in fde-toolkit 0.14.0</a>, the previous release in this repo, and <a href="rollback-readiness-gate-rehearsal-ledger-fde-toolkit.html">the rollback readiness gate in fde-toolkit 0.12.0</a>, which rehearses the return path this gate requires to point at the baseline.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
