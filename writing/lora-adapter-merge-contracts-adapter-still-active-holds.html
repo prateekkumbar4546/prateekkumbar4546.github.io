@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The adapter merged and stayed switched on: LoRA adapter merge contracts in holds 0.25.0</title>
+<meta name="description" content="holds 0.25.0 adds LoRA adapter merge contracts that verify a merge record against a stated base model revision, tokenizer revision, rank, alpha, target modules, dtype, and device. The merged weight must equal base plus alpha over rank times B at A, recomputed cell by cell within a stated tolerance, unmerging must restore the base, and a merged record with the adapter still active fails because serving would apply the update twice. In the seeded eval, 300 synthetic adapters with clean merges passed 300/300, and wrong scaling, adapter still active, unmerge not restoring the base, base revision mismatch, a perturbed merged cell, and dtype mismatch were each detected 300/300. Seeded-bug benchmark 66/66. 580 tests. Synthetic matrices only: no real model and no GPU.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/lora-adapter-merge-contracts-adapter-still-active-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The adapter merged and stayed switched on: LoRA adapter merge contracts in holds 0.25.0">
+<meta property="og:description" content="holds 0.25.0 adds LoRA adapter merge contracts that verify a merge record against a stated base model revision, tokenizer revision, rank, alpha, target modules, dtype, and device. The merged weight must equal base plus alpha over rank times B at A, recomputed cell by cell within a stated tolerance, unmerging must restore the base, and a merged record with the adapter still active fails because serving would apply the update twice. In the seeded eval, 300 synthetic adapters with clean merges passed 300/300, and wrong scaling, adapter still active, unmerge not restoring the base, base revision mismatch, a perturbed merged cell, and dtype mismatch were each detected 300/300. Seeded-bug benchmark 66/66. 580 tests. Synthetic matrices only: no real model and no GPU.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/lora-adapter-merge-contracts-adapter-still-active-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The adapter merged and stayed switched on: LoRA adapter merge contracts in holds 0.25.0">
+<meta name="twitter:description" content="holds 0.25.0 adds LoRA adapter merge contracts that verify a merge record against a stated base model revision, tokenizer revision, rank, alpha, target modules, dtype, and device. The merged weight must equal base plus alpha over rank times B at A, recomputed cell by cell within a stated tolerance, unmerging must restore the base, and a merged record with the adapter still active fails because serving would apply the update twice. In the seeded eval, 300 synthetic adapters with clean merges passed 300/300, and wrong scaling, adapter still active, unmerge not restoring the base, base revision mismatch, a perturbed merged cell, and dtype mismatch were each detected 300/300. Seeded-bug benchmark 66/66. 580 tests. Synthetic matrices only: no real model and no GPU.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The adapter merged and stayed switched on: LoRA adapter merge contracts in holds 0.25.0", "description": "holds 0.25.0 adds LoRA adapter merge contracts that verify a merge record against a stated base model revision, tokenizer revision, rank, alpha, target modules, dtype, and device. The merged weight must equal base plus alpha over rank times B at A, recomputed cell by cell within a stated tolerance, unmerging must restore the base, and a merged record with the adapter still active fails because serving would apply the update twice. In the seeded eval, 300 synthetic adapters with clean merges passed 300/300, and wrong scaling, adapter still active, unmerge not restoring the base, base revision mismatch, a perturbed merged cell, and dtype mismatch were each detected 300/300. Seeded-bug benchmark 66/66. 580 tests. Synthetic matrices only: no real model and no GPU.", "url": "https://prateekkumbar4546.github.io/writing/lora-adapter-merge-contracts-adapter-still-active-holds.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["LoRA", "fine-tuning", "adapter merge", "contracts", "evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The adapter merged and stayed switched on: LoRA adapter merge contracts in holds 0.25.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.25.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a merge that looks finished while the adapter is still applied on top of it.</p>
+<p>Merging a LoRA adapter folds the low rank update into the base weights so serving needs no adapter path. The arithmetic is one line: merged equals base plus alpha over rank times B at A. The failures around that line are quiet. Merge with alpha instead of alpha over rank and every target module is scaled wrong by a factor of rank, with no error at load time. Merge into a different base revision than the adapter was trained against and the update lands on weights it never saw. Leave the adapter active after merging and serving applies the update twice, once folded in and once live. Unmerge from a record that kept the merged weight and the base never comes back, so the next adapter merges onto already merged weights. A checkpoint file and a config line will not say which of these happened.</p>
+<p>Version 0.25.0 adds <code>verify_lora_merge</code>, <code>lora_merge_ok</code>, <code>lora_merge_contract</code>, and <code>check_lora_merge</code> in <code>holds.frames</code>. A merge record is verified against a stated base model revision, tokenizer revision, rank, alpha, target modules, dtype, and device. The merged weight must equal base plus alpha over rank times B at A, recomputed cell by cell within a stated tolerance, 1e-6 by default, so merging with alpha instead of alpha over rank and a perturbed merged cell fail naming the module, the worst cell, and the expected value beside the actual one. The record states its scaling, which must be alpha over rank, and the adapter shapes must carry the stated rank and line up with the base shape. Every target module must appear exactly once and no other module may appear.</p>
+<p>Two checks guard the serving state rather than the arithmetic. Unmerging must restore the base within the same tolerance, so a rollback path that quietly keeps merged weights fails. A merged record with the adapter still active fails, because that is the double count: the update is in the weights and still applied live. Every violation found is named, not just the first, so a record with the wrong scaling and a stale revision reports both. Thin evidence returns unknown with the missing evidence named, never a pass: no revision, rank, alpha, scaling, target modules, dtype, device, merged or adapter active flag, no modules, or no unmerged weight. Malformed matrices fail outright. <code>lora_merge_stats</code> reports module and target counts, rank, alpha, scaling, base, adapter, and merged parameter counts, and the largest merge and unmerge errors, without a verdict.</p>
+<h2>The seeded eval</h2>
+<p>The seeded random eval in the tests builds 300 synthetic adapters with clean merges and then breaks one part at a time. Clean merges passed 300 of 300. Each planted fault family was detected in every case where it applied: wrong scaling, adapter still active after merging, unmerge not restoring the base, base revision mismatch, a perturbed merged cell, and dtype mismatch, each 300 of 300. Three LoRA merge faults were also added to the seeded-bug benchmark, alpha applied instead of alpha over rank, adapter still active after merging, and unmerge keeping the merged weight, and the benchmark caught 66 of 66. The full suite at this release is 580 tests, up from 562. I re-ran the suite and the benchmark before writing this note and both matched: 580 tests passing and 66 of 66 caught.</p>
+<table>
+<tr><th>Family</th><th>Cases</th><th>Result</th></tr>
+<tr><td>Clean merge, synthetic adapters</td><td>300</td><td>pass 300/300</td></tr>
+<tr><td>Wrong scaling, alpha instead of alpha over rank</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Adapter still active after merging, the double count</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Unmerge not restoring the base</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Base revision mismatch</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Perturbed merged cell</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Dtype mismatch</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Seeded-bug benchmark, all faults</td><td>66</td><td>caught 66/66</td></tr>
+</table>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Every matrix here is synthetic: no real model was merged and nothing ran on a GPU, so the counts describe the checking rule, not real checkpoint behaviour, real dtype rounding at scale, or real serving stacks. Whether the adapter was trained well, whether the stated base weights are the real checkpoint rather than a copy, and whether serving loads this record rather than another one are outside what these numbers can settle, and the report note says so. The contract recomputes the merge from the matrices it is given; a consistent set of false matrices passes the arithmetic it is given. Tolerance is a stated default, not a standard, and a merge done in lower precision may need a wider one set in advance. What the contract does settle is narrower and checkable: given this base, this adapter, and this merged record, whether the scaling, shapes, revisions, and serving flags agree, whether the merged cells equal the recomputed update, and whether unmerging gives the base back, or the refusal names where they do not.</p>
+<p>Neighbouring notes cover <a href="constrained-decoding-grammar-mask-contracts-mask-after-sampling-holds.html">constrained decoding contracts in holds 0.24.0</a>, the previous release in this repo, and <a href="quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html">the quantization promotion gate in fde-toolkit 0.15.0</a>, which decides whether a compressed artifact may replace its baseline.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
