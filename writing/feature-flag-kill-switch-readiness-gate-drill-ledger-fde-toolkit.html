@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The kill switch flipped and one surface never heard it: the feature flag and kill switch readiness gate in fde-toolkit 0.13.0</title>
+<meta name="description" content="fde-toolkit 0.13.0 adds a feature flag and kill switch readiness gate: flag identity with owner, expiry, and distinct enabled, safe, and default states, every declared surface checked for how it reads the flag, and a drill ledger pinned to the exact flag and environment, judged on a Wilson interval for the success rate, the slowest successful flip against a propagation budget, recency, observed state, and verified surface coverage. In the seeded eval (seed 42, 29 families, 40 scenarios each) every family read as expected 40/40, and an undeclared reader read ready, stated plainly. 584 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/feature-flag-kill-switch-readiness-gate-drill-ledger-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The kill switch flipped and one surface never heard it: the feature flag and kill switch readiness gate in fde-toolkit 0.13.0">
+<meta property="og:description" content="fde-toolkit 0.13.0 adds a feature flag and kill switch readiness gate: flag identity with owner, expiry, and distinct enabled, safe, and default states, every declared surface checked for how it reads the flag, and a drill ledger pinned to the exact flag and environment, judged on a Wilson interval for the success rate, the slowest successful flip against a propagation budget, recency, observed state, and verified surface coverage. In the seeded eval (seed 42, 29 families, 40 scenarios each) every family read as expected 40/40, and an undeclared reader read ready, stated plainly. 584 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/feature-flag-kill-switch-readiness-gate-drill-ledger-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The kill switch flipped and one surface never heard it: the feature flag and kill switch readiness gate in fde-toolkit 0.13.0">
+<meta name="twitter:description" content="fde-toolkit 0.13.0 adds a feature flag and kill switch readiness gate: flag identity with owner, expiry, and distinct enabled, safe, and default states, every declared surface checked for how it reads the flag, and a drill ledger pinned to the exact flag and environment, judged on a Wilson interval for the success rate, the slowest successful flip against a propagation budget, recency, observed state, and verified surface coverage. In the seeded eval (seed 42, 29 families, 40 scenarios each) every family read as expected 40/40, and an undeclared reader read ready, stated plainly. 584 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The kill switch flipped and one surface never heard it: the feature flag and kill switch readiness gate in fde-toolkit 0.13.0", "description": "fde-toolkit 0.13.0 adds a feature flag and kill switch readiness gate: flag identity with owner, expiry, and distinct enabled, safe, and default states, every declared surface checked for how it reads the flag, and a drill ledger pinned to the exact flag and environment, judged on a Wilson interval for the success rate, the slowest successful flip against a propagation budget, recency, observed state, and verified surface coverage. In the seeded eval (seed 42, 29 families, 40 scenarios each) every family read as expected 40/40, and an undeclared reader read ready, stated plainly. 584 tests.", "url": "https://prateekkumbar4546.github.io/writing/feature-flag-kill-switch-readiness-gate-drill-ledger-fde-toolkit.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["feature flags", "kill switches", "deployment gates", "GenAI infrastructure", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The kill switch flipped and one surface never heard it: the feature flag and kill switch readiness gate in fde-toolkit 0.13.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.13.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the lever teams reach for first when a candidate misbehaves, and the quiet ways that lever can already be broken.</p>
+<p>The rollback gate in 0.12.0 judges whether a recorded target can be restored. In practice the first lever is usually faster and simpler: flip the feature flag, traffic returns to the safe state, no deploy needed. That lever fails in its own quiet ways, and each one is discovered during the incident if nobody checks before the candidate serves traffic. A surface may read the flag only at startup, so flipping it changes nothing there until a restart. A surface may cache the flag longer than the incident budget allows, so the flip cannot arrive in time while the cache holds the old value. A surface may fall back to the enabled state when the flag service is unreachable, turning a flag service outage into an unplanned launch. A surface may read the same flag name in a different environment, so the production flip lands somewhere nobody is watching. The flag itself may have no owner, no expiry date, a default that enables the candidate, or a safe state equal to the enabled state, in which case the kill switch switches nothing. And the drill on file may have flipped a different flag, in a different environment, long ago. A staging flip cannot vouch for production.</p>
+<p>Version 0.13.0 adds a feature flag and kill switch readiness gate that judges whether the switch can actually be pulled, before the candidate ships, on a drill ledger. The caller supplies flag identity, the surfaces that read the flag, records of actually flipping it to the safe state, and a stated evaluation time. The verdict is ready, hold, or not ready. The flag must name an environment, a configuration digest, and an owner by default, carry an expiry date after the evaluation time, and declare distinct enabled and safe states with the default state equal to the safe state. An expired flag is not ready, because a stale flag sweep may remove the kill switch itself; a missing owner or expiry holds. Every declared surface must read this flag, in this environment, with a matching configuration digest when one is recorded. A startup-only surface is not ready. A cached surface must declare a cache lifetime inside the propagation budget, 300 seconds by default; a longer cache is not ready, and a cached surface with no declared lifetime holds. A fallback state that is not the safe state is not ready. Required surfaces can be named, duplicate surface names hold, and omitting or emptying the surface list holds, because two records for one surface is how the worse reader gets dropped. Standard library only, no model, no GPU. This is ledger accounting, not flag serving.</p>
+<h2>The worked example</h2>
+<p>The synthetic demo flips a support model flag in production across three declared surfaces, one of them caching the flag for 60 seconds. Six drills pinned to the exact flag name, environment, and configuration digest all succeeded, the latest two days before the evaluation time, each observing the incumbent state after the flip and verifying all three surfaces. The success interval is 0.610 to 1.000 against a floor of 0.5, and the slowest successful flip took 118 seconds inside the 300 second budget, so the verdict is ready. The interesting rows change one thing. Keep only three clean drills and the verdict drops to hold: three successes give a Wilson interval that straddles the floor, so a small clean ledger cannot yet tell a reliable kill switch from a lucky one. Make one surface startup-only and the same ledger reads not ready, because that surface will not hear the flip at all. Stretch one cache past the budget and it reads not ready, because the flip arrives after the budget expires. Move every drill to staging and it holds: the ledger is unpinned, and no production flip is on record. A measured not ready still reports when other evidence is missing, so a startup-only surface next to a missing owner reads not ready with the hold named beside it, rather than waiting for the owner field to be fixed before anyone hears about the surface.</p>
+<table>
+<tr><th>Ledger</th><th>Success interval</th><th>Slowest flip</th><th>Verdict</th></tr>
+<tr><td>6 of 6 pinned, latest 2 days old, 3 surfaces verified</td><td>0.610 to 1.000</td><td>118s of 300s</td><td>ready</td></tr>
+<tr><td>3 of 3 pinned, all clean</td><td>straddles the 0.5 floor</td><td>inside budget</td><td>hold, interval straddles</td></tr>
+<tr><td>6 of 6, one surface reads the flag only at startup</td><td>0.610 to 1.000</td><td>118s of 300s</td><td>not ready</td></tr>
+<tr><td>6 of 6, one cache lifetime past the budget</td><td>0.610 to 1.000</td><td>118s of 300s</td><td>not ready</td></tr>
+<tr><td>6 of 6, every drill in staging</td><td>no pinned drills</td><td>no pinned drills</td><td>hold, unpinned ledger</td></tr>
+<tr><td>6 of 6, one reader never declared</td><td>0.610 to 1.000</td><td>118s of 300s</td><td>ready, documented limit</td></tr>
+</table>
+<p>Propagation reads the tail of the ledger on purpose. The slowest successful pinned flip, not the fastest and not the mean, is judged against the budget, because an incident pays the slow flip. The latest pinned drill must have succeeded; a latest failure or partial flip is not ready even when older drills passed, because the most recent evidence is the state of the switch now. Recency is judged at a stated evaluation time rather than the wall clock, so the same ledger always gives the same verdict: a latest drill older than 30 days by default holds until the switch is flipped again, and a future dated drill holds because the clocks disagree. The latest successful drill must also report the state it observed after the flip, and that state must be the safe state. A drill that reports success while observing the enabled state is not ready, and a successful drill that also lists failed surfaces is not ready, because the record contradicts itself in the dangerous direction.</p>
+<h2>What the seeded eval shows</h2>
+<p>The seeded eval runs seed 42, 40 synthetic scenarios per family, 29 families, with jittered propagation times and cache lifetimes. Every family read as expected 40 of 40. A clean pinned ledger read ready 40 of 40. The measured violations read not ready 40 of 40 each: a startup-only surface, a cache longer than the budget, a non-safe fallback, a non-safe default, a safe state equal to the enabled state, an expired flag, a surface reading another flag, a surface reading another environment, a surface digest disagreement, a drill digest disagreement, a latest failed drill, a latest partial drill, repeated failures across twelve drills with the whole interval below the floor, a slowest flip over budget, an observed enabled state after the flip, a success with failed surfaces, and a startup-only surface next to a missing owner. The thin and missing evidence families held 40 of 40 each: a cached surface without a cache lifetime, a missing owner, a missing expiry, omitted surfaces, an unpinned ledger, three clean drills on a straddling interval, a stale latest drill, a future dated drill, an unverified surface, and duplicate drill ids. Duplicate ids hold for the same reason duplicate rehearsals hold in the rollback gate: two records for one drill is how a failure gets dropped from the ledger. Synthetic templates only; the counts describe the decision rule, not real flags.</p>
+<p>One family keeps the result honest. An undeclared reader read ready 40 of 40. If a fourth surface reads the flag and nobody declared it, the gate cannot see it, because it judges the declared surface list and nothing more. The declared list is only as complete as its author. That regime needs the surface list generated from code search or flag evaluation telemetry, not written by hand, which is a pipeline question outside this gate. The gate says so by reading the declaration it was given.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The ledger is caller supplied: the gate cannot prove the drills ran where or when the records claim, that the surface list names every reader, or that the safe state is itself healthy. Returning to the safe state may not even be the right incident response; the gate judges whether the switch works, not whether pulling it helps. The slowest flip in a ledger of six is a sample of the tail, not a bound on it, and a drill at low traffic says little about propagation under incident load. The success interval treats drills as independent trials of the same switch; after a fix, older failures describe a switch that may no longer exist, and the gate keeps counting them until the ledger grows, which errs toward holding. Repeatedly drilling until the interval passes and then stopping spends the confidence the interval claims, the same peeking caveat as the other interval gates: set the floor, the propagation budget, and the age limit before looking at the ledger. What the gate establishes is narrower and, I think, worth having: the flag has an owner and a future expiry, every declared surface can hear a flip inside the budget and falls back to the safe state, and recent drills of this exact flag in this exact environment succeeded often enough, fast enough, and observably enough to clear stated floors, or the verdict says which of those is not yet true. The full suite is 584 tests, up from 527.</p>
+<p>Neighbouring notes cover <a href="rollback-readiness-gate-rehearsal-ledger-fde-toolkit.html">the rollback readiness gate in fde-toolkit 0.12.0</a>, which judges the slower lever behind this one, and <a href="slo-burn-gate-error-budget-interval-fde-toolkit.html">the SLO burn gate in fde-toolkit 0.10.0</a>, which watches the error budget that decides whether either lever gets pulled.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
