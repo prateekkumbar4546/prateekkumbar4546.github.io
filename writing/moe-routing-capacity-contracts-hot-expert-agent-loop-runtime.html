@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hot expert set the step time and the cap dropped the tokens: mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0</title>
+<meta name="description" content="agent-loop-runtime 0.23.0 adds mixture of experts routing and capacity contracts: five policies replayed over the same router scores, unbounded top k, dropping by arrival order, dropping by gate weight priority, rerouting overflow to the next expert with room, and expert choice. In the seeded eval (seed 42, 8 experts, top 2, capacity factor 1.25), one hot expert ran at imbalance 4.00 with auxiliary loss 3.1199 unbounded, dropping lost 0.3438 of slots at gate mass 0.3701 by order and 0.4090 by priority, and rerouting dropped nothing at 0.4117. Uniform scores left 0.6875 of tokens unserved under dropping and expert choice, while rerouting served everyone at full gate mass and was the only pass. Expert choice kept the most gate mass in the balanced family, 1.1961, with zero padding, and failed on assigned slots at 1.2500 of desired. Gate mass is a proxy, not task quality. 749 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/moe-routing-capacity-contracts-hot-expert-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The hot expert set the step time and the cap dropped the tokens: mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0">
+<meta property="og:description" content="agent-loop-runtime 0.23.0 adds mixture of experts routing and capacity contracts: five policies replayed over the same router scores, unbounded top k, dropping by arrival order, dropping by gate weight priority, rerouting overflow to the next expert with room, and expert choice. In the seeded eval (seed 42, 8 experts, top 2, capacity factor 1.25), one hot expert ran at imbalance 4.00 with auxiliary loss 3.1199 unbounded, dropping lost 0.3438 of slots at gate mass 0.3701 by order and 0.4090 by priority, and rerouting dropped nothing at 0.4117. Uniform scores left 0.6875 of tokens unserved under dropping and expert choice, while rerouting served everyone at full gate mass and was the only pass. Expert choice kept the most gate mass in the balanced family, 1.1961, with zero padding, and failed on assigned slots at 1.2500 of desired. Gate mass is a proxy, not task quality. 749 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/moe-routing-capacity-contracts-hot-expert-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The hot expert set the step time and the cap dropped the tokens: mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.23.0 adds mixture of experts routing and capacity contracts: five policies replayed over the same router scores, unbounded top k, dropping by arrival order, dropping by gate weight priority, rerouting overflow to the next expert with room, and expert choice. In the seeded eval (seed 42, 8 experts, top 2, capacity factor 1.25), one hot expert ran at imbalance 4.00 with auxiliary loss 3.1199 unbounded, dropping lost 0.3438 of slots at gate mass 0.3701 by order and 0.4090 by priority, and rerouting dropped nothing at 0.4117. Uniform scores left 0.6875 of tokens unserved under dropping and expert choice, while rerouting served everyone at full gate mass and was the only pass. Expert choice kept the most gate mass in the balanced family, 1.1961, with zero padding, and failed on assigned slots at 1.2500 of desired. Gate mass is a proxy, not task quality. 749 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The hot expert set the step time and the cap dropped the tokens: mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0", "description": "agent-loop-runtime 0.23.0 adds mixture of experts routing and capacity contracts: five policies replayed over the same router scores, unbounded top k, dropping by arrival order, dropping by gate weight priority, rerouting overflow to the next expert with room, and expert choice. In the seeded eval (seed 42, 8 experts, top 2, capacity factor 1.25), one hot expert ran at imbalance 4.00 with auxiliary loss 3.1199 unbounded, dropping lost 0.3438 of slots at gate mass 0.3701 by order and 0.4090 by priority, and rerouting dropped nothing at 0.4117. Uniform scores left 0.6875 of tokens unserved under dropping and expert choice, while rerouting served everyone at full gate mass and was the only pass. Expert choice kept the most gate mass in the balanced family, 1.1961, with zero padding, and failed on assigned slots at 1.2500 of desired. Gate mass is a proxy, not task quality. 749 tests.", "url": "https://prateekkumbar4546.github.io/writing/moe-routing-capacity-contracts-hot-expert-agent-loop-runtime.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["mixture of experts", "expert capacity", "token dropping", "expert choice routing", "load balancing"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The hot expert set the step time and the cap dropped the tokens: mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.23.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about what a capacity cap does to the tokens a sparse experts layer promised to serve.</p>
+<p>A sparse mixture of experts layer promises the capacity of many feed forward networks at the compute cost of a few: each token goes to its top k experts and the rest sit idle for that token. The promise breaks at the router. If most tokens prefer the same expert, that expert is the step time for the whole batch while the others wait. The usual fix, a per expert capacity cap, converts the straggler into dropped tokens: a token whose chosen experts are full passes through the residual stream with no expert computation at all, silently, unless somebody counts it. Each repair moves the failure somewhere else, and the point of this release is to price the moves before deployment rather than discover them in a quality regression.</p>
+<p>Version 0.23.0 adds <code>MoERoutingPlanner</code>, <code>MoERoutingContract</code>, <code>MoERoutingRequest</code>, <code>expert_capacity</code>, and <code>verify_routing</code>. Callers supply one router score row per token and the activation bytes one assigned slot costs; rows are normalised before gate mass and auxiliary loss are computed, so probabilities and unnormalised positive scores both work. Five policies replay the same batches under one top k and one capacity factor: unbounded top k with no cap, dropping overflow by arrival order, dropping by descending gate weight, rerouting overflow down the token ranking to the next expert with room, and expert choice, where each expert takes the capacity of tokens scoring it highest. Plans report dropped slots, unserved and partial tokens separately, gate mass retained against the top k mass, rerouted slots, hottest expert load imbalance against the balanced desired load, padded slots, assigned slots as a fraction of desired, idle experts, transfer and padded bytes, and the Switch style auxiliary load balancing loss. Contracts bound gate mass from below and dropped slots, unserved tokens, imbalance, padded slots, assigned slot fraction, and auxiliary loss from above, reject an empty contract, name every broken bound, and policy choice returns no policy when none pass. Standard library only, no model, GPU, or network.</p>
+<p>Two accounting choices carry the honesty. First, assigned slots as a fraction of desired prices expert choice fairly. Expert choice fills the whole capacity buffer, so at a capacity factor of 1.25 it does a quarter more expert compute than top k routing while reporting no padding at all; without the assigned fraction it would look free. Second, <code>verify_routing</code> recomputes the assignment the stated policy should have produced and fails by name on duplicate assignments, out of range pairs, an expert over capacity, a token over top k under a top k policy, or any other mismatch with the policy selection. On thin evidence, fewer tokens than a caller stated minimum, it reads <code>unknown</code> rather than passing by vacuity.</p>
+<h2>The seeded cases</h2>
+<p>The seeded eval uses seed 42, 10 scenarios per family, 2 batches of 512 tokens, 8 experts, top 2, and a capacity factor of 1.25.</p>
+<table>
+<tr><th>Family</th><th>What the policies did</th></tr>
+<tr><td>One hot expert</td><td>Unbounded routing ran at imbalance 4.00 with auxiliary loss 3.1199. Dropping lost 0.3438 of slots, keeping gate mass 0.3701 by arrival order and 0.4090 by priority. Rerouting dropped nothing at gate mass 0.4117. No policy passed.</td></tr>
+<tr><td>Zipf popularity</td><td>No policy passed either. Priority admission cut unserved tokens from 0.3614 to 0.1863 at the same dropped count, so who gets dropped matters even when how many does not change.</td></tr>
+<tr><td>Uniform scores</td><td>Dropping and expert choice both left 0.6875 of tokens unserved, because ties pile onto the same experts. Rerouting served everyone at full gate mass, 1.0, and was the only pass.</td></tr>
+<tr><td>Balanced scores</td><td>Expert choice retained the most gate mass, 1.1961, with zero padding, and failed the contract on assigned slots at 1.2500 of desired. The extra gate mass was bought with extra compute.</td></tr>
+</table>
+<p>The uniform row is the one to remember. Nothing about the scores looks broken; every token is equally happy with every expert. The failure is in tie handling under a cap, and it leaves more than two thirds of tokens with no expert at all under two of the five policies. Rerouting is the only policy that spreads the ties across the experts with room. The hot expert row makes the opposite point: when preference is real and concentrated, rerouting keeps every token served but gate mass stays near 0.41, so serving everyone is not the same as serving them well, and the contract rightly passes nothing.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Gate mass retained is a proxy, not task quality: a rerouted token served by its third ranked expert keeps most of its gate mass and may still compute something quite different, and a dropped token is not always a disaster, since the residual stream carries it. Scores are fixed as supplied, with no router training, auxiliary loss feedback, exploration noise, or cross layer effects. One capacity serves every expert in one batch at a time, with no expert parallelism across devices, no shared experts, and no device limited routing, and padding assumes dense expert buffers rather than ragged batches. What the contracts establish is narrower and checkable: under stated scores, top k, and capacity, each policy drops, reroutes, pads, and imbalances by the reported amounts, or the verdict names the bound that broke. The full suite at this release is 749 tests, 40 of them new for this module.</p>
+<p>Neighbouring notes cover <a href="moe-routing-contracts-dropped-token-agent-loop-contracts.html">the MoE routing contracts in agent-loop-contracts 0.22.0</a>, which count the dropped token from the loop side, and <a href="tool-call-idempotency-replay-guard-second-charge-agent-loop-runtime.html">the tool call idempotency and replay guard contracts in agent-loop-runtime 0.22.0</a>, the previous release in this repo.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
