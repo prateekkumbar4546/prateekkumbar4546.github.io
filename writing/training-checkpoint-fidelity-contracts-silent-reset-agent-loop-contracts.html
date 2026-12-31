@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The weights loaded and the optimiser did not: training checkpoint fidelity contracts in agent-loop-contracts 0.27.0</title>
+<meta name="description" content="agent-loop-contracts 0.27.0 adds training checkpoint fidelity contracts: a recorded manifest of state part checksums and format versions checked at resume for missing or silently reset optimiser state, learning rate schedule step and data cursor consistency with the global step, partial gradient accumulation state, gradient scaler state under mixed precision, and RNG state for every declared stream. The seeded cases catch 18 of 18 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirty-first scenario. Checksums prove identity to the manifest, not that the manifest was correct, stated plainly. 1045 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/training-checkpoint-fidelity-contracts-silent-reset-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The weights loaded and the optimiser did not: training checkpoint fidelity contracts in agent-loop-contracts 0.27.0">
+<meta property="og:description" content="agent-loop-contracts 0.27.0 adds training checkpoint fidelity contracts: a recorded manifest of state part checksums and format versions checked at resume for missing or silently reset optimiser state, learning rate schedule step and data cursor consistency with the global step, partial gradient accumulation state, gradient scaler state under mixed precision, and RNG state for every declared stream. The seeded cases catch 18 of 18 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirty-first scenario. Checksums prove identity to the manifest, not that the manifest was correct, stated plainly. 1045 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/training-checkpoint-fidelity-contracts-silent-reset-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The weights loaded and the optimiser did not: training checkpoint fidelity contracts in agent-loop-contracts 0.27.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.27.0 adds training checkpoint fidelity contracts: a recorded manifest of state part checksums and format versions checked at resume for missing or silently reset optimiser state, learning rate schedule step and data cursor consistency with the global step, partial gradient accumulation state, gradient scaler state under mixed precision, and RNG state for every declared stream. The seeded cases catch 18 of 18 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirty-first scenario. Checksums prove identity to the manifest, not that the manifest was correct, stated plainly. 1045 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The weights loaded and the optimiser did not: training checkpoint fidelity contracts in agent-loop-contracts 0.27.0", "description": "agent-loop-contracts 0.27.0 adds training checkpoint fidelity contracts: a recorded manifest of state part checksums and format versions checked at resume for missing or silently reset optimiser state, learning rate schedule step and data cursor consistency with the global step, partial gradient accumulation state, gradient scaler state under mixed precision, and RNG state for every declared stream. The seeded cases catch 18 of 18 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirty-first scenario. Checksums prove identity to the manifest, not that the manifest was correct, stated plainly. 1045 tests.", "url": "https://prateekkumbar4546.github.io/writing/training-checkpoint-fidelity-contracts-silent-reset-agent-loop-contracts.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["training checkpoints", "gradient accumulation", "mixed precision", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The weights loaded and the optimiser did not: training checkpoint fidelity contracts in agent-loop-contracts 0.27.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.27.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the difference between a checkpoint that loads and a resume that is faithful.</p>
+<p>A training run that restarts from a checkpoint can look resumed while quietly being a different run. The model weights load and the optimiser state does not, so momentum restarts from zero at a step where the loss curve says it should not. The learning rate schedule restarts or skips, so the run trains at a rate nobody chose for that step. The data cursor rewinds or jumps, so samples are replayed or never seen. A checkpoint taken partway through gradient accumulation loses the partial gradients, so the next optimiser step is computed from fewer micro batches than the accumulation count claims. The gradient scaler state is dropped under mixed precision, so the loss scale restarts and the first resumed steps overflow or underflow. An RNG stream is reseeded instead of restored, so dropout and data order diverge from the run that was checkpointed. Training continues through every one of these, and the loss still moves, which is why they survive code review and show up weeks later as a run that cannot be reproduced or compared.</p>
+<p>Version 0.27.0 adds training checkpoint fidelity contracts built around a checkpoint manifest checked at resume time. A policy declares the state parts a resume must present, the gradient accumulation count, the RNG streams that must be restored, whether mixed precision makes scaler state required, and how the data cursor and the schedule step relate to the global step. The accumulation count is required, because a micro step bound is meaningless without the count its owner chose. A manifest records the global step, every part with its checksum and format version, the schedule step, the data cursor, and the partial accumulation micro step, and it is checked for internal consistency when recorded, so a manifest whose schedule step already disagrees with its global step never becomes a resume target. A resume proposal must then present every required part matching the manifest exactly, present scaler state when mixed precision is declared, present RNG state for every declared stream, present the partial gradients when the micro step is above zero, keep the micro step inside the accumulation window, keep schedule step and data cursor consistent with the global step, and claim the step the manifest records. A part that claims fresh initial state at a step above zero is refused by name as a silent reset, which is the failure this release is named for. Standard library only, no model, no GPU. This is ledger accounting over declared state, not checkpoint storage.</p>
+<h2>The worked example</h2>
+<p>The example records a checkpoint at step 100, partway through an accumulation window of 4 with 2 micro steps done, at 32 samples per micro step, so the data cursor sits at 12864. The manifest holds eight parts: model, optimiser, schedule, data cursor, two RNG streams, the gradient scaler, and the partial gradients. Each row below changes one thing about the resume.</p>
+<table>
+<tr><th>Resume presented</th><th>Verdict</th></tr>
+<tr><td>All eight parts matching the manifest, step 100, micro step 2, cursor 12864</td><td>accepted, 8 of 8 required parts matched</td></tr>
+<tr><td>Optimiser part dropped</td><td>refused, missing_required_part</td></tr>
+<tr><td>Optimiser presented as fresh initial state, checksum unchanged</td><td>refused, silent_reset</td></tr>
+<tr><td>Partial gradients dropped at micro step 2</td><td>refused, missing_partial_gradients</td></tr>
+<tr><td>Gradient scaler dropped under mixed precision</td><td>refused, missing_grad_scaler</td></tr>
+<tr><td>Dropout RNG stream dropped</td><td>refused, missing_rng_stream</td></tr>
+<tr><td>Schedule step restarted to 0</td><td>refused, lr_schedule_step_mismatch</td></tr>
+<tr><td>Data cursor rewound to 0</td><td>refused, data_cursor_mismatch</td></tr>
+<tr><td>Claimed step 101 against a step 100 manifest</td><td>refused, claimed_step_mismatch</td></tr>
+<tr><td>Micro step 4 with 4 accumulation steps</td><td>refused, micro_step_out_of_range</td></tr>
+</table>
+<p>The micro step rule is worth stating plainly. A micro step of 4 in a window of 4 is not a partial window at all; it is a completed optimiser step that was never applied or never recorded, and either way the checkpoint does not describe the run. The bound 0 &lt;= micro &lt; accumulation steps, with partial gradients required whenever micro is above zero, is what makes a mid-window checkpoint resumable instead of approximately resumable. The data cursor arithmetic follows the same shape: with samples per micro step declared, the cursor must equal (step times accumulation plus micro) times samples, so a cursor that rewinds to an epoch boundary or jumps past unseen samples disagrees with the step count in a way the check can name.</p>
+<h2>What the seeded cases show</h2>
+<p>The seeded cases plant 18 breaks and 7 clean near misses. All 18 planted breaks are caught: a missing optimiser, a model checksum mismatch, an optimiser format version mismatch, a missing RNG stream, a missing gradient scaler, missing partial gradients, a micro step out of range, a micro step that disagrees with the manifest, a restarted schedule, a rewound data cursor, a claimed step ahead of the manifest, a silent optimiser reset, an unexpected extra part, a part presented twice with conflicting checksums, and three manifests that are already inconsistent when recorded, plus a resume naming a checkpoint that was never recorded. The 7 clean near misses pass with 0 false positives: a faithful resume, a micro step of zero with no partial gradients, fresh parts at step zero where fresh is the honest state, an extra part allowed by policy, no scaler when mixed precision is not declared, no RNG parts when no streams are declared, and a second resume from the same checkpoint. The seeded fault benchmark also gains a thirty-first scenario, a resume with the optimiser silently reset and the partial gradients dropped, and now reads 31 of 31 faulty scenarios detected and prevented with 0 false positives on 25 clean scenarios. Synthetic by construction; these numbers show the rules behave as stated, not how often real resumes silently reset.</p>
+<p>Two clean cases carry the design honesty. Fresh parts pass at step zero, because a run that has not started holds fresh state and calling that a reset would make the contract unusable at initialisation. Undeclared bounds pass unjudged: with no RNG streams declared, no RNG part is required, and with no samples per micro step declared, the data cursor is checked against the manifest only. The policy is the contract, and what it does not declare is not judged, which means a thin policy gives a thin guarantee and the guarantee says exactly how thin.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Checksums prove identity to the manifest, not that the manifest itself was correct. A manifest recorded with the wrong optimiser checksum, a data cursor that was already wrong when recorded in a way the declared arithmetic cannot see, or a schedule step consistently recorded and presented at the wrong value all pass here, because the resume faithfully matches a consistently wrong manifest. Part names, checksums, format versions, and the fresh flag are trusted as recorded; a reset part that does not declare itself fresh and carries a copied checksum is invisible to this check. Binding checksums to the actual state bytes, and the manifest to the run that produced it, is the caller's storage problem, and it is the difference between this contract and a proof. Nothing here judges whether resuming is wise, whether the checkpoint was taken at a good step, or whether the training configuration changed between checkpoint and resume beyond the parts the policy names. What the contract establishes is narrower: the resumed state is the recorded state, part by part, at the recorded step, with the schedule, cursor, accumulation window, scaler, and RNG streams accounted for, or the refusal names the part that is not. The full suite is 1045 tests, up from 1012.</p>
+<p>Neighbouring notes cover <a href="gradient-synchronisation-contracts-partial-all-reduce-agent-loop-contracts.html">the gradient synchronisation contracts in agent-loop-contracts 0.23.0</a>, which hold the step itself to a complete all-reduce, and <a href="eval-contamination-contracts-embedded-item-jaccard-agent-loop-contracts.html">the eval contamination contracts in agent-loop-contracts 0.25.0</a>, which hold the split the resumed run trains on.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
