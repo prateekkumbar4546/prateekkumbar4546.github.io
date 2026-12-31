@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A recorded rollback target is not a rollback: the rollback readiness gate in fde-toolkit 0.12.0</title>
+<meta name="description" content="fde-toolkit 0.12.0 adds a rollback readiness gate: candidate, incumbent, and target identity with digests, target artifact availability, state change reversibility, and a rehearsal ledger pinned to the exact candidate and target versions, judged on a Wilson interval for the success rate, the slowest successful restore against a budget, recency, named smoke checks, and data loss. In the seeded eval a clean ledger read ready 40/40, three clean rehearsals held 40/40 on a straddling interval, a deleted target and an uncompensated irreversible change read not ready 40/40, and an undeclared state change read ready, stated plainly. 527 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/rollback-readiness-gate-rehearsal-ledger-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="A recorded rollback target is not a rollback: the rollback readiness gate in fde-toolkit 0.12.0">
+<meta property="og:description" content="fde-toolkit 0.12.0 adds a rollback readiness gate: candidate, incumbent, and target identity with digests, target artifact availability, state change reversibility, and a rehearsal ledger pinned to the exact candidate and target versions, judged on a Wilson interval for the success rate, the slowest successful restore against a budget, recency, named smoke checks, and data loss. In the seeded eval a clean ledger read ready 40/40, three clean rehearsals held 40/40 on a straddling interval, a deleted target and an uncompensated irreversible change read not ready 40/40, and an undeclared state change read ready, stated plainly. 527 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/rollback-readiness-gate-rehearsal-ledger-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A recorded rollback target is not a rollback: the rollback readiness gate in fde-toolkit 0.12.0">
+<meta name="twitter:description" content="fde-toolkit 0.12.0 adds a rollback readiness gate: candidate, incumbent, and target identity with digests, target artifact availability, state change reversibility, and a rehearsal ledger pinned to the exact candidate and target versions, judged on a Wilson interval for the success rate, the slowest successful restore against a budget, recency, named smoke checks, and data loss. In the seeded eval a clean ledger read ready 40/40, three clean rehearsals held 40/40 on a straddling interval, a deleted target and an uncompensated irreversible change read not ready 40/40, and an undeclared state change read ready, stated plainly. 527 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "A recorded rollback target is not a rollback: the rollback readiness gate in fde-toolkit 0.12.0", "description": "fde-toolkit 0.12.0 adds a rollback readiness gate: candidate, incumbent, and target identity with digests, target artifact availability, state change reversibility, and a rehearsal ledger pinned to the exact candidate and target versions, judged on a Wilson interval for the success rate, the slowest successful restore against a budget, recency, named smoke checks, and data loss. In the seeded eval a clean ledger read ready 40/40, three clean rehearsals held 40/40 on a straddling interval, a deleted target and an uncompensated irreversible change read not ready 40/40, and an undeclared state change read ready, stated plainly. 527 tests.", "url": "https://prateekkumbar4546.github.io/writing/rollback-readiness-gate-rehearsal-ledger-fde-toolkit.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["rollback readiness", "deployment gates", "GenAI infrastructure", "forward deployed engineering"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>A recorded rollback target is not a rollback: the rollback readiness gate in fde-toolkit 0.12.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.12.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the difference between recording a rollback target and being able to roll back.</p>
+<p>Every promotion gate I have shipped records a rollback target. The prompt gate records the incumbent prompt version, the embedding gate records the incumbent index, the checkpoint gate knows the parent checkpoint. Recording the target feels like the safety work is done. It is not. A recorded target fails in quiet ways, and each one surfaces during the incident, which is the worst time to learn it. Retention deletes the old model artifact because nobody told the registry it was load-bearing. The rehearsal on file restored last quarter's pair of versions, not the pair about to ship. The restore works but takes forty minutes against a fifteen minute incident budget. The candidate migrated a schema, wrote a new cache format, or backfilled a column, and the incumbent binary that comes back cannot read the state the candidate left behind. None of these is a promotion quality problem. The candidate can be better on every eval and the rollback can still be fiction.</p>
+<p>Version 0.12.0 adds a rollback readiness gate that judges the rollback itself, before the promotion, on a rehearsal ledger. The caller supplies candidate, incumbent, and rollback target identity with digests, the state changes the candidate makes, records of actually restoring the target from the candidate, and a stated evaluation time. The verdict is ready, hold, or not ready. Identity must agree across all three, the candidate must sort after the incumbent, and the target must be the incumbent unless skipping it is a deliberate, configured choice. A candidate carrying the incumbent version with a different digest is an in-place mutation and reads not ready, because there is no version left to roll back to. The target artifact must be declared available: reported unavailable is not ready, undeclared holds, because retention is exactly what changes quietly between promotions. State changes carry a reversibility class. Reversible passes. Compensating and irreversible pass only with a verified compensation, such as a snapshot restore that was itself rehearsed. An irreversible change with no verified compensation is not ready, because restoring the artifact cannot undo it. Omitting the state change list holds, while an empty list is the positive claim that the candidate changes no state. Standard library only, no model, no GPU. This is ledger accounting, not deployment.</p>
+<h2>The worked example</h2>
+<p>The synthetic demo promotes a support model from 1.4.0 to 2.0.0 with the incumbent as target. Six rehearsals pinned to exactly that pair all succeeded, the latest two days before the evaluation time, in a production-like environment, with four of four smoke checks passing and no records lost. The success interval is 0.610 to 1.000 against a floor of 0.5, and the slowest successful restore took 640 seconds inside a 900 second budget, so the verdict is ready. The interesting rows are the ones that change one thing. Keep only the three most recent rehearsals, all successful, and the verdict drops to hold: 3 of 3 gives an interval of 0.439 to 1.000, which straddles the floor, so a small clean ledger cannot yet tell a reliable restore from a lucky one. Let one of the six fail, with the latest still succeeding, and it also holds, at 5 of 6 and an interval of 0.436 to 0.970. That will annoy people, and it is the honest reading: one failure in six rehearsals is real evidence about the restore path, and the ledger is too small to absorb it. Mark the target artifact unavailable and the same clean ledger reads not ready, because six successful rehearsals of an artifact that no longer exists prove nothing about tonight. Drop the verified compensation on the irreversible schema change and it reads not ready with the rehearsals untouched, because the restore was never the hard part; the state was.</p>
+<table>
+<tr><th>Ledger</th><th>Success interval</th><th>Slowest restore</th><th>Verdict</th></tr>
+<tr><td>6 of 6 pinned, latest 2 days old, smoke 4/4</td><td>0.610 to 1.000</td><td>640s of 900s</td><td>ready</td></tr>
+<tr><td>3 of 3 pinned, all clean</td><td>0.439 to 1.000</td><td>601s of 900s</td><td>hold, interval straddles</td></tr>
+<tr><td>5 of 6 pinned, latest succeeded</td><td>0.436 to 0.970</td><td>640s of 900s</td><td>hold, interval straddles</td></tr>
+<tr><td>6 of 6, one restore at 1200s, mean 681s</td><td>0.610 to 1.000</td><td>1200s of 900s</td><td>not ready, slowest over budget</td></tr>
+<tr><td>6 of 6, target artifact unavailable</td><td>0.610 to 1.000</td><td>640s of 900s</td><td>not ready</td></tr>
+<tr><td>6 of 6, irreversible change uncompensated</td><td>0.610 to 1.000</td><td>640s of 900s</td><td>not ready</td></tr>
+</table>
+<p>Restore time reads the tail of the ledger on purpose. Five restores between 512 and 640 seconds plus one at 1200 seconds have a mean of 681 seconds, comfortably inside a 900 second budget, and the gate still reads not ready, because an incident pays the slow restore, not the mean. The same logic applies to the latest rehearsal: a latest failure or partial restore reads not ready even when older rehearsals passed, because the most recent evidence is the state of the restore path now. Recency is judged at a stated evaluation time rather than the wall clock, so the same ledger always gives the same verdict, and a stale latest rehearsal holds instead of failing, because rehearsing again fixes it.</p>
+<h2>What the seeded eval shows</h2>
+<p>The seeded eval runs seed 42, 40 synthetic scenarios per family, 25 families, with jittered restore durations. A clean pinned ledger read ready 40 of 40. The measured violations read not ready 40 of 40 each: a deleted target, the target set to the candidate itself, an in-place mutation, target digest disagreement, an uncompensated irreversible change, a latest failed rehearsal, a latest partial restore, repeated failures across twelve rehearsals with the whole interval below the floor, a slowest restore over budget, data loss on restore, a failed required smoke check, a rehearsal whose digest disagrees with the version it claims to restore, and a deleted target next to missing smoke evidence, which still reads not ready rather than waiting for the missing evidence to be fixed. The thin and missing evidence families held 40 of 40 each: undeclared availability, an unverified compensating change, omitted state changes, a ledger pinned to a different pair of versions, three clean rehearsals on a straddling interval, a stale latest rehearsal, a future dated rehearsal, the wrong environment, a missing required smoke check, and duplicate rehearsal ids. Duplicate ids hold for the same reason duplicate windows and suites hold in the other gates: two records for one rehearsal is how a failure gets dropped from the ledger.</p>
+<p>One family keeps the result honest. A candidate that declares no state changes read ready 40 of 40. If that candidate actually migrated a schema and nobody declared it, the gate cannot see it. The declared list is only as complete as its author, and no ledger check fixes an incomplete declaration. That regime needs the state change list generated from the migration and config diffs themselves, not written by hand, which is a pipeline question outside this gate. The gate says so by reading the declaration it was given and nothing more.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The ledger is caller supplied: the gate cannot prove a rehearsal ran where or when the record claims, that the smoke checks cover what production needs, or that the environment labelled production-like resembles production in the ways that matter. A rehearsal against a small staging dataset says little about restore time at production size, and the slowest restore in a ledger of six is a sample of the tail, not a bound on it. The success interval treats rehearsals as independent trials of the same restore path; after a fix, older failures describe a path that may no longer exist, and the gate keeps counting them until the ledger grows, which errs toward holding. Repeatedly rehearsing until the interval passes and then stopping spends the confidence the interval claims, the same peeking caveat as the other interval gates: set the floor, the restore budget, and the age limit before looking at the ledger. What the gate establishes is narrower and, I think, worth having: the recorded rollback target exists, the state the candidate writes has a declared way back, and recent rehearsals of this exact pair succeeded often enough, fast enough, and cleanly enough to clear stated floors, or the verdict says which of those is not yet true. The full suite is 527 tests, up from 470.</p>
+<p>Neighbouring notes cover <a href="embedding-index-promotion-gate-writer-reader-skew-fde-toolkit.html">the embedding and index promotion gate in fde-toolkit 0.11.0</a>, which records the incumbent index as its rollback target, and <a href="slo-burn-gate-error-budget-interval-fde-toolkit.html">the SLO burn gate in fde-toolkit 0.10.0</a>, which watches the error budget that decides whether the rollback gets used.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
