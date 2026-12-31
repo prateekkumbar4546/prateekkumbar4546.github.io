@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The model was pinned and the tokenizer floated: the tokenizer and chat template pinning gate in fde-toolkit 0.14.0</title>
+<meta name="description" content="fde-toolkit 0.14.0 adds a tokenizer and chat template pinning gate: model identity with a pinned tokenizer revision, tokenizer and chat template digests, vocabulary size, special token ids, and stop tokens including the end of sequence id, every declared serving surface checked for agreement with that pairing and a context ceiling, and a golden probe ledger pinned to the exact model version and environment, judged on a Wilson interval for the success rate, expected and observed golden token digests, observed end of sequence id and vocabulary, recency, and verified surface coverage. In the seeded eval (seed 42, 36 families, 40 synthetic scenarios each) a clean pinned pairing read ready 40/40, 23 violation families read not ready 40/40 each, 11 families of missing, thin, or stale evidence held 40/40 each, and an undeclared surface read ready, stated plainly as a documented limit. 648 tests. Synthetic templates only, so the counts describe the decision rule, not real tokenizers.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/tokenizer-chat-template-pinning-gate-floating-revision-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The model was pinned and the tokenizer floated: the tokenizer and chat template pinning gate in fde-toolkit 0.14.0">
+<meta property="og:description" content="fde-toolkit 0.14.0 adds a tokenizer and chat template pinning gate: model identity with a pinned tokenizer revision, tokenizer and chat template digests, vocabulary size, special token ids, and stop tokens including the end of sequence id, every declared serving surface checked for agreement with that pairing and a context ceiling, and a golden probe ledger pinned to the exact model version and environment, judged on a Wilson interval for the success rate, expected and observed golden token digests, observed end of sequence id and vocabulary, recency, and verified surface coverage. In the seeded eval (seed 42, 36 families, 40 synthetic scenarios each) a clean pinned pairing read ready 40/40, 23 violation families read not ready 40/40 each, 11 families of missing, thin, or stale evidence held 40/40 each, and an undeclared surface read ready, stated plainly as a documented limit. 648 tests. Synthetic templates only, so the counts describe the decision rule, not real tokenizers.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/tokenizer-chat-template-pinning-gate-floating-revision-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The model was pinned and the tokenizer floated: the tokenizer and chat template pinning gate in fde-toolkit 0.14.0">
+<meta name="twitter:description" content="fde-toolkit 0.14.0 adds a tokenizer and chat template pinning gate: model identity with a pinned tokenizer revision, tokenizer and chat template digests, vocabulary size, special token ids, and stop tokens including the end of sequence id, every declared serving surface checked for agreement with that pairing and a context ceiling, and a golden probe ledger pinned to the exact model version and environment, judged on a Wilson interval for the success rate, expected and observed golden token digests, observed end of sequence id and vocabulary, recency, and verified surface coverage. In the seeded eval (seed 42, 36 families, 40 synthetic scenarios each) a clean pinned pairing read ready 40/40, 23 violation families read not ready 40/40 each, 11 families of missing, thin, or stale evidence held 40/40 each, and an undeclared surface read ready, stated plainly as a documented limit. 648 tests. Synthetic templates only, so the counts describe the decision rule, not real tokenizers.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The model was pinned and the tokenizer floated: the tokenizer and chat template pinning gate in fde-toolkit 0.14.0", "description": "fde-toolkit 0.14.0 adds a tokenizer and chat template pinning gate: model identity with a pinned tokenizer revision, tokenizer and chat template digests, vocabulary size, special token ids, and stop tokens including the end of sequence id, every declared serving surface checked for agreement with that pairing and a context ceiling, and a golden probe ledger pinned to the exact model version and environment, judged on a Wilson interval for the success rate, expected and observed golden token digests, observed end of sequence id and vocabulary, recency, and verified surface coverage. In the seeded eval (seed 42, 36 families, 40 synthetic scenarios each) a clean pinned pairing read ready 40/40, 23 violation families read not ready 40/40 each, 11 families of missing, thin, or stale evidence held 40/40 each, and an undeclared surface read ready, stated plainly as a documented limit. 648 tests. Synthetic templates only, so the counts describe the decision rule, not real tokenizers.", "url": "https://prateekkumbar4546.github.io/writing/tokenizer-chat-template-pinning-gate-floating-revision-fde-toolkit.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["tokenizer pinning", "chat template", "LLM serving", "deployment gate", "golden probes"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The model was pinned and the tokenizer floated: the tokenizer and chat template pinning gate in fde-toolkit 0.14.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.14.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a serving stack where the weights are pinned and everything around them quietly drifts.</p>
+<p>A pinned model version pins less than it looks like. One surface loads the tokenizer from a floating revision, so the vocabulary under that version changes when the upstream repo moves. Another renders prompts with a chat template from a different release, so the model sees role markers it was never trained with. A generation config names stop tokens that never include the token the model emits to finish, so generation runs past its own ending. A surface advertises a longer context than the model supports, and long requests truncate instead of failing. None of these raise an error in most serving stacks. The output just gets worse, and the version number in the deploy record says nothing changed.</p>
+<p>Version 0.14.0 adds <code>evaluate_tokenizer_pinning</code> in <code>fde_toolkit.tokenizer_gate</code>, with a CLI entry point, <code>fde-toolkit tokenizer-gate</code>, that exits 0 for ready, 2 for hold, and 3 for not ready. The gate takes model identity, the surfaces that serve it, a golden probe ledger of actually tokenizing golden prompts on those surfaces, and a stated evaluation time. The model must name a version and environment, a tokenizer name, version, and pinned revision, SHA-256 digests of the tokenizer files and the chat template, a vocabulary size, and an end of sequence token id inside the vocabulary. A floating revision such as main or latest is not ready, because the pairing can change without a deploy. The declared stop token ids must include the end of sequence id.</p>
+<p>Every declared surface must then agree with that identity on model name and version, environment, tokenizer name, version, and revision, both digests, vocabulary size, declared special token ids, and the stop token set. Surfaces that tokenize the same prompt differently are different models as far as the weights are concerned, so a disagreement is not ready. A surface advertising a context past the model maximum is not ready, an optional required context floor rejects a surface below it and holds one that declares no context, required surfaces can be named, and duplicate surface names or an empty surface list hold instead of passing on no evidence.</p>
+<p>Declarations alone do not earn a ready verdict, so the third input is a probe ledger. Only probes pinned to the exact model name, version, and environment count, and a probe whose digests disagree with the identity is not ready, because it exercised a different pairing than the one being judged. Probes of another version or environment are reported and ignored, so a staging probe cannot vouch for production. The success rate over pinned probes is judged by a Wilson interval against a floor of 0.5 by default: the whole interval at or above the floor passes, entirely below it is not ready, and straddling it holds, so three clean probes hold under the defaults instead of reading as proof. The latest pinned probe must have succeeded and must sit inside a maximum age of 30 days by default at the stated evaluation time. Golden output is checked, not just probe outcomes: the latest successful probe must record the expected and observed digests of the golden token ids and show them equal, record an observed end of sequence id and vocabulary size matching the identity, and name the surfaces it verified, covering every declared surface.</p>
+<p>The synthetic example in the repo reads ready: six pinned probes, a success interval of 0.610 to 1.000 clearing the floor on the whole interval, and the observed golden digest, end of sequence id, and vocabulary matching the identity across all three declared surfaces.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval uses seed 42, with 36 families of 40 synthetic scenarios each, built from templates with seeded jitter. Every family read as expected in all 40 of its scenarios.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean pinned pairing</td><td>ready 40/40</td></tr>
+<tr><td>23 violation families: floating model or surface revision, surface disagreement on revision, tokenizer digest, template digest, model version, environment, vocabulary, end of sequence id, or stop tokens, stop tokens without the end of sequence id, an end of sequence id outside the vocabulary, a context past the model maximum or below the floor, a probe digest mismatch, a latest failed or partial probe, repeated failures, a golden token digest mismatch, an observed end of sequence or vocabulary mismatch, a success with failed surfaces, and a floating revision next to a missing digest</td><td>not ready 40/40 each</td></tr>
+<tr><td>11 families of missing, thin, or stale evidence: a missing or malformed digest, omitted or duplicated surfaces, an unpinned probe ledger, three clean probes on a straddling interval, a missing golden digest, an unverified surface, a stale or future dated latest probe, and duplicate probe ids</td><td>hold 40/40 each</td></tr>
+<tr><td>Undeclared surface</td><td>ready 40/40, the documented limit below</td></tr>
+</table>
+<p>The precedence family is worth naming on its own: a floating revision next to a missing digest still reads not ready, because a measured violation is reported even when other evidence is missing, with the holds listed next to it rather than masking it. The full suite at this release is 648 tests, up from 584, with 64 of them new for this gate.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The eval uses synthetic templates only, so the counts describe the decision rule and say nothing about real tokenizers or real serving stacks. The gate judges the declared surface list, so a surface nobody declared reads ready, and that family is in the eval to pin the limit rather than hide it. It also cannot prove the probes ran where the records claim, or that the pinned pairing is the right one for the weights: a pairing can be consistently wrong on every surface and pass every agreement check, and no family here can measure that, since every template starts from the same synthetic pairing. What the gate does settle is narrower and checkable: given this identity, these declared surfaces, and this probe ledger at this evaluation time, every surface is pinned to the same tokenizer and template as the model being served and the golden probes agree, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="feature-flag-kill-switch-readiness-gate-drill-ledger-fde-toolkit.html">the feature flag and kill switch readiness gate in fde-toolkit 0.13.0</a>, the previous release in this repo, and <a href="checkpoint-promotion-gate-contamination-fde-toolkit.html">the checkpoint promotion gate in fde-toolkit</a>, which checks that a fine-tuned checkpoint kept its baseline tokenizer before promotion.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
