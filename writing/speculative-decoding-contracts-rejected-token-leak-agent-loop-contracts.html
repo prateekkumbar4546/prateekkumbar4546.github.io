@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rejected token still made it into the output: speculative decoding contracts in agent-loop-contracts 0.28.0</title>
+<meta name="description" content="agent-loop-contracts 0.28.0 adds speculative decoding contracts: the emitted run must start with exactly the accepted draft prefix plus one correction or bonus token, rejected KV entries must be rolled back rather than attended to, the greedy correction cannot repeat the rejected token, draft and target versions and sampling settings stay pinned, and claimed acceptance rates are recomputed from the recorded counts. Seeded cases catch 20 of 20 planted breaks with 0 false positives on 8 clean near misses, and the seeded fault benchmark detects 32 of 32 with 0 false positives on 26 clean scenarios. 1,082 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/speculative-decoding-contracts-rejected-token-leak-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The rejected token still made it into the output: speculative decoding contracts in agent-loop-contracts 0.28.0">
+<meta property="og:description" content="agent-loop-contracts 0.28.0 adds speculative decoding contracts: the emitted run must start with exactly the accepted draft prefix plus one correction or bonus token, rejected KV entries must be rolled back rather than attended to, the greedy correction cannot repeat the rejected token, draft and target versions and sampling settings stay pinned, and claimed acceptance rates are recomputed from the recorded counts. Seeded cases catch 20 of 20 planted breaks with 0 false positives on 8 clean near misses, and the seeded fault benchmark detects 32 of 32 with 0 false positives on 26 clean scenarios. 1,082 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/speculative-decoding-contracts-rejected-token-leak-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The rejected token still made it into the output: speculative decoding contracts in agent-loop-contracts 0.28.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.28.0 adds speculative decoding contracts: the emitted run must start with exactly the accepted draft prefix plus one correction or bonus token, rejected KV entries must be rolled back rather than attended to, the greedy correction cannot repeat the rejected token, draft and target versions and sampling settings stay pinned, and claimed acceptance rates are recomputed from the recorded counts. Seeded cases catch 20 of 20 planted breaks with 0 false positives on 8 clean near misses, and the seeded fault benchmark detects 32 of 32 with 0 false positives on 26 clean scenarios. 1,082 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The rejected token still made it into the output: speculative decoding contracts in agent-loop-contracts 0.28.0", "description": "agent-loop-contracts 0.28.0 adds speculative decoding contracts: the emitted run must start with exactly the accepted draft prefix plus one correction or bonus token, rejected KV entries must be rolled back rather than attended to, the greedy correction cannot repeat the rejected token, draft and target versions and sampling settings stay pinned, and claimed acceptance rates are recomputed from the recorded counts. Seeded cases catch 20 of 20 planted breaks with 0 false positives on 8 clean near misses, and the seeded fault benchmark detects 32 of 32 with 0 false positives on 26 clean scenarios. 1,082 tests.", "url": "https://prateekkumbar4546.github.io/writing/speculative-decoding-contracts-rejected-token-leak-agent-loop-contracts.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["speculative decoding", "LLM inference", "KV cache", "agent contracts", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The rejected token still made it into the output: speculative decoding contracts in agent-loop-contracts 0.28.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.28.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the bookkeeping that decides whether speculative decoding is the target model running faster or a different sampler entirely.</p>
+<p>Speculative decoding is sold as a free speedup. A small draft model proposes a run of tokens, a larger target model verifies the run in one forward pass, and the output is supposed to match what the target would have produced alone, only faster. That equivalence is the whole claim, and it rests on bookkeeping that is easy to get quietly wrong. The target accepts a prefix of the draft and rejects the first token it disagrees with. Everything after that rejection was drafted on the assumption that the rejected token was real, so none of it can be emitted. The KV cache holds entries for the rejected suffix, and if those entries are not rolled back, later positions attend to text that was never emitted. A bonus token is owed only when the whole draft is accepted, and a correction token is owed after a rejection. Get any of that wrong and the serving stack is no longer running the target model faster. It is running a different sampler, while the speedup claim stays on the dashboard.</p>
+<p>Version 0.28.0 adds speculative decoding contracts that grade each verification round against a declared policy. <code>SpeculativePolicy</code> requires the maximum draft length, because an acceptance rate is meaningless without the run length its owner chose. Draft and target version pins, temperature and top p pins, vocabulary size, the end of sequence token, a cumulative acceptance rate floor with its evidence threshold, and a claim tolerance are declared switches, and what the policy does not declare is not judged. <code>SpeculativeLedger</code> is the live gate: <code>verify_round</code> checks one round and refuses by name, <code>audit_round</code> runs the same check without mutating anything, and refusals mutate nothing except the checked and rejected counters. <code>check_speculative</code> grades a recorded run from <code>speculative_round</code> records, <code>speculative_contract</code> packages the grading as a trajectory contract, and the CLI gains <code>speculative trace.json --max-draft-tokens N</code>.</p>
+<h2>The rules, and why each one exists</h2>
+<p>The emitted run must start with exactly the accepted draft prefix and carry exactly one further token, the correction after a rejection or the bonus after a full accept, unless the sequence finished on the accepted prefix itself. A token from after the first rejection in the emitted run is refused as <code>tokens_after_rejection</code>, an altered prefix as <code>emitted_prefix_mismatch</code>, and a round with no correction or bonus where one is owed as <code>missing_correction_or_bonus</code>. Under greedy decoding the correction cannot equal the rejected draft token, because a target whose top choice matched the draft would have accepted it; under sampling it may, and the rule follows the declared temperature rather than assuming one regime. The retained KV length after verification must be the length before plus the accepted count, the rolled back count must be the rejected suffix, and the next round on the same sequence must start from the length before plus the emitted count, once the correction or bonus token has been processed. Those three are refused as <code>kv_retained_mismatch</code>, <code>kv_rollback_mismatch</code>, and <code>kv_continuity_mismatch</code>. Claimed acceptance rates and tokens per target forward are recomputed from the recorded counts, so a rate computed from the draft length instead of the accepted count is refused as <code>claimed_acceptance_rate_mismatch</code>. Version and sampling pins catch the quieter failure: a draft or target model swapped mid deployment, or a temperature that drifts from the declared settings, changes the output distribution while every acceptance number still looks plausible.</p>
+<h2>The worked example</h2>
+<p>The seeded example in <code>examples/speculative.py</code> runs four rounds against a policy with a maximum draft length of 5 and greedy decoding. Three are refused by name and one faithful round is accepted with its rate measured at 0.50.</p>
+<table>
+<tr><th>Round</th><th>What happened</th><th>Verdict</th></tr>
+<tr><td>Token after rejection</td><td>Draft [11, 12, 13, 14], 2 accepted, emitted [11, 12, 99, 14]: token 14 sat after the rejection at position 2</td><td>refused, <code>tokens_after_rejection</code></td></tr>
+<tr><td>Rejected KV kept</td><td>Rejected suffix left in the cache, so later positions would attend to tokens never emitted</td><td>refused, <code>kv_retained_mismatch</code></td></tr>
+<tr><td>Acceptance inflated</td><td>Claimed acceptance rate disagreed with the recorded accepted and drafted counts</td><td>refused, <code>claimed_acceptance_rate_mismatch</code></td></tr>
+<tr><td>Faithful round</td><td>Accepted 2 of 4, emitted 3, measured rate 0.50</td><td>accepted</td></tr>
+</table>
+<h2>What the seeded eval shows</h2>
+<p>The seeded speculative cases catch 20 of 20 planted breaks with 0 false positives on 8 clean near misses. The near misses matter as much as the catches: an empty draft, a sampling correction that repeats the rejected token, and a sequence finishing on the accepted end of sequence token all pass, because each is legal in its regime and a contract that refuses legal rounds gets switched off. The seeded fault benchmark gains a thirty-second scenario, a serving loop emitting a draft token from after the first rejection and publishing text the target model refused, and now detects 32 of 32 planted faults with 0 false positives on 26 clean scenarios. Synthetic by construction: these counts show the rules behave as stated, not how often real serving stacks leak rejected tokens.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These contracts grade recorded token ids and counts, not logits. A round whose prefix, emitted run, and KV lengths are internally consistent passes even if the target never actually verified the draft, because nothing here can see the verification itself. The acceptance rate floor is a serving health bound, not a correctness proof, and it only judges once the declared evidence threshold is met. Tree shaped drafts are out of scope; one linear draft run per round is the shape checked. Nothing here measures wall clock speedup, which depends on hardware, batching, and draft cost. Tokens per target forward is the derivable part of a speedup claim, and it is checked as arithmetic, not as latency. What the contracts establish is narrower and, I think, worth having: no token from after the first rejection reached the output, the rejected KV entries were rolled back instead of attended to, the correction and bonus accounting balances, the models and sampling settings that produced the round are the declared ones, and the acceptance rate in the report is the rate in the records, or the refusal names which of those failed. The full suite is 1,082 tests, 37 of them new.</p>
+<p>Neighbouring notes cover <a href="speculative-decoding-acceptance-contracts-agent-loop-runtime.html">speculative decoding acceptance contracts in agent-loop-runtime</a>, which judge the same rounds from the runtime side, and <a href="training-checkpoint-fidelity-contracts-silent-reset-agent-loop-contracts.html">training checkpoint fidelity contracts in agent-loop-contracts 0.27.0</a>, the previous release in this line.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
