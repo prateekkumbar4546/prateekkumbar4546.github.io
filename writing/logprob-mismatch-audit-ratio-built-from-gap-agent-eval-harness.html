@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The loss still fell and the ratio was built from the wrong logprobs: training and inference logprob mismatch audit in agent-eval-harness 0.28.0</title>
+<meta name="description" content="agent-eval-harness 0.28.0 adds a training and inference logprob mismatch audit for RL post-training: paired rollout and trainer logprobs for the same sampled tokens judged on mean and p95 absolute delta, sampled token KL estimates, clipping fraction outside the ratio band, and sequence level drift, with policy version, step lag, and recorded temperature and top-p checked as provenance. In seeded constructed batches of 32 sequences and 64 tokens, clean numeric noise reads aligned at mean absolute delta 0.0063, a planted 0.15 nat shift reads mismatched at 0.1398, and a heavy tail reads mismatched at clipping fraction 0.0742. Logprobs are constructed and the KL numbers are sampled token estimates, not full vocabulary divergences, stated plainly. 927 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/logprob-mismatch-audit-ratio-built-from-gap-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The loss still fell and the ratio was built from the wrong logprobs: training and inference logprob mismatch audit in agent-eval-harness 0.28.0">
+<meta property="og:description" content="agent-eval-harness 0.28.0 adds a training and inference logprob mismatch audit for RL post-training: paired rollout and trainer logprobs for the same sampled tokens judged on mean and p95 absolute delta, sampled token KL estimates, clipping fraction outside the ratio band, and sequence level drift, with policy version, step lag, and recorded temperature and top-p checked as provenance. In seeded constructed batches of 32 sequences and 64 tokens, clean numeric noise reads aligned at mean absolute delta 0.0063, a planted 0.15 nat shift reads mismatched at 0.1398, and a heavy tail reads mismatched at clipping fraction 0.0742. Logprobs are constructed and the KL numbers are sampled token estimates, not full vocabulary divergences, stated plainly. 927 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/logprob-mismatch-audit-ratio-built-from-gap-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The loss still fell and the ratio was built from the wrong logprobs: training and inference logprob mismatch audit in agent-eval-harness 0.28.0">
+<meta name="twitter:description" content="agent-eval-harness 0.28.0 adds a training and inference logprob mismatch audit for RL post-training: paired rollout and trainer logprobs for the same sampled tokens judged on mean and p95 absolute delta, sampled token KL estimates, clipping fraction outside the ratio band, and sequence level drift, with policy version, step lag, and recorded temperature and top-p checked as provenance. In seeded constructed batches of 32 sequences and 64 tokens, clean numeric noise reads aligned at mean absolute delta 0.0063, a planted 0.15 nat shift reads mismatched at 0.1398, and a heavy tail reads mismatched at clipping fraction 0.0742. Logprobs are constructed and the KL numbers are sampled token estimates, not full vocabulary divergences, stated plainly. 927 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The loss still fell and the ratio was built from the wrong logprobs: training and inference logprob mismatch audit in agent-eval-harness 0.28.0", "description": "agent-eval-harness 0.28.0 adds a training and inference logprob mismatch audit for RL post-training: paired rollout and trainer logprobs for the same sampled tokens judged on mean and p95 absolute delta, sampled token KL estimates, clipping fraction outside the ratio band, and sequence level drift, with policy version, step lag, and recorded temperature and top-p checked as provenance. In seeded constructed batches of 32 sequences and 64 tokens, clean numeric noise reads aligned at mean absolute delta 0.0063, a planted 0.15 nat shift reads mismatched at 0.1398, and a heavy tail reads mismatched at clipping fraction 0.0742. Logprobs are constructed and the KL numbers are sampled token estimates, not full vocabulary divergences, stated plainly. 927 tests.", "url": "https://prateekkumbar4546.github.io/writing/logprob-mismatch-audit-ratio-built-from-gap-agent-eval-harness.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["RL post-training", "logprob mismatch", "policy gradient ratio", "agent evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The loss still fell and the ratio was built from the wrong logprobs: training and inference logprob mismatch audit in agent-eval-harness 0.28.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.28.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the gap between the logprobs a rollout engine logs and the logprobs a trainer recomputes.</p>
+<p>In RL post-training two engines touch every sampled token. The rollout engine samples completions and logs a per token log probability for each token it sampled. The trainer then recomputes log probabilities for the same tokens under its own copy of the policy, and the policy gradient ratio is built from the gap between the two. When the engines agree, the gap is numeric noise and the ratio means what the update assumes it means. When they disagree, the ratio is quietly wrong while the loss still falls. The usual causes are mundane: a stale weight sync, so rollouts came from an older policy than the trainer thinks; a sampler temperature or top-p the trainer does not assume; or a differently batched inference stack whose numerics drift from the training stack. None of these stop training. They just make every update price tokens under a policy that did not produce them.</p>
+<p>Version 0.28.0 adds <code>audit_logprob_mismatch</code>, which judges the claim from caller supplied paired logprobs. Each <code>RolloutSequence</code> carries the rollout logprobs and the trainer recomputed logprobs for the same tokens in the same order, the policy version and step that produced the rollout, and the temperature and top-p actually sampled with; the audit call carries the trainer version, step, and assumed sampling config. Per token, delta is trainer minus rollout logprob, so <code>exp(delta)</code> is the importance ratio. The audit reports mean, mean absolute, p95 absolute, and maximum absolute delta, two sampled token KL estimates (k1, the mean of <code>-delta</code>, and k3, the mean of <code>exp(delta) - 1 - delta</code>, never negative per token), the clipping fraction outside the ratio band split above and below the band, and sequence level drift with the worst sequences named and the drifted sequence fraction. Helpers cover the KL estimates, clipping fraction, and sequence drift directly, plus a tokens needed calculation for a target delta tolerance and a markdown summary. Standard library only, no model calls.</p>
+<p>Two design choices carry the honesty. First, provenance fails on its own: a version mismatch, a step lag past the bound, or a temperature or top-p disagreement reads <code>mismatched</code> however small the logprob gap looks, because agreeing numbers from the wrong policy are still the wrong policy. Second, thin evidence and missing version, step, or sampling config on either side read <code>unknown</code>, because freshness that is not recorded cannot be proven from logprobs. A signed mean near zero is also not enough on its own, since half the sequences shifted up and half down cancels in the mean while every sequence drifted, which is why the audit reports absolute and sequence level figures next to the signed mean.</p>
+<h2>The seeded cases</h2>
+<p>The example works seeded constructed batches of 32 sequences and 64 tokens each. Each row changes one thing about the batch.</p>
+<table>
+<tr><th>Batch</th><th>Verdict</th></tr>
+<tr><td>Clean engines, small numeric noise</td><td>aligned, mean absolute delta 0.0063, p95 0.0155, mean k3 0.000031, clipping fraction 0.0000</td></tr>
+<tr><td>Planted systematic shift of 0.15 nats</td><td>mismatched, observed mean absolute delta 0.1398, k3 0.010825, every sequence drifted</td></tr>
+<tr><td>Heavy tail, 8 percent of tokens off by 0.6</td><td>mismatched, clipping fraction 0.0742</td></tr>
+<tr><td>Half the sequences shifted up, half down</td><td>mismatched, even though the signed mean cancels</td></tr>
+<tr><td>Agreeing logprobs, stale policy version</td><td>mismatched on provenance alone</td></tr>
+<tr><td>Agreeing logprobs, wrong temperature or wrong top-p</td><td>mismatched on provenance alone</td></tr>
+<tr><td>Three sequences, or unrecorded provenance</td><td>unknown</td></tr>
+</table>
+<p>The seeded fault benchmark grows to 145 faults with the new cases: shifted trainer logprobs, a clipped token tail, stale policy rollouts, temperature and top-p mismatch, thin evidence and unrecorded provenance presented as proof, and a clean false positive guard. All 145 of 145 are caught. Synthetic by construction; these numbers show the rules behave as stated, not how often real rollout and trainer stacks disagree.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The logprobs here are constructed; nothing ran a model or trained one. The audit sees sampled token logprobs only, so the KL numbers are estimates on sampled tokens, not full vocabulary divergences. It cannot say which engine is right when they disagree, only that they do and by how much. Temperature and top-p are compared as recorded config rather than inferred, because sampled logprobs do not identify the sampler settings that produced them, so a misrecorded config that matches on both sides passes. What the audit establishes is narrower and checkable: the paired logprobs agree within declared bounds, the ratio band clipping and sequence drift stay inside them, and the recorded provenance matches, or the verdict names which of those failed. The full suite at this release is 927 tests.</p>
+<p>Neighbouring notes cover <a href="loss-reduction-audit-short-answers-nine-times-weight-agent-eval-harness.html">the loss reduction audit in agent-eval-harness 0.27.0</a>, which holds what the denominator optimises, and <a href="rollout-contracts-stale-group-post-training-agent-loop-contracts.html">the rollout contracts for group-relative post-training in agent-loop-contracts 0.21.0</a>, which hold how stale a group may be before it trains.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
