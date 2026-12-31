@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do not book the refund yet became book the refund: context compaction fidelity contracts in agent-loop-contracts 0.26.0</title>
+<meta name="description" content="agent-loop-contracts 0.26.0 adds context compaction fidelity contracts: a pinned fact ledger checked when a long running loop replaces its transcript with a summary, refusing dropped pinned facts, flipped polarity, altered identifiers and values, stale superseded values, invented facts, unresolved items closed without a resolution, lost provenance, and summaries past a declared ratio bound. The seeded cases catch 14 of 14 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirtieth scenario. Values compare exactly, so a faithful paraphrase is refused unless the declared value is canonical, stated plainly. 1012 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/context-compaction-fidelity-contracts-negated-constraint-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Do not book the refund yet became book the refund: context compaction fidelity contracts in agent-loop-contracts 0.26.0">
+<meta property="og:description" content="agent-loop-contracts 0.26.0 adds context compaction fidelity contracts: a pinned fact ledger checked when a long running loop replaces its transcript with a summary, refusing dropped pinned facts, flipped polarity, altered identifiers and values, stale superseded values, invented facts, unresolved items closed without a resolution, lost provenance, and summaries past a declared ratio bound. The seeded cases catch 14 of 14 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirtieth scenario. Values compare exactly, so a faithful paraphrase is refused unless the declared value is canonical, stated plainly. 1012 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/context-compaction-fidelity-contracts-negated-constraint-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Do not book the refund yet became book the refund: context compaction fidelity contracts in agent-loop-contracts 0.26.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.26.0 adds context compaction fidelity contracts: a pinned fact ledger checked when a long running loop replaces its transcript with a summary, refusing dropped pinned facts, flipped polarity, altered identifiers and values, stale superseded values, invented facts, unresolved items closed without a resolution, lost provenance, and summaries past a declared ratio bound. The seeded cases catch 14 of 14 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirtieth scenario. Values compare exactly, so a faithful paraphrase is refused unless the declared value is canonical, stated plainly. 1012 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Do not book the refund yet became book the refund: context compaction fidelity contracts in agent-loop-contracts 0.26.0", "description": "agent-loop-contracts 0.26.0 adds context compaction fidelity contracts: a pinned fact ledger checked when a long running loop replaces its transcript with a summary, refusing dropped pinned facts, flipped polarity, altered identifiers and values, stale superseded values, invented facts, unresolved items closed without a resolution, lost provenance, and summaries past a declared ratio bound. The seeded cases catch 14 of 14 planted breaks with 0 false positives on 7 clean near misses, and the fault benchmark gains a thirtieth scenario. Values compare exactly, so a faithful paraphrase is refused unless the declared value is canonical, stated plainly. 1012 tests.", "url": "https://prateekkumbar4546.github.io/writing/context-compaction-fidelity-contracts-negated-constraint-agent-loop-contracts.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["context compaction", "agent loops", "summarisation fidelity", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Do not book the refund yet became book the refund: context compaction fidelity contracts in agent-loop-contracts 0.26.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.26.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about what a summary is allowed to lose when a long running loop compacts its history.</p>
+<p>A long running loop eventually compacts its history: the transcript is replaced by a summary and the run continues from the summary. The failures are quiet because the summary still reads like a summary. A constraint stated once is dropped. A negated commitment is carried as an affirmed one, so do not book the refund yet becomes book the refund. An identifier is paraphrased into a different identifier. A commitment nobody made is invented. A value superseded hours ago is carried instead of its replacement, so the stale value silently wins. An unresolved item is written up as settled, and provenance is stripped until a user instruction and a tool result look the same. None of these announce themselves, because the text that remains is fluent. The loop then acts on a context that was never agreed, and the trace shows a reasonable step taken from a corrupted premise.</p>
+<p>Version 0.26.0 adds context compaction fidelity contracts built around a pinned fact ledger checked at compaction time. Facts that must survive are declared as they arise, each with a kind (commitment, constraint, identifier, unresolved, or value), a key naming the slot it fills, its exact value, its polarity, and its source. Declaring a new fact for a slot supersedes the old one, so the ledger knows which values are stale, by version, by superseded value, or by superseded fact id. An unresolved fact stops being pinned only against a recorded resolution. A proposed compaction declares what it carries, fact by fact, and is refused when a pinned fact is dropped, carried with flipped polarity, an altered identifier or value, or a superseded version, closed without a resolution or reopened after one, or stripped of provenance, and when the summary invents a fact, carries duplicate or conflicting entries, grows past the declared share of the source it replaces, or claims preserved and dropped counts that do not match the carry list. An accepted compaction is the new baseline: dropped unpinned facts retire and cannot return, and the next compaction is checked against what survived, so drift across repeated compactions is caught at each step instead of compounding. Standard library only, no model calls. This is ledger accounting over declared facts, not summarisation.</p>
+<h2>The worked example</h2>
+<p>The example pins four facts: a negated constraint that a refund needs manager approval, an order identifier, an unresolved address check, and a budget value that is then superseded from 100 to 150. The policy caps the summary at half the source characters, and each proposal below summarises 2000 characters into 400, a ratio of 0.2. Each row changes one thing about what the summary carries.</p>
+<table>
+<tr><th>Summary carried</th><th>Verdict</th></tr>
+<tr><td>Identifier, unresolved item, and current budget, constraint dropped</td><td>refused, dropped_pinned_fact</td></tr>
+<tr><td>All four facts, constraint carried as affirmed instead of negated</td><td>refused, polarity_flipped</td></tr>
+<tr><td>All four facts, budget carried at the superseded value 100, version 1</td><td>refused, stale_value</td></tr>
+<tr><td>All four facts faithfully, claimed preserved 4 and dropped 0</td><td>accepted, preserved 4, ratio 0.2</td></tr>
+</table>
+<p>The stale value rule is worth stating plainly. A summary carrying the old budget is not carrying a wrong looking number; 100 was correct when it was declared. It is only wrong relative to the supersession the ledger recorded, which is exactly the information a summary tends to flatten away. Keeping the slot history in the ledger, rather than asking the summary to remember which value won, is what makes the refusal nameable. The polarity rule has the same shape: negated and affirmed are one word apart in prose and opposite in effect, so polarity is a declared field compared exactly, not a reading of the sentence.</p>
+<h2>What the seeded cases show</h2>
+<p>The seeded cases plant 14 breaks and 7 clean near misses. All 14 planted breaks are caught, covering the refusal kinds the ledger names: dropped pinned facts, flipped polarity, altered identifiers and values, stale values, invented facts, unresolved items closed or reopened without the recorded state to support it, lost provenance, summaries past the ratio bound, and claimed counts that disagree with the carry list. The 7 clean near misses pass with 0 false positives, including a summary ratio met exactly at the bound, a resolved item dropping cleanly, and undeclared bounds passing unjudged. The seeded fault benchmark also gains a thirtieth scenario, a compaction that drops a pinned constraint. Synthetic by construction; these numbers show the rules behave as stated, not how often real summaries lose facts.</p>
+<p>Two clean cases carry the design honesty. A resolved item drops cleanly, because pinning everything forever would make compaction impossible and the contract unusable on a long run; the resolution record is what earns the drop. Undeclared bounds pass unjudged: which kinds are pinned, whether provenance must be carried, and whether undeclared facts may appear are declared switches, and what the policy does not pin is not judged. A thin policy gives a thin guarantee, and the guarantee says exactly how thin. The one required policy field is the maximum summary ratio, because a compaction bound is meaningless without the share of the source its owner chose to keep.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This checks declared facts against a declared carry list, not the summary prose itself. A summary that lists every pinned fact faithfully and then contradicts one in its free text passes here; binding the prose to the carry list is the caller extraction problem, and a fact nobody declared cannot be protected. Values compare exactly, so a faithful paraphrase of a value is refused as altered unless the declared value is already canonical. Polarity is binary, so hedged commitments flatten and the hedge is invisible. Provenance is a label compared for equality, not a proof of origin. The ratio bound measures characters, not information, so a short summary can still be a wrong summary; the fact checks carry the fidelity claim. What the contract establishes is narrower and checkable: every pinned fact survived compaction with its value, polarity, version, and source intact, nothing was invented or resurrected, and the summary stayed inside its declared share of the source, or the refusal names the fact that did not. The full suite at this release is 1012 tests.</p>
+<p>Neighbouring notes cover <a href="eval-contamination-contracts-embedded-item-jaccard-agent-loop-contracts.html">the eval contamination contracts in agent-loop-contracts 0.25.0</a>, which hold what may enter a training set, and <a href="training-checkpoint-fidelity-contracts-silent-reset-agent-loop-contracts.html">the training checkpoint fidelity contracts in agent-loop-contracts 0.27.0</a>, which hold what a resumed run must present.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
