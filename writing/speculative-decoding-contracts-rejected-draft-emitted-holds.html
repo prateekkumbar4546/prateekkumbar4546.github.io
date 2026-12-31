@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rejected draft token was emitted anyway: speculative decoding contracts in holds 0.26.0</title>
+<meta name="description" content="holds 0.26.0 adds speculative decoding contracts that verify a draft and target trace against stated draft model, target model, and tokenizer revisions and a stated gamma. A draft token must be accepted exactly when its uniform draw sits below min(1, p over q), the first rejection stops the round and resamples from the residual norm(max(0, p minus q)), no later draft token may be examined or emitted, and an all accepted round must add exactly one bonus token from the target distribution. In the seeded eval, 300 synthetic traces with clean rounds passed 300/300, and an acceptance flip, a resample outside the residual, an emitted discarded token, a bonus token outside the target, a position gap, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 69/69. 597 tests. Synthetic distributions only: no real model and no GPU.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/speculative-decoding-contracts-rejected-draft-emitted-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The rejected draft token was emitted anyway: speculative decoding contracts in holds 0.26.0">
+<meta property="og:description" content="holds 0.26.0 adds speculative decoding contracts that verify a draft and target trace against stated draft model, target model, and tokenizer revisions and a stated gamma. A draft token must be accepted exactly when its uniform draw sits below min(1, p over q), the first rejection stops the round and resamples from the residual norm(max(0, p minus q)), no later draft token may be examined or emitted, and an all accepted round must add exactly one bonus token from the target distribution. In the seeded eval, 300 synthetic traces with clean rounds passed 300/300, and an acceptance flip, a resample outside the residual, an emitted discarded token, a bonus token outside the target, a position gap, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 69/69. 597 tests. Synthetic distributions only: no real model and no GPU.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/speculative-decoding-contracts-rejected-draft-emitted-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The rejected draft token was emitted anyway: speculative decoding contracts in holds 0.26.0">
+<meta name="twitter:description" content="holds 0.26.0 adds speculative decoding contracts that verify a draft and target trace against stated draft model, target model, and tokenizer revisions and a stated gamma. A draft token must be accepted exactly when its uniform draw sits below min(1, p over q), the first rejection stops the round and resamples from the residual norm(max(0, p minus q)), no later draft token may be examined or emitted, and an all accepted round must add exactly one bonus token from the target distribution. In the seeded eval, 300 synthetic traces with clean rounds passed 300/300, and an acceptance flip, a resample outside the residual, an emitted discarded token, a bonus token outside the target, a position gap, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 69/69. 597 tests. Synthetic distributions only: no real model and no GPU.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The rejected draft token was emitted anyway: speculative decoding contracts in holds 0.26.0", "description": "holds 0.26.0 adds speculative decoding contracts that verify a draft and target trace against stated draft model, target model, and tokenizer revisions and a stated gamma. A draft token must be accepted exactly when its uniform draw sits below min(1, p over q), the first rejection stops the round and resamples from the residual norm(max(0, p minus q)), no later draft token may be examined or emitted, and an all accepted round must add exactly one bonus token from the target distribution. In the seeded eval, 300 synthetic traces with clean rounds passed 300/300, and an acceptance flip, a resample outside the residual, an emitted discarded token, a bonus token outside the target, a position gap, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 69/69. 597 tests. Synthetic distributions only: no real model and no GPU.", "url": "https://prateekkumbar4546.github.io/writing/speculative-decoding-contracts-rejected-draft-emitted-holds.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["speculative decoding", "inference", "draft model", "target distribution", "contracts", "evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The rejected draft token was emitted anyway: speculative decoding contracts in holds 0.26.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.26.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a decoding shortcut that keeps producing text after the rule that made it exact has been broken.</p>
+<p>Speculative decoding lets a small draft model propose gamma tokens and a larger target model score them in one pass. The promise is exactness at higher speed: the output should follow the target distribution, only faster. That promise rests on one rule per proposed token. With draft probability q and target probability p for the token, and a uniform draw u in [0, 1), the token is accepted exactly when u sits below min(1, p over q). Accept every draft token and the output serves the draft model instead. The first rejection stops the round, because every later draft token was conditioned on a prefix that never happened, and the replacement token is drawn from the residual distribution norm(max(0, p minus q)) at that position. Resample from the target distribution instead of the residual and the mass the draft already proposed is counted twice. When every draft token is accepted, one bonus token is drawn from the target distribution at the next position. None of these shortcuts raise an error. The text just stops being target distributed, and a throughput number will not say so.</p>
+<p>Version 0.26.0 adds <code>verify_speculative_decoding</code>, <code>speculative_decoding_ok</code>, <code>speculative_decoding_stats</code>, <code>speculative_decoding_contract</code>, and <code>check_speculative_decoding</code> in <code>holds.frames</code>. A trace is verified against stated draft model, target model, and tokenizer revisions and a stated gamma. Each round must propose exactly gamma draft tokens, no more and no fewer, so a short round near the end of a sequence is a mismatch rather than a quiet exception. Each examined step states its position, draft token, draft distribution, target distribution, uniform draw, and accepted flag, and the flag must match the acceptance rule recomputed from those numbers, so accepting a rejection anyway and rejecting a certain accept both fail naming the round, step, threshold, and draw. A draft token at probability zero under the draft distribution fails, as do malformed distributions and uniform draws outside [0, 1).</p>
+<p>The round ending is checked as strictly as the acceptance decisions. After the first rejection, the stated residual distribution must recompute as norm(max(0, p minus q)) within a stated tolerance, 1e-6 by default, the resampled token must sit inside its support, and no later draft token may be examined or emitted. An all accepted round must state its bonus target distribution and a bonus token inside its support, and a bonus token after a rejection fails. Emitted tokens must be the accepted prefix plus exactly one replacement or bonus token, positions must run consecutively within and across rounds, and with an end of sequence token stated nothing may be emitted after it. The mode must state sampling: a greedy trace follows a different rule, is not judged by this contract, and fails the mode check rather than passing under rules it never claimed. Every violation found is named, not just the first. Thin evidence returns unknown with the missing evidence named, never a pass, covering a missing revision, mode, gamma, or rounds, a round without its start position, draft tokens, steps, or emitted tokens, a step without its distributions, uniform draw, or accepted flag, a rejection without its residual or resampled token, and an all accepted round without its bonus distribution or bonus token. <code>speculative_decoding_stats</code> reports round, draft, examined, accepted, and emitted counts, rejected rounds, bonus tokens, the acceptance rate, and tokens per round, without a verdict. The worked example runs two rounds at gamma 3, the first rejecting its second draft token and resampling from the residual, the second accepting all three and adding the bonus token.</p>
+<h2>The seeded eval</h2>
+<p>The seeded random eval in the tests builds 300 synthetic traces, each with a rejection round and an all accepted round with a bonus token, at gamma between 2 and 4 over a 20 token vocabulary, then breaks one part at a time. Clean traces passed 300 of 300. Each planted fault family was detected in every case where the faulty record differed from the clean one: an acceptance flip, a resample outside the residual, an emitted discarded token, a bonus token outside the target, a position gap, and a revision mismatch, each 300 of 300. Three speculative decoding faults were also added to the seeded-bug benchmark, accepting a rejected draft token, resampling from outside the residual, and emitting a discarded draft token, and the benchmark caught 69 of 69. The full suite at this release is 597 tests, 17 of them new, with 4 SMT tests skipping when z3-solver is absent. I re-ran the full suite, the 17 new tests, and the benchmark before writing this note and all three matched: 597 tests passing, the seeded eval inside them, and 69 of 69 caught.</p>
+<table>
+<tr><th>Family</th><th>Cases</th><th>Result</th></tr>
+<tr><td>Clean rounds, synthetic traces</td><td>300</td><td>pass 300/300</td></tr>
+<tr><td>Acceptance flip</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Resample outside the residual</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Emitted discarded token</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Bonus token outside the target</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Position gap</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Revision mismatch</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Seeded-bug benchmark, all faults</td><td>69</td><td>caught 69/69</td></tr>
+</table>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Every distribution here is synthetic: no real model proposed or scored anything and nothing ran on a GPU, so the counts describe the checking rule, not real acceptance rates, real draft and target pairings, or real serving speed. The contract cannot prove the stated distributions are the ones the models actually produced, so a trace recorded with invented distributions that satisfy the rule passes the arithmetic it is given. It cannot prove the uniform draws were drawn fairly rather than chosen after the fact to make the decisions come out, and it cannot prove the resampled and bonus tokens were drawn from their distributions rather than picked from inside their support; support membership is checkable, the draw behind it is not, and the report note says so. Greedy traces are rejected by the mode check, not verified, because greedy speculative decoding needs its own rule. Every round must state exactly gamma draft tokens, so a serving stack that shortens the last round or adapts gamma per request has to state that gamma per round before this contract can judge it. What the contract does settle is narrower and checkable: given these revisions, this gamma, and this trace, whether each acceptance decision, residual, bonus token, emitted sequence, and position agrees with the sampling rule, or the refusal names where they do not.</p>
+<p>Neighbouring notes cover <a href="lora-adapter-merge-contracts-adapter-still-active-holds.html">LoRA adapter merge contracts in holds 0.25.0</a>, the previous release in this repo, and <a href="constrained-decoding-grammar-mask-contracts-mask-after-sampling-holds.html">constrained decoding contracts in holds 0.24.0</a>, which check the mask that shapes a sampling step before a token is drawn.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
