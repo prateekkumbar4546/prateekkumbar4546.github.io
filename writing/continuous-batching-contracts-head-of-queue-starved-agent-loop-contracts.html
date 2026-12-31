@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The head of the queue waited while later arrivals ran: continuous batching contracts in agent-loop-contracts 0.30.0</title>
+<meta name="description" content="agent-loop-contracts 0.30.0 adds continuous batching contracts: capacity and token budget caps hold every step, later arrivals cannot bypass a waiting request past the declared bound, no request waits past the starvation bound, an idle slot the head of the queue would fit is refused, and a preempted request rebuilds its context before decoding resumes. In the seeded example, admitting the second and third arrivals ahead of the first under strict first come first served admission is refused as admission_bypass_exceeded, and a preempted request decoding before its context is rebuilt is refused as decode_before_prefill_complete. Seeded batching cases catch 27 of 27 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 34 of 34 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 28 clean scenarios. 1,165 tests. The contracts grade recorded scheduling decisions, not a live scheduler, so a request nobody recorded arriving cannot be starved in the record.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/continuous-batching-contracts-head-of-queue-starved-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The head of the queue waited while later arrivals ran: continuous batching contracts in agent-loop-contracts 0.30.0">
+<meta property="og:description" content="agent-loop-contracts 0.30.0 adds continuous batching contracts: capacity and token budget caps hold every step, later arrivals cannot bypass a waiting request past the declared bound, no request waits past the starvation bound, an idle slot the head of the queue would fit is refused, and a preempted request rebuilds its context before decoding resumes. In the seeded example, admitting the second and third arrivals ahead of the first under strict first come first served admission is refused as admission_bypass_exceeded, and a preempted request decoding before its context is rebuilt is refused as decode_before_prefill_complete. Seeded batching cases catch 27 of 27 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 34 of 34 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 28 clean scenarios. 1,165 tests. The contracts grade recorded scheduling decisions, not a live scheduler, so a request nobody recorded arriving cannot be starved in the record.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/continuous-batching-contracts-head-of-queue-starved-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The head of the queue waited while later arrivals ran: continuous batching contracts in agent-loop-contracts 0.30.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.30.0 adds continuous batching contracts: capacity and token budget caps hold every step, later arrivals cannot bypass a waiting request past the declared bound, no request waits past the starvation bound, an idle slot the head of the queue would fit is refused, and a preempted request rebuilds its context before decoding resumes. In the seeded example, admitting the second and third arrivals ahead of the first under strict first come first served admission is refused as admission_bypass_exceeded, and a preempted request decoding before its context is rebuilt is refused as decode_before_prefill_complete. Seeded batching cases catch 27 of 27 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 34 of 34 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 28 clean scenarios. 1,165 tests. The contracts grade recorded scheduling decisions, not a live scheduler, so a request nobody recorded arriving cannot be starved in the record.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The head of the queue waited while later arrivals ran: continuous batching contracts in agent-loop-contracts 0.30.0", "description": "agent-loop-contracts 0.30.0 adds continuous batching contracts: capacity and token budget caps hold every step, later arrivals cannot bypass a waiting request past the declared bound, no request waits past the starvation bound, an idle slot the head of the queue would fit is refused, and a preempted request rebuilds its context before decoding resumes. In the seeded example, admitting the second and third arrivals ahead of the first under strict first come first served admission is refused as admission_bypass_exceeded, and a preempted request decoding before its context is rebuilt is refused as decode_before_prefill_complete. Seeded batching cases catch 27 of 27 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 34 of 34 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 28 clean scenarios. 1,165 tests. The contracts grade recorded scheduling decisions, not a live scheduler, so a request nobody recorded arriving cannot be starved in the record.", "url": "https://prateekkumbar4546.github.io/writing/continuous-batching-contracts-head-of-queue-starved-agent-loop-contracts.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["continuous batching", "inference serving", "scheduling fairness", "starvation", "preemption", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The head of the queue waited while later arrivals ran: continuous batching contracts in agent-loop-contracts 0.30.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.30.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a continuous batching scheduler whose fairness rules can quietly stop matching the order requests arrived in.</p>
+<p>A continuous batching scheduler admits requests into a running batch, prefills their prompts, decodes one token per request per step, and frees slots as requests finish, so new work joins without waiting for a whole batch to drain. The scheduler is where serving fairness lives, and it fails quietly. A batch scheduled past the declared sequence cap or token budget oversubscribes the step the capacity plan was priced on. A later arrival admitted again and again ahead of an earlier one starves the earlier request, often a long prompt that never quite fits the remaining budget, while every aggregate throughput number looks healthy. A slot left idle while a request waits that would have fit burns the capacity the queue is waiting for. A running request dropped from the next step without a finish or a preemption record stops making progress and nobody is told. A preempted request resumed by decoding before its context is rebuilt, under recompute preemption, attends over cache that no longer exists. A finish claiming more output tokens than decode steps ever produced publishes tokens the model never emitted. None of these faults stop serving. The tokens still flow.</p>
+<p>Version 0.30.0 adds <code>BatchingPolicy</code>, <code>BatchingLedger</code>, <code>check_batching</code>, and <code>batching_contract</code>, plus a CLI form, <code>batching trace.json --max-running N --max-batched-tokens N</code>. The policy requires the maximum running sequences and the maximum batched tokens per step, because capacity is meaningless without the caps its owner chose. Starvation bound, bypass bound, work conservation, chunked prefill, preemption mode and per request preemption bound, preempted first resume order, and model version pin are declared switches, and what the policy does not declare is not judged. The mechanism is an arrival, step, and abort record stream checked against that policy, live through the ledger or after the fact through <code>check_batching</code>. Refusals name the failure, across 35 finding kinds including <code>batch_capacity_exceeded</code>, <code>token_budget_exceeded</code>, <code>admission_bypass_exceeded</code>, <code>starvation_bound_exceeded</code>, <code>idle_capacity_with_waiting</code>, and <code>running_request_dropped</code>, and a refusal mutates nothing except the checked and rejected counters.</p>
+<p>The fairness rules are worth stating plainly, because each one is a declared bound rather than an assumption. The bypass bound counts, per waiting request, how many later arrivals may be admitted ahead of it; a bound of 0 is strict first come first served admission, and a small positive bound is the honest form of the packing most schedulers actually do, where a short prompt may jump a long one a declared number of times and no more. The starvation bound caps steps spent waiting for admission or resume, so a request cannot wait past the bound even if every individual bypass looked legal. Work conservation refuses a step that leaves a slot idle while the head of the queue would fit in it. Chunked prefill, when declared, lets a prompt prefill over several steps against the token budget; without it a prefill must complete the prompt in one step, and a prompt longer than the whole token budget is refused at arrival because it could never be admitted. Preemption is declared as recompute, the default, where the cache is discarded and prompt plus generated tokens must be prefilled again before decoding resumes, or swap, where the cache is preserved and decoding resumes directly. Output tokens are counted from decode steps across preemptions, so a finish claim must match the tokens actually generated.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>python3 examples/batching.py</code>, works constructed records for a scheduler running 2 sequences and 16 batched tokens per step, with strict first come first served admission, a starvation bound of 4 steps, work conservation, chunked prefill, and recompute preemption declared. Nothing ran a model or a live scheduler, so the numbers describe the contracts on recorded decisions, not a serving stack.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Queue jumped: three requests arrive together, the second and third are admitted ahead of the first</td><td>refused as <code>admission_bypass_exceeded</code></td></tr>
+<tr><td>Head of queue first: the first and second arrivals are admitted</td><td>accepted, 2 running and 1 waiting</td></tr>
+<tr><td>Slot refilled in order after the first request finishes</td><td>accepted</td></tr>
+<tr><td>Resume without rebuild: a preempted request decodes before its context is rebuilt</td><td>refused as <code>decode_before_prefill_complete</code></td></tr>
+<tr><td>Context rebuilt: prompt plus generated tokens prefilled again, 7 tokens, then decoding resumes</td><td>accepted, 8 batched tokens</td></tr>
+<tr><td>Seeded batching cases</td><td>27 of 27 planted breaks caught, 0 false positives on 10 clean near misses</td></tr>
+</table>
+<p>The clean near misses matter as much as the catches. They include a bypass inside its declared allowance, a wait exactly at the starvation bound, an exact budget fill, a recompute resume that reprefills prompt plus generated tokens, and a swap resume that decodes directly, so the rules are shown accepting the cases a stricter reading would wrongly refuse. The seeded fault benchmark gains a thirty-fourth scenario, a serving loop admitting two later arrivals ahead of the head of the queue under strict first come first served admission and publishing the batch as fairly scheduled. Across the benchmark, baseline harm stood in 34 of 34 faulty scenarios, and 34 of 34 are detected with harm prevented and rollback verified, with 0 false positives on 28 clean scenarios. The full suite at this release is 1,165 tests, 47 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. These contracts grade recorded scheduling decisions, not a live scheduler. A request nobody recorded arriving cannot be starved in the record, and a step whose scheduled list omits a request the hardware ran passes the capacity checks it should have failed. The declared semantics are one coherent variant, not every serving stack: admission is first come first served with a declared bypass allowance, so priority, shortest job, or tenant weighted schedulers will not match this shape and should not be graded as if they declared it. Decode is one token per scheduled request per step and prefill produces no output token, so speculative decoding and stacks that count the prefill token as the first output token need their counts stated on that basis. Running continuity is judged between consecutive step indices, so a trace that samples steps cannot prove a request was not dropped between samples. Work conservation judges the head of the waiting queue only, so a head that does not fit may block later requests that would, within the declared bypass bound. Preemption is judged on its recorded consequences, not its cause: key value cache pressure, block counts, and memory headroom are not modelled here. The seeded cases are synthetic by construction. They show the rules behave as stated, not how often real schedulers starve a request. What the contracts do settle is narrower and checkable: given these arrivals, these steps, and this declared policy, the caps held every step, no waiting request was bypassed or left waiting past its bound, no idle slot the head of the queue would fit was left unused, and every preempted request rebuilt its context before decoding resumed, or the refusal names where they did not.</p>
+<p>Neighbouring notes cover <a href="beam-search-contracts-worse-beam-kept-agent-loop-contracts.html">beam search contracts in agent-loop-contracts 0.29.0</a>, the previous release in this repo, and <a href="kv-prefix-cache-fairness-contracts-agent-loop-contracts.html">KV prefix cache fairness contracts in agent-loop-contracts</a>, which grades the shared cache the scheduler admits requests into.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
