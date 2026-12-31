@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four KV heads on eight ranks and no policy passed: tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0</title>
+<meta name="description" content="agent-loop-runtime 0.24.0 adds tensor parallel KV shard consistency contracts: uneven, padded, and replicated head placement are priced against bounds on load imbalance, wasted slots, replication overhead, idle ranks, and total KV bytes, and rank reports are audited against the plan by epoch, head set, replica checksum, and per sequence length. In the seeded eval at seed 42, grouped query attention with 4 KV heads on 8 ranks passed no policy in any scenario: uneven imbalance 2.0000 with 4 idle ranks, padding wasted 0.5000 of slots, and replication overhead 1.0000 doubled the cache. Multi query attention with 1 KV head was worse, uneven imbalance 5.6000 and replication overhead 4.6000, while divisible 32 KV heads sat at imbalance 1.0000. Seeded fault injection failed 7 of 7 fault types at 1.0000 with clean reports at 0.0000. 789 tests. Head count is the load proxy and nothing ran on a GPU, so the numbers are a deployment gate, not a serving measurement.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/tensor-parallel-kv-shard-contracts-four-heads-eight-ranks-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Four KV heads on eight ranks and no policy passed: tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0">
+<meta property="og:description" content="agent-loop-runtime 0.24.0 adds tensor parallel KV shard consistency contracts: uneven, padded, and replicated head placement are priced against bounds on load imbalance, wasted slots, replication overhead, idle ranks, and total KV bytes, and rank reports are audited against the plan by epoch, head set, replica checksum, and per sequence length. In the seeded eval at seed 42, grouped query attention with 4 KV heads on 8 ranks passed no policy in any scenario: uneven imbalance 2.0000 with 4 idle ranks, padding wasted 0.5000 of slots, and replication overhead 1.0000 doubled the cache. Multi query attention with 1 KV head was worse, uneven imbalance 5.6000 and replication overhead 4.6000, while divisible 32 KV heads sat at imbalance 1.0000. Seeded fault injection failed 7 of 7 fault types at 1.0000 with clean reports at 0.0000. 789 tests. Head count is the load proxy and nothing ran on a GPU, so the numbers are a deployment gate, not a serving measurement.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/tensor-parallel-kv-shard-contracts-four-heads-eight-ranks-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Four KV heads on eight ranks and no policy passed: tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.24.0 adds tensor parallel KV shard consistency contracts: uneven, padded, and replicated head placement are priced against bounds on load imbalance, wasted slots, replication overhead, idle ranks, and total KV bytes, and rank reports are audited against the plan by epoch, head set, replica checksum, and per sequence length. In the seeded eval at seed 42, grouped query attention with 4 KV heads on 8 ranks passed no policy in any scenario: uneven imbalance 2.0000 with 4 idle ranks, padding wasted 0.5000 of slots, and replication overhead 1.0000 doubled the cache. Multi query attention with 1 KV head was worse, uneven imbalance 5.6000 and replication overhead 4.6000, while divisible 32 KV heads sat at imbalance 1.0000. Seeded fault injection failed 7 of 7 fault types at 1.0000 with clean reports at 0.0000. 789 tests. Head count is the load proxy and nothing ran on a GPU, so the numbers are a deployment gate, not a serving measurement.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Four KV heads on eight ranks and no policy passed: tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0", "description": "agent-loop-runtime 0.24.0 adds tensor parallel KV shard consistency contracts: uneven, padded, and replicated head placement are priced against bounds on load imbalance, wasted slots, replication overhead, idle ranks, and total KV bytes, and rank reports are audited against the plan by epoch, head set, replica checksum, and per sequence length. In the seeded eval at seed 42, grouped query attention with 4 KV heads on 8 ranks passed no policy in any scenario: uneven imbalance 2.0000 with 4 idle ranks, padding wasted 0.5000 of slots, and replication overhead 1.0000 doubled the cache. Multi query attention with 1 KV head was worse, uneven imbalance 5.6000 and replication overhead 4.6000, while divisible 32 KV heads sat at imbalance 1.0000. Seeded fault injection failed 7 of 7 fault types at 1.0000 with clean reports at 0.0000. 789 tests. Head count is the load proxy and nothing ran on a GPU, so the numbers are a deployment gate, not a serving measurement.", "url": "https://prateekkumbar4546.github.io/writing/tensor-parallel-kv-shard-contracts-four-heads-eight-ranks-agent-loop-runtime.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["tensor parallelism", "KV cache", "grouped query attention", "inference", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Four KV heads on eight ranks and no policy passed: tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.24.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a tensor parallel split that cannot come out even, and the three ways of paying for that.</p>
+<p>Tensor parallelism splits attention heads across ranks so each rank stores only its shard of the KV cache. The split is clean only when the KV head count divides by the tensor parallel degree, and grouped query attention breaks that in practice: 4 KV heads on 8 ranks, or 17 KV heads on 4 ranks, has no even split. Uneven shards keep one copy of every head and let the rank with the extra head, or the only head, set the step time while lighter ranks wait at the collective. Padding to the next multiple balances slot counts with dummy heads that hold no real keys. Replicating heads balances ranks with real work and creates extra KV copies that must stay identical: a replica that misses an append, or survives a reshard with a stale copy, serves attention from a cache nobody else agrees with, and the collective cannot notice because the shapes still match.</p>
+<p>Version 0.24.0 adds <code>TPShardPlanner</code>, <code>TPShardContract</code>, and <code>verify_rank_reports</code>. The planner prices the choice before deployment from KV heads, tensor parallel degree, layers, head dimension, dtype bytes, and the token count the cache must hold. Three policies replay the same shape: <code>uneven</code>, where sizes differ by at most one and extra ranks sit idle when heads are fewer than ranks; <code>pad</code>, with dummy slots up to the next multiple of the degree; and <code>replicate</code>, where the lowest heads are copied up to the next multiple. Plans report slots, real heads, dummy slots, and replicated copies per rank, hottest rank slot load against the mean, idle ranks, wasted slot fraction, replication overhead, per rank KV bytes, and total KV bytes against the single copy ideal. The contract bounds imbalance, wasted slots, replication overhead, idle ranks, and total byte ratio from above, names every bound that broke, and rejects an empty contract. Policy choice keeps passing policies and picks the cheapest total cache first, since the contract is the gate on imbalance: a tighter imbalance bound is how a caller buys balance with copies.</p>
+<p>The verifier audits what ranks claim to hold against the plan. Each rank report carries its epoch, the head ids it holds, a checksum per held head, and the sequence length it holds per sequence. It fails by name on a missing, duplicated, or unknown rank report, a stale epoch from before a reshard, a head set that does not match the plan, a head no rank holds, a head held by more ranks than planned, replicated copies whose checksums disagree, and sequence lengths that diverge or go missing across ranks, the signature of a rank that missed an append. Fewer sequences than a caller stated minimum reads <code>unknown</code> rather than passing by vacuity, unless a violation already failed it.</p>
+<h2>The seeded eval</h2>
+<p><code>eval/run_tp_shard_eval.py</code> replays five seeded families under all three policies, 10 scenarios per family at seed 42, with seeded token counts and, within a stated set, tensor parallel degrees. Shapes are scenario inputs, not measurements from a model. The contract bounds load imbalance at 1.25, wasted slots at 0.10, replication overhead at 0.50, idle ranks at 0, and total KV bytes at 1.50 of the single copy ideal. A second seeded pass injects one named fault at a time into clean rank reports for a replicated 6 KV head, 4 rank plan. Nothing ran on a GPU.</p>
+<table>
+<tr><th>Family</th><th>KV heads</th><th>Imbalance uneven</th><th>Wasted pad</th><th>Replication replicate</th><th>Idle uneven</th><th>Chosen none</th></tr>
+<tr><td>divisible_mha</td><td>32</td><td>1.0000</td><td>0.0000</td><td>0.0000</td><td>0.0000</td><td>0.0000</td></tr>
+<tr><td>gqa_few_kv_heads</td><td>4</td><td>2.0000</td><td>0.5000</td><td>1.0000</td><td>4.0000</td><td>1.0000</td></tr>
+<tr><td>prime_heads</td><td>17</td><td>1.3176</td><td>0.2350</td><td>0.3176</td><td>0.0000</td><td>0.0000</td></tr>
+<tr><td>mqa_single_head</td><td>1</td><td>5.6000</td><td>0.8000</td><td>4.6000</td><td>4.6000</td><td>1.0000</td></tr>
+<tr><td>large_uneven</td><td>40</td><td>1.1100</td><td>0.0952</td><td>0.1100</td><td>0.0000</td><td>0.0000</td></tr>
+</table>
+<p>Read the grouped query row first. No policy passed in any scenario, chosen none at 1.0000, and that is the honest answer for 4 KV heads on 8 ranks under these bounds: the fix is a smaller tensor parallel degree, more KV heads, or a contract that explicitly pays double cache for replication, not a different shard rule. Padding balanced every family at imbalance 1.0000 and paid for it in wasted slots, 0.5000 in the grouped query family and 0.8000 for multi query, which is why wasted slots are priced apart from balance. Prime head counts and the large uneven split passed, replication overhead 0.3176 and 0.1100 buying balance where the contract asked for it. Seeded fault injection failed every injected fault in every scenario, stale epoch, missing rank, duplicate report, dropped head, replica checksum drift, and sequence length divergence or loss each at 1.0000, with clean reports at 0.0000. The full suite at this release is 789 tests, 40 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. Head count is the load proxy, with no query head grouping, sequence skew, kernel efficiency, or collective latency modelled, so imbalance 2.0000 is a slot ratio, not a measured step time. KV bytes assume every rank holds every sequence, with no paging, quantization, or prefix sharing. Checksums catch disagreement between copies, not a copy wrong the same way on every rank or corruption inside a unique head with no second copy to compare. One shape and epoch at a time, with no resharding cost and no pipeline or data parallel interaction. Fault injection is synthetic corruption of the report, not an observation from a running server, and detection means the verifier named a violation, not that a real stale replica would announce itself in a report. What the contracts do settle is narrower and checkable: given this head count, this degree, and these bounds, which shard policy passes and what it costs in idle ranks, wasted slots, or extra cache, and whether the reports ranks send back still describe the plan they were given, or the refusal names where they do not.</p>
+<p>Neighbouring notes cover <a href="moe-routing-capacity-contracts-hot-expert-agent-loop-runtime.html">mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0</a>, the previous release in this repo, and <a href="paged-kv-block-table-audit-writable-shared-prefix-agent-eval-harness.html">the paged KV block table audit in agent-eval-harness 0.30.0</a>, which grades the block table underneath the same cache.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
