@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The short answers carried nine times their weight: loss reduction audit in agent-eval-harness 0.27.0</title>
+<meta name="description" content="agent-eval-harness 0.27.0 adds a loss reduction audit for fine-tuning: exact rational per token and per sequence weights for token mean, sequence mean, microbatch mean, padded token mean, and sequence sum mean judged against a declared token or sequence objective, with a reported loss matched against every known policy. In the seeded example sequence mean gives the short slice weight share 0.5000 against an ideal 0.0542 under a token objective and reads unbiased under a declared sequence objective, padded reduction reads biased on gradient scale 0.3965 alone, and equal lengths read unknown. 883 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/loss-reduction-audit-short-answers-nine-times-weight-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The short answers carried nine times their weight: loss reduction audit in agent-eval-harness 0.27.0">
+<meta property="og:description" content="agent-eval-harness 0.27.0 adds a loss reduction audit for fine-tuning: exact rational per token and per sequence weights for token mean, sequence mean, microbatch mean, padded token mean, and sequence sum mean judged against a declared token or sequence objective, with a reported loss matched against every known policy. In the seeded example sequence mean gives the short slice weight share 0.5000 against an ideal 0.0542 under a token objective and reads unbiased under a declared sequence objective, padded reduction reads biased on gradient scale 0.3965 alone, and equal lengths read unknown. 883 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/loss-reduction-audit-short-answers-nine-times-weight-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The short answers carried nine times their weight: loss reduction audit in agent-eval-harness 0.27.0">
+<meta name="twitter:description" content="agent-eval-harness 0.27.0 adds a loss reduction audit for fine-tuning: exact rational per token and per sequence weights for token mean, sequence mean, microbatch mean, padded token mean, and sequence sum mean judged against a declared token or sequence objective, with a reported loss matched against every known policy. In the seeded example sequence mean gives the short slice weight share 0.5000 against an ideal 0.0542 under a token objective and reads unbiased under a declared sequence objective, padded reduction reads biased on gradient scale 0.3965 alone, and equal lengths read unknown. 883 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The short answers carried nine times their weight: loss reduction audit in agent-eval-harness 0.27.0", "description": "agent-eval-harness 0.27.0 adds a loss reduction audit for fine-tuning: exact rational per token and per sequence weights for token mean, sequence mean, microbatch mean, padded token mean, and sequence sum mean judged against a declared token or sequence objective, with a reported loss matched against every known policy. In the seeded example sequence mean gives the short slice weight share 0.5000 against an ideal 0.0542 under a token objective and reads unbiased under a declared sequence objective, padded reduction reads biased on gradient scale 0.3965 alone, and equal lengths read unknown. 883 tests.", "url": "https://prateekkumbar4546.github.io/writing/loss-reduction-audit-short-answers-nine-times-weight-agent-eval-harness.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["loss reduction", "fine-tuning", "gradient accumulation", "token weighting", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The short answers carried nine times their weight: loss reduction audit in agent-eval-harness 0.27.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.27.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a denominator that quietly chooses the objective.</p>
+
+<p>Fine-tuning code rarely argues about the per token loss. It argues, usually by accident, about the reduction. Dividing the summed token loss by the number of supervised tokens weights every token equally. Averaging per sequence means first weights every sequence equally, so a token in a short completion carries many times the gradient of a token in a long one. Averaging microbatch means during gradient accumulation weights a microbatch with few supervised tokens the same as a full one. Dividing by padded length keeps the relative token weights and quietly shrinks the gradient scale. None of these is wrong in isolation. Each one optimises a different objective, and the failure is claiming one objective while the denominator implements another, which matters most when sequence length correlates with the slice that matters: short answers, one language, one task format.</p>
+<p>Version 0.27.0 adds an audit for the claim itself. Batches arrive as microbatches of sequences, each with a supervised token count, a summed token loss, an optional padded count, and a slice name, so gradient accumulation stays visible instead of assumed. Weights are exact rationals. For a declared objective, token or sequence, and an implemented policy, the audit computes the exact per token and per sequence weight of every sequence, the total variation distance between the implemented and ideal sequence weight distributions, the ratio between the most and least weighted tokens relative to the objective, the gradient scale, and the weight share each slice receives against the share the objective promises it. When the caller supplies the reduced loss the run actually logged, the audit recomputes the expected loss under every known policy and names which ones the reported number matches. A number matching a different policy than the one claimed reads biased however clean the claimed weights look, and a number matching no known policy reads unknown. Thin evidence reads unknown too: too few sequences, every sequence the same supervised length where the policies coincide, or a padded policy without padded counts.</p>
+<h2>The seeded example</h2>
+<p>The example works seeded constructed batches: 32 sequences split between short, 8 to 16 supervised tokens, and long, 128 to 256, with 3,248 supervised tokens in total. Nothing here trained a model; lengths and losses are built so each verdict has a known right answer.</p>
+<table>
+<tr><th>Reduction and declared objective</th><th>Skew</th><th>Token ratio</th><th>Scale</th><th>Verdict</th></tr>
+<tr><td>token mean, token objective</td><td>0.0000</td><td>1.00</td><td>1.0000</td><td>unbiased</td></tr>
+<tr><td>sequence mean, token objective</td><td>0.4458</td><td>32.00</td><td>1.0000</td><td>biased</td></tr>
+<tr><td>sequence mean, sequence objective</td><td>0.0000</td><td>1.00</td><td>1.0000</td><td>unbiased</td></tr>
+<tr><td>microbatch mean, token objective</td><td>0.6267</td><td>21.33</td><td>1.0000</td><td>biased</td></tr>
+<tr><td>padded token mean, token objective</td><td>0.0000</td><td>1.00</td><td>0.3965</td><td>biased</td></tr>
+<tr><td>claimed token mean, reported sequence mean</td><td>0.0000</td><td>1.00</td><td>1.0000</td><td>biased</td></tr>
+<tr><td>equal lengths, token objective</td><td>0.0000</td><td>1.00</td><td>1.0000</td><td>unknown</td></tr>
+<tr><td>three sequences, token objective</td><td>0.0000</td><td>1.00</td><td>1.0000</td><td>unknown</td></tr>
+</table>
+<p>Three rows carry the argument. Under sequence mean the short slice takes weight share 0.5000 against the 0.0542 its tokens earn under a token objective, a ratio of 9.23, and the most weighted token carries 32 times the gradient of the least. The same policy reads unbiased the moment the declared objective is per sequence, because equal weight per example is a legitimate choice when it is the choice; the audit judges the denominator against the claim, not against a house preference. Padded token mean is the mirror failure: skew exactly zero, every relative weight right, and the gradient scale at 0.3965, so every step is quietly scaled by the padding fraction. And the reported loss row is the one that catches real runs, where the config says token mean and the logged number is the sequence mean to six decimals.</p>
+<h2>What does not work yet</h2>
+<p>The limits belong next to the numbers. The audit judges weighting against the declared objective, not whether that objective suits the task; choosing between per token and per example weighting is a modelling decision this release deliberately does not make. It sees one accumulation window, so a length grouped sampler that skews which lengths share a step over time is outside the evidence. Equal lengths and a three sequence window both read unknown, stated plainly, because there the policies coincide or the length distribution is unmeasured, and no reported number can separate them. Summed token losses must come from the same forward pass as the reported loss or the policy matching judges a different number than the one that ran. The seeded-fault benchmark grows by seven reduction faults, sequence mean sold as a token objective, equal microbatch averaging, padded denominator scale shrink, a reported loss matching another reduction, thin evidence and equal lengths presented as proof, and a clean token mean guard, to 137 of 137 caught. The full suite is 883 tests.</p>
+<p>Neighbouring notes cover <a href="moe-routing-audit-uniform-aggregate-slice-collapse-agent-eval-harness.html">the mixture of experts routing audit in agent-eval-harness 0.26.0</a>, <a href="training-run-contracts-checkpoint-selection-agent-eval-harness.html">training run contracts in agent-eval-harness 0.14.0</a>, and <a href="speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html">the speculative sampling audit in agent-eval-harness 0.25.0</a>, where the claim under audit was also a distribution rather than a headline number.</p>
+
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
