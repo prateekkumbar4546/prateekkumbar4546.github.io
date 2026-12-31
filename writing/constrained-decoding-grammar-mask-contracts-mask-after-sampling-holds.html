@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mask ran after sampling and the output still looked valid: constrained decoding (grammar mask) contracts in holds 0.24.0</title>
+<meta name="description" content="holds 0.24.0 adds constrained decoding (grammar mask) contracts: a decoding trace checked for mask before sampling, temperature and top-p after the mask, mask version pinned to the schema version, a fresh mask per state, and a path to EOS inside the token budget. In the seeded eval (seed 20261231, 300 simulated layered grammars) clean traces with near misses passed 300 of 300, and mask after sampling, stale mask, empty mask dead end, unreachable EOS, version drift, and masked token sampled were each detected in 300 of 300 cases where the faulty trace differed. Thin evidence reads unknown. Seeded-bug benchmark 63 of 63. 562 tests. The masks are simulated, not a real grammar engine.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/constrained-decoding-grammar-mask-contracts-mask-after-sampling-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The mask ran after sampling and the output still looked valid: constrained decoding (grammar mask) contracts in holds 0.24.0">
+<meta property="og:description" content="holds 0.24.0 adds constrained decoding (grammar mask) contracts: a decoding trace checked for mask before sampling, temperature and top-p after the mask, mask version pinned to the schema version, a fresh mask per state, and a path to EOS inside the token budget. In the seeded eval (seed 20261231, 300 simulated layered grammars) clean traces with near misses passed 300 of 300, and mask after sampling, stale mask, empty mask dead end, unreachable EOS, version drift, and masked token sampled were each detected in 300 of 300 cases where the faulty trace differed. Thin evidence reads unknown. Seeded-bug benchmark 63 of 63. 562 tests. The masks are simulated, not a real grammar engine.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/constrained-decoding-grammar-mask-contracts-mask-after-sampling-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The mask ran after sampling and the output still looked valid: constrained decoding (grammar mask) contracts in holds 0.24.0">
+<meta name="twitter:description" content="holds 0.24.0 adds constrained decoding (grammar mask) contracts: a decoding trace checked for mask before sampling, temperature and top-p after the mask, mask version pinned to the schema version, a fresh mask per state, and a path to EOS inside the token budget. In the seeded eval (seed 20261231, 300 simulated layered grammars) clean traces with near misses passed 300 of 300, and mask after sampling, stale mask, empty mask dead end, unreachable EOS, version drift, and masked token sampled were each detected in 300 of 300 cases where the faulty trace differed. Thin evidence reads unknown. Seeded-bug benchmark 63 of 63. 562 tests. The masks are simulated, not a real grammar engine.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The mask ran after sampling and the output still looked valid: constrained decoding (grammar mask) contracts in holds 0.24.0", "description": "holds 0.24.0 adds constrained decoding (grammar mask) contracts: a decoding trace checked for mask before sampling, temperature and top-p after the mask, mask version pinned to the schema version, a fresh mask per state, and a path to EOS inside the token budget. In the seeded eval (seed 20261231, 300 simulated layered grammars) clean traces with near misses passed 300 of 300, and mask after sampling, stale mask, empty mask dead end, unreachable EOS, version drift, and masked token sampled were each detected in 300 of 300 cases where the faulty trace differed. Thin evidence reads unknown. Seeded-bug benchmark 63 of 63. 562 tests. The masks are simulated, not a real grammar engine.", "url": "https://prateekkumbar4546.github.io/writing/constrained-decoding-grammar-mask-contracts-mask-after-sampling-holds.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["constrained decoding", "grammar mask", "structured output", "LLM inference", "data contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The mask ran after sampling and the output still looked valid: constrained decoding (grammar mask) contracts in holds 0.24.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.24.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a grammar mask that can run late, stale, or against the wrong schema while the output still parses.</p>
+<p>Constrained decoding promises structured output by construction: at each step a grammar or JSON schema mask forbids the tokens that would break the structure, and the model samples only from what remains. The promise depends on order and freshness, and both fail quietly. Apply the mask after sampling and the sampled token was never constrained at all, even if it happens to look valid. Run temperature or top-p before the mask and the distribution was reshaped over tokens the grammar meant to forbid. Reuse the previous step mask and the allowed set belongs to a state the generation already left. Run a mask built for the previous schema version and the output conforms to a schema nobody asked for. Leave a reachable state with an empty mask, or with no path to EOS inside the token budget, and generation dead ends or is cut off mid structure. None of these is visible in the final text alone, because the final text is exactly what each fault can still produce.</p>
+<p>Version 0.24.0 adds <code>verify_constrained_decoding</code>, <code>constrained_decoding_ok</code>, <code>constrained_decoding_contract</code>, and <code>check_constrained_decoding</code> in <code>holds.frames</code>. A trace is checked against a stated schema version and token budget. The mask must run before sampling, with masked tokens at zero probability or -inf logit in the stated probs or logits (a finite logit at or below -50 counts as -inf), temperature and top-p must run after the mask, the mask version must stay pinned to the schema version, and the mask must be recomputed for each state. With grammar transitions stated, every reachable state must offer a valid continuation and a path to EOS, the shortest EOS path must fit the stated max_tokens budget from the first state and from each visited state, allowed tokens must have a transition, and the trace must end in EOS or an accepting state. A forced token, the only continuation the mask left, must carry logprob zero or state a forced flag, so it is not counted at its unmasked model logprob. Every violation found is named, not just the first, with the step and state. <code>constrained_decoding_stats</code> reports steps, states visited and reachable, forced steps, the smallest allowed set, the EOS step, and the shortest EOS path, without a verdict.</p>
+<p>Thin evidence reads unknown, never as a pass. No pipeline order, no mask version or mask state, no probs or logits, no transitions, or a prefix that stops before EOS each return unknown with the missing evidence named, while malformed steps fail. That distinction matters because a trace that records only the sampled tokens cannot settle whether a mask ran at all, and a checker that passes it anyway is certifying the one thing it did not see.</p>
+<p>The worked example is a grammar constrained JSON object trace, six steps ending in EOS, where the model raw logits prefer a forbidden token at several steps: a colon before a key exists, a closing brace where a value belongs, a new key where a comma or the end belongs. Masked before sampling, those tokens carry no mass and the trace passes with verdict TESTED over 6 cases and 3 forced steps. The same steps with the mask recorded after sampling fail by name, even though every sampled token is unchanged.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval behind the tests uses seed 20261231: 300 simulated layered grammars of 3 to 6 layers, where every token advances one layer and EOS closes the last, so every reachable state can finish inside the budget. Clean traces mix in near misses that must not fail: masked tokens at zero probability and -inf logit, temperature and top-p after the mask, forced tokens at logprob zero or flagged, and EOS inside the budget. Six faults are then planted, each counted only where the faulty trace differs from the clean one.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean trace with near misses</td><td>300 of 300 pass</td></tr>
+<tr><td>Mask after sampling</td><td>detected in 300 of 300 differing cases</td></tr>
+<tr><td>Stale mask from the previous state</td><td>detected in 300 of 300 differing cases</td></tr>
+<tr><td>Empty mask dead end</td><td>detected in 300 of 300 differing cases</td></tr>
+<tr><td>Unreachable EOS</td><td>detected in 300 of 300 differing cases</td></tr>
+<tr><td>Mask version drift from the schema version</td><td>detected in 300 of 300 differing cases</td></tr>
+<tr><td>Masked token sampled</td><td>detected in 300 of 300 differing cases</td></tr>
+</table>
+<p>Three of the faults, mask after sampling, stale mask, and mask version drift, also joined the seeded-bug benchmark, which now catches 63 of 63 seeded faults. The full suite at this release is 562 tests, 19 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The eval masks are simulated layered grammars, not a real grammar engine, so the results show the contract behaves as stated on these traces and say nothing about any particular constrained decoding library, tokenizer, or serving stack. The rows also cannot settle whether the grammar matches the schema it claims to encode, whether the stated transitions are the real grammar rather than a simplified copy, or whether the grammar over-restricts and forbids outputs the schema would allow; the report note says so, because a trace of allowed tokens cannot judge the tokens that should have been allowed. What the contract does settle is narrower and checkable: given this trace, this schema version, these transitions, and this budget, the mask ran before sampling, stayed fresh and pinned, left no dead end, and could reach EOS in time, or the verdict names the step and state where it did not.</p>
+<p>Neighbouring notes cover <a href="nucleus-top-p-truncation-contracts-crossing-candidate-holds.html">nucleus (top-p) truncation contracts in holds 0.23.0</a>, the previous release in this repo, and <a href="schema-evolution-rename-breaks-both-directions-holds.html">schema evolution contracts in holds</a>, which judge the version change itself.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
