@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The outlier channel set the grid for every quiet channel: KV cache quantization contracts in agent-loop-runtime 0.20.0</title>
+<meta name="description" content="agent-loop-runtime 0.20.0 adds KV cache quantization scale and rounding contracts: per tensor, per token, per channel, asymmetric per channel keys with per token values, and per group scales replayed on the same blocks in exact rational arithmetic. With both outlier shapes present the asymmetric scheme was the only passing policy in all 10 seeded scenarios at 0.1368 mean absolute error, per group scales won error at 0.1150 and failed compression at 2.667 in every family, and scattered extremes passed no policy. 631 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/kv-cache-quantization-scale-placement-outlier-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The outlier channel set the grid for every quiet channel: KV cache quantization contracts in agent-loop-runtime 0.20.0">
+<meta property="og:description" content="agent-loop-runtime 0.20.0 adds KV cache quantization scale and rounding contracts: per tensor, per token, per channel, asymmetric per channel keys with per token values, and per group scales replayed on the same blocks in exact rational arithmetic. With both outlier shapes present the asymmetric scheme was the only passing policy in all 10 seeded scenarios at 0.1368 mean absolute error, per group scales won error at 0.1150 and failed compression at 2.667 in every family, and scattered extremes passed no policy. 631 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/kv-cache-quantization-scale-placement-outlier-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The outlier channel set the grid for every quiet channel: KV cache quantization contracts in agent-loop-runtime 0.20.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.20.0 adds KV cache quantization scale and rounding contracts: per tensor, per token, per channel, asymmetric per channel keys with per token values, and per group scales replayed on the same blocks in exact rational arithmetic. With both outlier shapes present the asymmetric scheme was the only passing policy in all 10 seeded scenarios at 0.1368 mean absolute error, per group scales won error at 0.1150 and failed compression at 2.667 in every family, and scattered extremes passed no policy. 631 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The outlier channel set the grid for every quiet channel: KV cache quantization contracts in agent-loop-runtime 0.20.0", "description": "agent-loop-runtime 0.19.0 adds grammar constrained decoding contracts: unconstrained, masked, and budget aware viability pruning replayed on the same requests against one automaton. In the seeded nested loop family masked decoding dead ended on all 30 requests per scenario while viability completed every request at 0.318 mean score loss per token, clean output cost zero score loss under every policy, and removing the closing tokens failed all three policies. 595 tests.", "url": "https://prateekkumbar4546.github.io/writing/kv-cache-quantization-scale-placement-outlier-agent-loop-runtime.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["KV cache quantization", "quantization scales", "inference serving", "outlier channels", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The outlier channel set the grid for every quiet channel: KV cache quantization contracts in agent-loop-runtime 0.20.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.20.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a quantization decision that the bit width gets credit for and scale placement actually makes.</p>
+<p>Quantizing a KV cache trades bytes for numeric error. The usual conversation is about bit width, 8 bits against 4 against 2, but at a fixed bit width the error is decided by where the scales sit. Keys and values fail differently. Key outliers tend to live in fixed channels: the same few channels run large for every token, so one scale per token is set by the outlier channel and every quiet channel in that token rounds on a grid sized for the outlier. Value outliers tend to live in fixed tokens: a few tokens run large across all channels, so one scale per channel is set by the outlier token and every quiet token rounds on a grid sized for it. A uniform scheme picks one of those failures. The asymmetric scheme several published KV quantizers use, per channel scales for keys and per token scales for values, avoids both, at the price of needing a whole block of keys before the channel scales exist.</p>
+<p>Version 0.20.0 adds KV cache quantization scale and rounding contracts. The caller supplies key and value matrices for a block of tokens, tokens by channels with the same shape for both, as in one attention head, plus a bit width. Quantization is symmetric: codes run from -qmax to qmax where qmax is 2 to the power bits minus 1, minus 1, zero maps to code zero exactly, each scale group gets scale equal to clip bound over qmax, and rounding is round half away from zero, stated because engines differ. All arithmetic is exact rational arithmetic, floats converting through their decimal spelling, so error figures are exact before they are rounded for display. Five policies replay the same blocks: per tensor, per token, per channel, asymmetric per channel keys with per token values, and per group channel scales inside each token. Two guarantees are checked rather than assumed. Every unclipped element satisfies absolute error at most scale over two exactly, and plans count bound violations. Clipping is accounted separately: elements past the clip bound clamp to the end code, and plans report the clipped count, fraction, and largest clipped error, so a finer grid for the bulk bought by sacrificing outliers shows both sides of the purchase. The contract bounds mean error, maximum error, clipped fraction, and bound violations from above and compression ratio from below, with scale bytes counted in the compression, because scales are stored too. Standard library only, no model, no GPU. This is accounting, not serving.</p>
+<h2>The worked example</h2>
+<p>In the worked example, four blocks of 64 tokens by 32 channels carry both outlier shapes at once at 4 bits: one key channel scaled by 20 for every token, and two value tokens scaled by 20 across all channels. Each uniform scheme inherits one failure in the split numbers. Per token key error is 0.4802 against 0.1535 when keys get per channel scales. Per channel value error is 0.5896 against 0.1305 when values get per token scales. The asymmetric scheme takes the good half of each and is the only policy that passes the contract, mean error at most 0.15 and compression at least 3.0. Per group scales win mean error outright at 0.1184 and fail anyway: their scales cost enough storage that compression is 2.667 against 3.657 for the asymmetric scheme. A gate that bounded error alone would have picked per group and quietly spent the memory the quantization was for.</p>
+<table>
+<tr><th>Policy</th><th>Mean error</th><th>Key error</th><th>Value error</th><th>Compression</th><th>Contract</th></tr>
+<tr><td>per_tensor</td><td>0.8291</td><td>0.8344</td><td>0.8238</td><td>3.992</td><td>fails</td></tr>
+<tr><td>per_token</td><td>0.3053</td><td>0.4802</td><td>0.1305</td><td>3.556</td><td>fails</td></tr>
+<tr><td>per_channel</td><td>0.3716</td><td>0.1535</td><td>0.5896</td><td>3.765</td><td>fails</td></tr>
+<tr><td>k_channel_v_token</td><td>0.1420</td><td>0.1535</td><td>0.1305</td><td>3.657</td><td>passes, chosen</td></tr>
+<tr><td>per_group</td><td>0.1184</td><td>0.1457</td><td>0.0912</td><td>2.667</td><td>fails</td></tr>
+</table>
+<p>Clipping gets its own small batch, because it is the other way people buy a finer grid. On constructed blocks with bulk inside [-2, 2) and one element at 40, per tensor mean error at 4 bits falls from 0.9995 with no clipping to 0.1604 at a clip ratio of 0.1 and 0.0899 at 0.05. The accounting shows the price on the same line: 8 elements clip, and the largest clipped error is 36.0 and then 38.0. Whether that trade is good depends on what the clipped elements were carrying, which is exactly why the contract can bound clipped fraction separately instead of letting mean error speak for it.</p>
+<h2>What the seeded eval shows</h2>
+<p>The seeded eval runs seed 42, 10 scenarios per family, 4 blocks of 64 tokens by 32 channels per scenario, 4 bits, group size 8, under a contract of mean absolute error at most 0.15, clipped fraction and bound violations at 0, and compression at least 3.0. Maximum absolute error is reported but not bounded, because in the outlier families it is set by the outlier element rounding on its own coarse grid, which every scheme shares; mean error is where damage to the quiet elements shows. With both outlier shapes present, the asymmetric scheme was the only passing policy in all 10 scenarios at 0.1368 mean error, against 0.2876 per token and 0.3697 per channel, while per group won error at 0.1150 and failed compression in every family. That compression failure is not a rounding artifact: at group size 8 the scales are a quarter of the stored bytes, and the contract prices them.</p>
+<p>The single outlier families keep the asymmetric scheme honest. With only the key channel outlier, it is chosen in all 10 scenarios at 0.1133 mean error while per token fails at 0.2638. With only the value token outliers, per token is chosen in all 10 at 0.1067 and the asymmetric scheme, at 0.1117, passes but is not picked, because clean keys quantize slightly better per token than per channel. Clean blocks with no outliers also choose per token in all 10 scenarios at 0.0812. A gate that only ever picks the fashionable mechanism is not measuring anything, and this one picks the plain scheme twice.</p>
+<p>The scattered extremes family keeps the whole result honest. With roughly one element in sixteen scaled by 50, scattered so nearly every row, column, and channel group contains one, no policy passes in any scenario. The best mean error is per group at 0.2840, still nearly double the bound, and it fails compression besides. Scale placement cannot isolate outliers that are everywhere. That regime needs clipping tuned to the distribution, or a rotation before quantizing, neither of which this planner does, and the contract says so by choosing nothing.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Quantization here is symmetric only: asymmetric zero points, nonuniform codebooks, rotation transforms, and residual schemes are not modelled, and where the value distribution is lopsided a zero point would change the numbers. Error is numeric error in the stored keys and values, not attention output error and not task quality, because how key error propagates through the softmax depends on the queries, which this module never sees. Scales are exact fractions here and two bytes each in the storage accounting, where a real engine stores them in half precision and packs sub byte codes with alignment rules this accounting rounds up to whole bytes only. Per channel scales are computed over the whole block supplied, so the streaming delay or running scale update a real deployment needs before the block fills is not priced. One head shaped block at a time: layer and head sensitivity, mixed precision across layers, and keeping the first or last tokens in full precision are outside the module. What the contracts establish is the shape of the trade: at a fixed bit width, error is a placement decision, the two outlier shapes pull placement in opposite directions for keys and values, and compression has to be bounded with the scales included or the finest grid wins by spending the savings. The full suite is 631 tests, up from 595.</p>
+<p>Neighbouring notes cover <a href="grammar-constrained-decoding-legal-tokens-dead-end-agent-loop-runtime.html">grammar constrained decoding contracts in agent-loop-runtime 0.19.0</a> and <a href="prefix-aware-routing-perfect-hit-rate-hot-replica-agent-loop-runtime.html">prefix-aware routing contracts in agent-loop-runtime 0.18.0</a>, which price which tokens a request may emit and where it should run, rather than how its cache is stored.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
