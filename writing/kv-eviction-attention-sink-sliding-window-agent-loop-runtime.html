@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The window kept the recent tokens and dropped the mass: attention sink KV eviction contracts in agent-loop-runtime 0.21.0</title>
+<meta name="description" content="agent-loop-runtime 0.21.0 adds attention sink and sliding window KV eviction contracts: full cache, sliding window, sink plus window, heavy hitter, and a hybrid that protects sinks and the recent window and fills the remaining budget with heavy tokens, replayed on the same sequences under one token budget. In the seeded eval sliding window retained 0.0272 of the mass in the sink only family, sink plus window collapsed to 0.1123 with scattered heavy hitters, heavy hitter won mass and failed on sink and recent retention, and uniform mass passed no policy. 674 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/kv-eviction-attention-sink-sliding-window-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The window kept the recent tokens and dropped the mass: attention sink KV eviction contracts in agent-loop-runtime 0.21.0">
+<meta property="og:description" content="agent-loop-runtime 0.21.0 adds attention sink and sliding window KV eviction contracts: full cache, sliding window, sink plus window, heavy hitter, and a hybrid that protects sinks and the recent window and fills the remaining budget with heavy tokens, replayed on the same sequences under one token budget. In the seeded eval sliding window retained 0.0272 of the mass in the sink only family, sink plus window collapsed to 0.1123 with scattered heavy hitters, heavy hitter won mass and failed on sink and recent retention, and uniform mass passed no policy. 674 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/kv-eviction-attention-sink-sliding-window-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The window kept the recent tokens and dropped the mass: attention sink KV eviction contracts in agent-loop-runtime 0.21.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.21.0 adds attention sink and sliding window KV eviction contracts: full cache, sliding window, sink plus window, heavy hitter, and a hybrid that protects sinks and the recent window and fills the remaining budget with heavy tokens, replayed on the same sequences under one token budget. In the seeded eval sliding window retained 0.0272 of the mass in the sink only family, sink plus window collapsed to 0.1123 with scattered heavy hitters, heavy hitter won mass and failed on sink and recent retention, and uniform mass passed no policy. 674 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The window kept the recent tokens and dropped the mass: attention sink KV eviction contracts in agent-loop-runtime 0.21.0", "description": "agent-loop-runtime 0.21.0 adds attention sink and sliding window KV eviction contracts: full cache, sliding window, sink plus window, heavy hitter, and a hybrid that protects sinks and the recent window and fills the remaining budget with heavy tokens, replayed on the same sequences under one token budget. In the seeded eval sliding window retained 0.0272 of the mass in the sink only family, sink plus window collapsed to 0.1123 with scattered heavy hitters, heavy hitter won mass and failed on sink and recent retention, and uniform mass passed no policy. 674 tests.", "url": "https://prateekkumbar4546.github.io/writing/kv-eviction-attention-sink-sliding-window-agent-loop-runtime.html", "datePublished": "2026-12-30", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["KV cache eviction", "attention sinks", "sliding window attention", "inference serving", "GenAI infrastructure"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The window kept the recent tokens and dropped the mass: attention sink KV eviction contracts in agent-loop-runtime 0.21.0</h1>
+    <p class="meta">December 30, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.21.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about which keys and values a long generation may throw away, and what each eviction rule quietly assumes about where attention lives.</p>
+<p>A long generation cannot keep every key and value forever. The cache grows one token at a time, and at some point an engine must evict. The naive rule, keep the most recent tokens and drop the rest, has a known failure: many models park a large share of attention mass on the first few tokens, the attention sinks, whether or not those tokens carry content. Evict the sinks and the softmax renormalises over what is left, so every later step attends to a different distribution than the one the model produced. Keeping the sinks plus a recent window fixes that failure and creates another: a token in the middle that later queries keep returning to, a heavy hitter, falls out of the window and is gone. Keeping only heavy hitters fixes that one and drops the sinks and the recent tokens the next step is most likely to need. Each rule is a bet on the shape of attention, and the bets fail in different places.</p>
+<p>Version 0.21.0 adds attention sink and sliding window KV eviction contracts. The caller supplies, per request, the cumulative attention mass each token received over the steps observed so far, in token order, plus the KV bytes one token costs. Mass is a caller measurement or a scenario input, never something the module invents. Five policies replay the same requests under one token budget: full cache, sliding window, sink plus window, heavy hitter by cumulative mass with ties toward the more recent token, and a hybrid that protects the sinks and the recent window and fills the budget protection leaves with heavy tokens, so protection is paid for out of the same budget rather than added to it. Plans report retained mass overall and for the worst request, sink retention and recent retention as separate fractions, because a policy can retain most of the mass and still drop every sink, retained and saved bytes against the full cache, and the largest run of consecutive evicted tokens, the longest stretch of history no later query can see at all. The contract bounds retained mass, worst request retained mass, sink retention, and recent retention from below and retained token fraction from above, so keeping everything fails on memory and dropping the sinks fails even when the mass looks fine. A verification function recomputes the set a stated policy should have kept and fails by name on duplicates, out of range or unsorted positions, a set over budget, a dropped sink, a dropped recent token, or any other selection mismatch, and reads unknown on thin evidence or zero total mass rather than passing by vacuity. Standard library only, no model, no GPU. This is accounting, not serving.</p>
+<h2>The worked example</h2>
+<p>In the worked example, batches of four 1024 token sequences run under a 128 token budget with 4 sink tokens and 64 recent tokens. In the first batch, mass sits on the sinks and the recent window. Sliding window spends the whole budget correctly by position and retains 0.4519 of the mass, because the sinks it dropped were carrying the rest. Sink plus window retains 0.8939 and passes. Heavy hitter and the hybrid both retain 0.8971, slightly more, because the heaviest tokens already include the sinks and the recent window in this shape, and the chooser takes heavy hitter on the tie. In the second batch, 40 heavy tokens are scattered through the middle and the sinks and recent window carry little mass. Sink plus window collapses to 0.1278 retained mass with a largest evicted run of 896 tokens: it protected the right positions for a shape that was not there. Heavy hitter and the hybrid retain 0.9082. Every passing plan saves 448 MiB per batch at the stated 131072 bytes per token, from a shape of 2 by 32 layers by 8 KV heads by 128 head dimension by 2 bytes.</p>
+<table>
+<tr><th>Batch</th><th>Policy</th><th>Retained mass</th><th>Sinks kept</th><th>Recent kept</th><th>Largest evicted run</th><th>Contract</th></tr>
+<tr><td>sink and local</td><td>sliding_window</td><td>0.4519</td><td>0.00</td><td>1.00</td><td>896</td><td>fails</td></tr>
+<tr><td>sink and local</td><td>sink_window</td><td>0.8939</td><td>1.00</td><td>1.00</td><td>896</td><td>passes</td></tr>
+<tr><td>sink and local</td><td>heavy_hitter</td><td>0.8971</td><td>1.00</td><td>1.00</td><td>91</td><td>passes, chosen</td></tr>
+<tr><td>sink and local</td><td>sink_heavy_window</td><td>0.8971</td><td>1.00</td><td>1.00</td><td>91</td><td>passes</td></tr>
+<tr><td>scattered heavy</td><td>sliding_window</td><td>0.1197</td><td>0.00</td><td>1.00</td><td>896</td><td>fails</td></tr>
+<tr><td>scattered heavy</td><td>sink_window</td><td>0.1278</td><td>1.00</td><td>1.00</td><td>896</td><td>fails</td></tr>
+<tr><td>scattered heavy</td><td>heavy_hitter</td><td>0.9082</td><td>1.00</td><td>1.00</td><td>77</td><td>passes, chosen</td></tr>
+<tr><td>scattered heavy</td><td>sink_heavy_window</td><td>0.9082</td><td>1.00</td><td>1.00</td><td>77</td><td>passes</td></tr>
+</table>
+<h2>What the seeded eval shows</h2>
+<p>The seeded eval runs seed 42, 10 scenarios per family, 4 sequences of 1024 tokens per scenario, budget 128 tokens, 4 sink tokens, and 64 recent tokens, under a contract of retained mass at least 0.80, worst request at least 0.75, sink and recent retention at 1.0, and retained token fraction at most 0.20. Mass shapes are scenario inputs with seeded jitter, not measurements from a model. The sink only family is the starkest: sliding window retained 0.0272 of the mass, because nearly all of it sat on the four tokens the window dropped first. Sink plus window retained 0.8105 there and 0.8934 with sink and local mass, then collapsed to 0.1123 when heavy tokens were scattered through the middle, where heavy hitter and the hybrid both retained 0.9084. Position protection and mass selection each win the family shaped like their assumption and lose the other one by a wide margin.</p>
+<p>Heavy hitter is the more interesting failure. It won retained mass in three families and still failed two of them: 0.8322 with no sinks kept in the local only family, where the sinks carried little mass but the contract required them, and 0.8219 keeping only 0.12 of the recent window in the sink only family. A gate that bounded retained mass alone would have picked heavy hitter in both and called it the best policy, while the next decoding step lost the recent tokens it was most likely to attend to. That is the argument for bounding sink and recent retention separately from mass: mass is a record of where past queries looked, and the recent window is a claim about the next query, which past mass cannot make. The hybrid passed every family except uniform, never by winning mass outright, but by protecting the positions mass alone does not protect and spending what was left on heavy tokens. In the local only family it passed at 0.8260 against heavy hitter at 0.8322, and in sink only at 0.8164 against 0.8219. The small mass difference is the price of the guarantees, stated on the same line as the guarantees.</p>
+<p>The uniform family keeps the whole result honest. With mass spread evenly over 1024 tokens, no policy passed in any scenario: sliding window and sink plus window retained 0.1250 and 0.1251, about the budget share, heavy hitter reached 0.1796 by selecting the tokens jitter made heaviest, and the hybrid retained 0.1525. A budget of 128 cannot hold mass that is everywhere, and no eviction rule fixes a shape that needs the whole cache. That regime needs a larger budget, quantization of what is kept, or offload and recompute, none of which this planner does, and the contract says so by choosing nothing.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Retained mass is a proxy, not task quality and not perplexity: mass records where past queries looked, and a token no past query needed can be the token a future query needs, which no policy here can see coming. How mass was aggregated across layers, heads, and steps, and whether early steps should count as much as late ones, is the caller choice and changes which tokens count as heavy. Position handling after eviction is not modelled: engines differ on whether retained tokens keep their original positions or are renumbered, and that choice interacts with rotary embeddings in ways mass accounting cannot price. Eviction here is one shot over a finished sequence, while a streaming engine evicts as it goes, cannot know future mass when it drops a token, and pays recompute or offload costs if an evicted token is needed again. One budget serves every request: per layer or per head budgets, where sensitive heads keep more, are outside the module. What the contracts establish is the shape of the trade: each simple rule encodes one assumption about where attention lives, the assumptions fail in measurably different families, and bounding mass together with sink and recent retention is what keeps the mass winner from quietly dropping the positions the next step needs. The full suite is 674 tests, up from 631.</p>
+<p>Neighbouring notes cover <a href="kv-cache-quantization-scale-placement-outlier-agent-loop-runtime.html">KV cache quantization contracts in agent-loop-runtime 0.20.0</a>, which price how the kept cache is stored, and <a href="grammar-constrained-decoding-legal-tokens-dead-end-agent-loop-runtime.html">grammar constrained decoding contracts in agent-loop-runtime 0.19.0</a>, which price which tokens a request may emit.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
