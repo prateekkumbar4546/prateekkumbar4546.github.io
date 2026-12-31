@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The block was served from CPU and the shapes still matched: KV cache tiered offloading contracts in agent-loop-runtime 0.25.0</title>
+<meta name="description" content="agent-loop-runtime 0.25.0 adds KV cache tiered offloading contracts: each KV block moves through a residency state machine across GPU, CPU, and disk tiers, a block is served only while resident on GPU, a restore completes only when the presented version and checksum match the values recorded at admit, promotion and demotion move one tier at a time, capacity is never exceeded in any tier with a transfer reserving its destination slot at start, transfer starts charge a per step byte budget, eviction follows the declared tier order coldest first, and a second tier claiming one block is a duplicate residency finding. In the seeded eval at seed 42, 10 scenarios per family, steady tiering, promotion churn, eviction pressure, and wide disk clean traces all passed at 1.0000 with peak GPU occupancy 1.0000 of capacity in every family, and seeded fault injection caught 140 of 140 injected faults across 14 fault kinds with the expected kind named each time and clean traces passing. 843 tests, 54 of them new. The audit grades a recorded trace, not a real serving engine, so an omitted event cannot be caught and checksum equality is declared, not computed over real tensors.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/kv-cache-tiered-offloading-contracts-served-from-cpu-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The block was served from CPU and the shapes still matched: KV cache tiered offloading contracts in agent-loop-runtime 0.25.0">
+<meta property="og:description" content="agent-loop-runtime 0.25.0 adds KV cache tiered offloading contracts: each KV block moves through a residency state machine across GPU, CPU, and disk tiers, a block is served only while resident on GPU, a restore completes only when the presented version and checksum match the values recorded at admit, promotion and demotion move one tier at a time, capacity is never exceeded in any tier with a transfer reserving its destination slot at start, transfer starts charge a per step byte budget, eviction follows the declared tier order coldest first, and a second tier claiming one block is a duplicate residency finding. In the seeded eval at seed 42, 10 scenarios per family, steady tiering, promotion churn, eviction pressure, and wide disk clean traces all passed at 1.0000 with peak GPU occupancy 1.0000 of capacity in every family, and seeded fault injection caught 140 of 140 injected faults across 14 fault kinds with the expected kind named each time and clean traces passing. 843 tests, 54 of them new. The audit grades a recorded trace, not a real serving engine, so an omitted event cannot be caught and checksum equality is declared, not computed over real tensors.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/kv-cache-tiered-offloading-contracts-served-from-cpu-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The block was served from CPU and the shapes still matched: KV cache tiered offloading contracts in agent-loop-runtime 0.25.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.25.0 adds KV cache tiered offloading contracts: each KV block moves through a residency state machine across GPU, CPU, and disk tiers, a block is served only while resident on GPU, a restore completes only when the presented version and checksum match the values recorded at admit, promotion and demotion move one tier at a time, capacity is never exceeded in any tier with a transfer reserving its destination slot at start, transfer starts charge a per step byte budget, eviction follows the declared tier order coldest first, and a second tier claiming one block is a duplicate residency finding. In the seeded eval at seed 42, 10 scenarios per family, steady tiering, promotion churn, eviction pressure, and wide disk clean traces all passed at 1.0000 with peak GPU occupancy 1.0000 of capacity in every family, and seeded fault injection caught 140 of 140 injected faults across 14 fault kinds with the expected kind named each time and clean traces passing. 843 tests, 54 of them new. The audit grades a recorded trace, not a real serving engine, so an omitted event cannot be caught and checksum equality is declared, not computed over real tensors.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The block was served from CPU and the shapes still matched: KV cache tiered offloading contracts in agent-loop-runtime 0.25.0", "description": "agent-loop-runtime 0.25.0 adds KV cache tiered offloading contracts: each KV block moves through a residency state machine across GPU, CPU, and disk tiers, a block is served only while resident on GPU, a restore completes only when the presented version and checksum match the values recorded at admit, promotion and demotion move one tier at a time, capacity is never exceeded in any tier with a transfer reserving its destination slot at start, transfer starts charge a per step byte budget, eviction follows the declared tier order coldest first, and a second tier claiming one block is a duplicate residency finding. In the seeded eval at seed 42, 10 scenarios per family, steady tiering, promotion churn, eviction pressure, and wide disk clean traces all passed at 1.0000 with peak GPU occupancy 1.0000 of capacity in every family, and seeded fault injection caught 140 of 140 injected faults across 14 fault kinds with the expected kind named each time and clean traces passing. 843 tests, 54 of them new. The audit grades a recorded trace, not a real serving engine, so an omitted event cannot be caught and checksum equality is declared, not computed over real tensors.", "url": "https://prateekkumbar4546.github.io/writing/kv-cache-tiered-offloading-contracts-served-from-cpu-agent-loop-runtime.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["KV cache", "tiered offloading", "inference serving", "GPU memory", "prefix cache", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The block was served from CPU and the shapes still matched: KV cache tiered offloading contracts in agent-loop-runtime 0.25.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.25.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about what can go wrong when a KV cache outgrows GPU memory and starts living on slower tiers.</p>
+<p>A serving stack with more prefix than GPU memory moves KV blocks down a tier ladder: GPU hot, CPU warm, disk cold. The move is where the correctness risk sits, and none of it shows up in tensor shapes. A block served while it is still in flight, or while it sits on CPU, reads whatever bytes happen to occupy the GPU slot. A restore that comes back with a stale version or a mismatched checksum serves a prefix nobody wrote for this request. Two tiers claiming the same block at once is a leak or a double free waiting to happen. Evicting from GPU while cold blocks sit on disk throws away the hottest copy first. A decode step that starts more transfers than the link budget allows stalls behind bulk copies. Each failure leaves the output fluent and wrong, which is the expensive kind.</p>
+<p>Version 0.25.0 adds <code>TieredOffloadConfig</code>, <code>OffloadEvent</code>, <code>OffloadFinding</code>, <code>OffloadAudit</code>, and <code>audit_offload_trace</code>. Callers declare tier capacities in blocks, block size in bytes, a transfer byte budget per step, and an eviction order, coldest first by default, then supply recorded events: admit, offload start and complete, restore start and complete, serve, evict, and tier residency claims. Each block moves through a residency state machine, resident, offloading, offloaded, restoring, evicted, and the audit checks every transition against it. Capacity is never exceeded in any tier, with a transfer reserving its destination slot at start and freeing the source at completion, so a block in flight counts against both tiers. Promotion and demotion move one tier at a time with no skips, so disk to GPU in one hop is a finding, not a shortcut. A block is served only while resident on GPU, never offloaded, mid transfer, evicted, or unknown. A restore completes only when the presented version and checksum match the values recorded at admit; a mismatch leaves the block offloaded and unservable until a later restore verifies. Transfer starts charge the per step byte budget, eviction follows the declared tier order, a second tier claiming one block is a duplicate residency finding, and restore of an evicted block is refused, with fresh admit as the only way back. Findings are structured with kind, block, step, and detail, and thin evidence reads <code>unknown</code> rather than passing by vacuity.</p>
+<h2>The seeded example and eval</h2>
+<p>The example, <code>python3 examples/run_kv_offload_example.py</code>, grades two recorded traces. The clean trace passes with 3 serves and 5 completed transfers, peak occupancy 4 blocks on GPU, 2 on CPU, and 1 on disk, ending at 3, 1, and 0. The faulty trace fails by name: a serve at step 11 while the block was offloaded in CPU, a restore at step 13 whose presented checksum does not match the recorded checksum, and another serve from CPU at step 14. Nothing ran a model, a GPU, or a disk, so the numbers describe the audit on recorded traces, not a serving engine.</p>
+<p>The seeded eval, <code>python3 eval/run_kv_offload_eval.py</code> at seed 42 with 10 scenarios per family, replays four clean families and then injects faults into clean traces.</p>
+<table>
+<tr><th>Family</th><th>Tiers (GPU / CPU / disk blocks)</th><th>Clean pass</th><th>Mean serves</th><th>Mean transfers</th><th>Mean evictions</th><th>Peak GPU occupancy</th></tr>
+<tr><td>Steady tiering</td><td>8 / 16 / 32</td><td>1.0000</td><td>6.0000</td><td>10.0000</td><td>0.0000</td><td>1.0000</td></tr>
+<tr><td>Promotion churn</td><td>4 / 8 / 16</td><td>1.0000</td><td>4.0000</td><td>7.0000</td><td>0.0000</td><td>1.0000</td></tr>
+<tr><td>Eviction pressure</td><td>4 / 4 / 4</td><td>1.0000</td><td>3.0000</td><td>8.0000</td><td>4.0000</td><td>1.0000</td></tr>
+<tr><td>Wide disk</td><td>6 / 4 / 64</td><td>1.0000</td><td>4.0000</td><td>6.0000</td><td>0.0000</td><td>1.0000</td></tr>
+</table>
+<p>Every clean family passed every scenario, peak GPU occupancy reached 1.0000 of capacity in each, and eviction pressure emptied disk, then CPU, then GPU in the declared order. Seeded fault injection then failed every injected fault in every scenario and named the expected kind each time: 14 fault kinds covering serve offloaded and mid transfer, restore checksum and version mismatch, capacity exceeded, duplicate residency, eviction order, restore of an evicted block, transfer budget exceeded, demotion and promotion skips, illegal transition, serve unknown, and evict mid transfer. That is 140 of 140 injected faults caught, with clean traces passing, so no false positives on the clean set. The full suite at this release is 843 tests, 54 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This grades a recorded trace, not a real serving engine, so an event the caller omitted cannot be caught, and a trace that lies consistently passes. Checksum equality is declared, not computed over real tensors, so the audit checks that the presented checksum matches the recorded one, not that either describes the bytes. There is one block size and one version per admission, with no partial blocks, in place appends, copy on write sharing, or cold tier compression. The byte budget is per step accounting, not a link model, so it says nothing about real transfer latency, contention with decode, or whether the tiering policy chosen was a good one. What the audit does settle is narrower and checkable: given these recorded events and this declared configuration, every serve read a block resident on GPU, every restore verified version and checksum before serving, no tier exceeded capacity even counting blocks in flight, eviction followed the declared order, and transfers stayed inside the per step budget, or the findings name the step where they did not.</p>
+<p>Neighbouring notes cover <a href="tensor-parallel-kv-shard-contracts-four-heads-eight-ranks-agent-loop-runtime.html">tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0</a>, the previous release in this repo, <a href="kv-cache-preemption-recovery-contracts-agent-loop-runtime.html">KV cache preemption and recovery contracts</a>, and <a href="kv-cache-capacity-admission-planning-agent-loop-runtime.html">KV cache capacity and admission planning</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
