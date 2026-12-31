@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The batch was full and the documents bled into each other: sequence packing isolation audit in agent-eval-harness 0.29.0</title>
+<meta name="description" content="agent-eval-harness 0.29.0 adds a sequence packing isolation audit for packed training data: per token document ids, position ids, and labels, plus optional token ids and cu_seqlens, judged against the declared attention mode. In seeded constructed packs of 16 sequences with four documents each, clean packs read isolated across 48 boundaries, including clean packs with a prompt mask and padded suffix at padding fraction 0.0284. Positions that never restart read leaky at 3,069 of 4,111 document tokens wrong, boundary labels and shifted labels each expose 48 of 48 document starts, cu_seqlens spanning the whole pack merges 48 boundaries, interleaving leaves 16 reappearing segments, and missing end of sequence tokens fail 64 of 64 documents. Thin or undeclared evidence reads unknown. The packs are constructed, so the audit checks recorded artifacts, not the attention kernel. 961 tests.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/sequence-packing-isolation-audit-documents-bled-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The batch was full and the documents bled into each other: sequence packing isolation audit in agent-eval-harness 0.29.0">
+<meta property="og:description" content="agent-eval-harness 0.29.0 adds a sequence packing isolation audit for packed training data: per token document ids, position ids, and labels, plus optional token ids and cu_seqlens, judged against the declared attention mode. In seeded constructed packs of 16 sequences with four documents each, clean packs read isolated across 48 boundaries, including clean packs with a prompt mask and padded suffix at padding fraction 0.0284. Positions that never restart read leaky at 3,069 of 4,111 document tokens wrong, boundary labels and shifted labels each expose 48 of 48 document starts, cu_seqlens spanning the whole pack merges 48 boundaries, interleaving leaves 16 reappearing segments, and missing end of sequence tokens fail 64 of 64 documents. Thin or undeclared evidence reads unknown. The packs are constructed, so the audit checks recorded artifacts, not the attention kernel. 961 tests.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/sequence-packing-isolation-audit-documents-bled-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The batch was full and the documents bled into each other: sequence packing isolation audit in agent-eval-harness 0.29.0">
+<meta name="twitter:description" content="agent-eval-harness 0.29.0 adds a sequence packing isolation audit for packed training data: per token document ids, position ids, and labels, plus optional token ids and cu_seqlens, judged against the declared attention mode. In seeded constructed packs of 16 sequences with four documents each, clean packs read isolated across 48 boundaries, including clean packs with a prompt mask and padded suffix at padding fraction 0.0284. Positions that never restart read leaky at 3,069 of 4,111 document tokens wrong, boundary labels and shifted labels each expose 48 of 48 document starts, cu_seqlens spanning the whole pack merges 48 boundaries, interleaving leaves 16 reappearing segments, and missing end of sequence tokens fail 64 of 64 documents. Thin or undeclared evidence reads unknown. The packs are constructed, so the audit checks recorded artifacts, not the attention kernel. 961 tests.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The batch was full and the documents bled into each other: sequence packing isolation audit in agent-eval-harness 0.29.0", "description": "agent-eval-harness 0.29.0 adds a sequence packing isolation audit for packed training data: per token document ids, position ids, and labels, plus optional token ids and cu_seqlens, judged against the declared attention mode. In seeded constructed packs of 16 sequences with four documents each, clean packs read isolated across 48 boundaries, including clean packs with a prompt mask and padded suffix at padding fraction 0.0284. Positions that never restart read leaky at 3,069 of 4,111 document tokens wrong, boundary labels and shifted labels each expose 48 of 48 document starts, cu_seqlens spanning the whole pack merges 48 boundaries, interleaving leaves 16 reappearing segments, and missing end of sequence tokens fail 64 of 64 documents. Thin or undeclared evidence reads unknown. The packs are constructed, so the audit checks recorded artifacts, not the attention kernel. 961 tests.", "url": "https://prateekkumbar4546.github.io/writing/sequence-packing-isolation-audit-documents-bled-agent-eval-harness.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["sequence packing", "document boundaries", "position ids", "cu_seqlens", "fine-tuning"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The batch was full and the documents bled into each other: sequence packing isolation audit in agent-eval-harness 0.29.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.29.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the boundaries hiding inside a packed training sequence.</p>
+<p>Sequence packing concatenates several documents into one training sequence so no compute is wasted on padding. The packed run matches training on the documents separately only when three isolations hold at every boundary inside the pack. Attention must not cross the boundary, which a varlen kernel enforces from <code>cu_seqlens</code> and some stacks enforce from restarted <code>position_ids</code>. Position ids must restart at zero for each document, so a document trains at the positions it would occupy alone. And the first token of each document after the first must be masked out of the labels, because the shifted loss otherwise predicts it from the last token of the previous document. Each failure is quiet. A packer that never restarts positions, emits <code>cu_seqlens</code> for the whole pack, or copies labels straight from input ids still produces a falling loss and a full batch, while the documents bleed into each other.</p>
+<p>Version 0.29.0 adds <code>audit_packing</code>, which judges the claim from caller supplied packs. Each <code>PackedSequence</code> carries per token <code>document_ids</code> (minus one for padding), <code>position_ids</code>, and <code>labels</code> (minus 100 masked), plus optional <code>token_ids</code> and <code>cu_seqlens</code>. The caller declares how attention isolation is enforced: <code>attention_mode="cu_seqlens"</code>, <code>"position_ids"</code>, or <code>"both"</code>, with optional end and beginning of sequence claims. The audit reports position errors with the largest offset error, boundary label leaks, label and token mismatches, interleaved document segments, merged and extra <code>cu_seqlens</code> boundaries, missing separators, and padding faults, along with the padding and supervised fractions and the worst packs named. Helpers cover document segments, expected position ids, expected <code>cu_seqlens</code>, a boundaries needed calculation for a leak tolerance, and a markdown summary. Standard library only, no model calls.</p>
+<p>Two design choices carry the honesty. First, the declared attention mode is part of the claim. With no mode declared, or the recorded artifact missing, clean packs read <code>unknown</code>, because document ids alone do not prove what attention did. Separator claims without token ids, and packs with no supervised tokens, also read <code>unknown</code>. Second, thin evidence gates only the clean verdict. Too few packs, or too few document boundaries inside them, read <code>unknown</code>, since packs holding one document each test no isolation at all. A proven leak reads <code>leaky</code> at any sample size. Padding fill is reported and gated only when the caller claims a fill bound, because a padded suffix and a prompt mask are training choices, not leaks.</p>
+<h2>The seeded cases</h2>
+<p>The example works seeded constructed packs of 16 sequences and four documents each, 48 boundaries per batch. Each row changes one thing about the packs.</p>
+<table>
+<tr><th>Batch</th><th>Verdict</th></tr>
+<tr><td>Clean packs, cu_seqlens recorded</td><td>isolated, 48 boundaries, zero position errors, zero boundary leaks, zero merged boundaries</td></tr>
+<tr><td>Clean packs, prompt mask and padded suffix</td><td>isolated, 48 boundaries, padding fraction 0.0284</td></tr>
+<tr><td>Positions never restart</td><td>leaky, 3,069 of 4,111 document tokens carry the wrong position, largest offset error 230</td></tr>
+<tr><td>Boundary labels left supervised</td><td>leaky, 48 of 48 document starts keep their label</td></tr>
+<tr><td>cu_seqlens spans the whole pack</td><td>leaky, 48 merged boundaries</td></tr>
+<tr><td>Document tail interleaved</td><td>leaky, 16 document segments reappear after another document</td></tr>
+<tr><td>Documents missing end of sequence tokens</td><td>leaky, 64 of 64 documents</td></tr>
+<tr><td>Labels shifted against the inputs</td><td>leaky, 48 of 48 document starts exposed</td></tr>
+<tr><td>One document per pack, attention mode not declared, or three packs only</td><td>unknown</td></tr>
+</table>
+<p>The clean rows matter as much as the faults. The prompt mask and padded suffix row is the near miss that a blunt checker would flag: labels are masked inside documents and padding sits at the end of each pack, and both are legitimate choices. It reads <code>isolated</code> with zero faults, so the audit is not just a machine for saying leaky. The seeded fault benchmark grows to 153 faults with the new cases: positions that never restart, supervised boundary tokens, <code>cu_seqlens</code> spanning a pack, missing end of sequence tokens, one document per pack and an undeclared attention mode presented as proof, three packs presented as proof, and a clean false positive guard. All 153 of 153 are caught. Synthetic by construction; these numbers show the rules behave as stated, not how often real packers break isolation.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The packs here are constructed; nothing tokenised text or trained a model. The audit checks the recorded artifacts, not the kernel, so correct <code>cu_seqlens</code> that the attention kernel ignores still leak, and only a forward pass comparison catches that. It also cannot tell whether a document was truncated to fit the pack or whether document ids were assigned correctly upstream. What it establishes is narrower and checkable: positions restart, boundary labels are masked, the declared attention artifact matches the documents, and separators and padding match the claims, or the verdict names which of those failed. The full suite at this release is 961 tests, 34 of them new for this audit.</p>
+<p>Neighbouring notes cover <a href="logprob-mismatch-audit-ratio-built-from-gap-agent-eval-harness.html">the training and inference logprob mismatch audit in agent-eval-harness 0.28.0</a>, which holds the ratio built from the logprob gap, and <a href="loss-reduction-audit-short-answers-nine-times-weight-agent-eval-harness.html">the loss reduction audit in agent-eval-harness 0.27.0</a>, which holds what the loss denominator optimises.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
