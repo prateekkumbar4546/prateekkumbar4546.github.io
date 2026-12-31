@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shared prefix was writable and the pool still served traffic: paged KV block table audit in agent-eval-harness 0.30.0</title>
+<meta name="description" content="agent-eval-harness 0.30.0 adds a paged KV block table audit: recorded block tables checked against the declared block size and pool size, shared prefix blocks protected from in place writes, reference counts matched against the tables that hold each block, and the free list plus the tables accounting for every pool block. In the constructed example, 32 requests sharing a twelve block prefix at block size 16 read sound at 242 distinct blocks, pool utilisation 0.7908, and internal fragmentation 0.0290. A writable shared prefix (384 references), a reference count drifted from 32 to 1 (largest error 31), a live block on the free list, and ten leaked pool blocks each read unsound. Thin or missing evidence reads unknown. Seeded faults 161 of 161 caught, 993 tests. Snapshots are constructed; nothing ran a model or a server.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/paged-kv-block-table-audit-writable-shared-prefix-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The shared prefix was writable and the pool still served traffic: paged KV block table audit in agent-eval-harness 0.30.0">
+<meta property="og:description" content="agent-eval-harness 0.30.0 adds a paged KV block table audit: recorded block tables checked against the declared block size and pool size, shared prefix blocks protected from in place writes, reference counts matched against the tables that hold each block, and the free list plus the tables accounting for every pool block. In the constructed example, 32 requests sharing a twelve block prefix at block size 16 read sound at 242 distinct blocks, pool utilisation 0.7908, and internal fragmentation 0.0290. A writable shared prefix (384 references), a reference count drifted from 32 to 1 (largest error 31), a live block on the free list, and ten leaked pool blocks each read unsound. Thin or missing evidence reads unknown. Seeded faults 161 of 161 caught, 993 tests. Snapshots are constructed; nothing ran a model or a server.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/paged-kv-block-table-audit-writable-shared-prefix-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The shared prefix was writable and the pool still served traffic: paged KV block table audit in agent-eval-harness 0.30.0">
+<meta name="twitter:description" content="agent-eval-harness 0.30.0 adds a paged KV block table audit: recorded block tables checked against the declared block size and pool size, shared prefix blocks protected from in place writes, reference counts matched against the tables that hold each block, and the free list plus the tables accounting for every pool block. In the constructed example, 32 requests sharing a twelve block prefix at block size 16 read sound at 242 distinct blocks, pool utilisation 0.7908, and internal fragmentation 0.0290. A writable shared prefix (384 references), a reference count drifted from 32 to 1 (largest error 31), a live block on the free list, and ten leaked pool blocks each read unsound. Thin or missing evidence reads unknown. Seeded faults 161 of 161 caught, 993 tests. Snapshots are constructed; nothing ran a model or a server.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The shared prefix was writable and the pool still served traffic: paged KV block table audit in agent-eval-harness 0.30.0", "description": "agent-eval-harness 0.30.0 adds a paged KV block table audit: recorded block tables checked against the declared block size and pool size, shared prefix blocks protected from in place writes, reference counts matched against the tables that hold each block, and the free list plus the tables accounting for every pool block. In the constructed example, 32 requests sharing a twelve block prefix at block size 16 read sound at 242 distinct blocks, pool utilisation 0.7908, and internal fragmentation 0.0290. A writable shared prefix (384 references), a reference count drifted from 32 to 1 (largest error 31), a live block on the free list, and ten leaked pool blocks each read unsound. Thin or missing evidence reads unknown. Seeded faults 161 of 161 caught, 993 tests. Snapshots are constructed; nothing ran a model or a server.", "url": "https://prateekkumbar4546.github.io/writing/paged-kv-block-table-audit-writable-shared-prefix-agent-eval-harness.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["paged attention", "KV cache", "block table", "copy-on-write", "prefix sharing", "reference counting"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The shared prefix was writable and the pool still served traffic: paged KV block table audit in agent-eval-harness 0.30.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.30.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a paged KV cache whose block tables can look healthy while the sharing underneath them is not protected.</p>
+<p>Paged attention names each request key-value cache through a block table, so sharing a prompt prefix means several tables name the same physical blocks. That sharing is only safe while three things hold. A shared block must not be writable in place, or one request appends into storage other requests still read. Its reference count must match the tables holding it, or it is freed under a live request or leaked out of the pool. And the free list plus the tables must account for the whole pool, or capacity quietly shrinks, or a live block is handed to the next allocation. None of these faults stop a server from serving traffic. The output just reads a stranger cache, or the pool gets smaller for no stated reason.</p>
+<p>Version 0.30.0 adds <code>BlockTable</code> and <code>audit_paged_kv</code>. A table carries a request id, a token count, physical block ids in logical order, and optional per block content hashes and writable flags. The audit takes the declared block size and pool size plus the recorded free list and reference counts, and reports distinct and shared blocks, shared references, the largest reference count, pool utilisation, internal fragmentation, duplicate blocks inside a table, table length mismatches against the token count, writable shared and writable sealed blocks, content hash conflicts, unshared duplicate hashes, reference count mismatches with the largest error, free list duplicates and overlap with live tables, and unaccounted pool blocks, with the worst requests named. Prefix sharing and fragmentation bounds are gated only when claimed, so a workload that shares nothing is not failed for sharing nothing unless sharing was the claim. Callers who cannot record reference counts or a free list can scope those out explicitly, and the clean reason says so instead of implying they were checked.</p>
+<p>The verdicts separate proof from absence of proof. A proven fault reads <code>unsound</code> at any sample size. Thin evidence reads <code>unknown</code>: too few requests, or sharing claimed with too few shared blocks to test copy-on-write at all. Missing artifacts also read <code>unknown</code>, including missing geometry, reference counts, or a free list, and missing full block hashes under a sharing claim. Helpers <code>blocks_needed</code>, <code>shared_blocks_needed_for_fault_tolerance</code>, and <code>paged_kv_markdown</code> cover the sizing arithmetic and the report format.</p>
+<h2>The constructed example</h2>
+<p>The example works seeded constructed snapshots of 32 requests sharing a twelve block prompt prefix at block size 16. Nothing ran a model or a server, so the numbers describe the audit on recorded tables, not a serving stack.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean shared prefix</td><td><code>sound</code>: 242 distinct blocks, 12 shared, pool utilisation 0.7908, internal fragmentation 0.0290</td></tr>
+<tr><td>Clean, no sharing, none claimed</td><td><code>sound</code>: 592 distinct blocks, utilisation 0.9024, fragmentation 0.0238, and no copy-on-write tested</td></tr>
+<tr><td>Shared prefix left writable</td><td><code>unsound</code>: 384 writable block references name blocks other requests also hold</td></tr>
+<tr><td>Shared block reference count drifted from 32 to 1</td><td><code>unsound</code>: 1 block disagrees with the tables, largest error 31</td></tr>
+<tr><td>Live block on the free list</td><td><code>unsound</code>: 1 block is free and still named by a table, so the next allocation overwrites live cache</td></tr>
+<tr><td>Pool blocks leaked</td><td><code>unsound</code>: 10 of 306 pool blocks are in neither a table nor the free list</td></tr>
+<tr><td>One block named twice in a table, a table longer than its token count, one shared block with two content hashes, and a prefix block copied instead of shared</td><td><code>unsound</code> each</td></tr>
+<tr><td>Fragmentation bound of 0.0100 claimed and missed</td><td><code>unsound</code>: internal fragmentation 0.0290 exceeds the claimed bound</td></tr>
+<tr><td>Four requests only, sharing claimed with none observed, and reference counts and free list missing</td><td><code>unknown</code> each</td></tr>
+</table>
+<p>The contrast between the first two rows is the point of the sharing claim. The same traffic with no sharing uses 592 distinct blocks instead of 242 and still reads <code>sound</code> when nothing was claimed, because private blocks cannot corrupt each other. It only becomes a fault when sharing was claimed and the tables show copies, or when the shared blocks are left writable. The seeded-fault benchmark grows to 161 faults with this release, adding writable shared prefix blocks, a drifted shared reference count, a live block on the free list, leaked pool blocks, a copied prefix under a sharing claim, sharing claimed with none observed, missing reference counts and free list, and a clean false positive guard. 161 of 161 are caught. The full suite at this release is 993 tests, up from 961.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The snapshots are constructed, so nothing here measures a real allocator, a real kernel, or real traffic. The audit checks recorded tables, not the allocator, so races between snapshots and a kernel writing outside its table pass unseen. The reference count model assumes the recorded tables are every holder of a block, so a holder outside the snapshot reads as drift. Content hashes only help where they are recorded for full blocks, which is why a sharing claim without them reads <code>unknown</code> rather than <code>sound</code>. What the audit does settle is narrower and checkable: given these tables, this block size, this pool, and these recorded counts, shared blocks are protected, reference counts match the holders, and every pool block is accounted for, or the verdict names where they are not.</p>
+<p>Neighbouring notes cover <a href="sequence-packing-isolation-audit-documents-bled-agent-eval-harness.html">the sequence packing isolation audit in agent-eval-harness 0.29.0</a>, the previous release in this repo, and <a href="prefix-kv-cache-reuse-safety-cross-tenant-agent-loop-runtime.html">prefix KV cache reuse safety contracts in agent-loop-runtime</a>, which checks the reuse decision before a cached prefix is served to a new request.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
