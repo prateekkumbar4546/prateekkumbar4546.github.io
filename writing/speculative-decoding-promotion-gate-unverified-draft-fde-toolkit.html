@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The draft was never verified and the output still shipped: the speculative decoding promotion gate in fde-toolkit 0.17.0</title>
+<meta name="description" content="fde-toolkit 0.17.0 adds a speculative decoding promotion gate that decides whether a candidate draft model may replace the incumbent draft on the same target model. Candidate and incumbent must agree on target model, tokenizer, target size, vocabulary, context, and environment, the candidate must name the target digest it was trained for, draft vocabulary and context must cover the target, draft size and draft length sit under ceilings, unverified verification and greedy match verification under sampling reject because neither preserves the target distribution, target plus draft plus reserved cache must fit the device budget with headroom, and every serving surface must support speculative decoding and hold the swap inside its draft length and memory limits. Paired records pinned to both versions must satisfy the acceptance arithmetic, a declared acceptance rate must match the records, and quality, latency, output length, and error rate are judged by intervals against stated margins, overall and per slice. In the seeded eval at seed 42, 40 families of 40 synthetic scenarios each, a clean candidate promoted 40/40, 28 violation families rejected 40/40 each, 10 thin, missing, stale, or straddling evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 795 tests, 49 of them new. Synthetic records only: no model was served, and the gate cannot prove verification actually ran in the stated mode.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/speculative-decoding-promotion-gate-unverified-draft-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The draft was never verified and the output still shipped: the speculative decoding promotion gate in fde-toolkit 0.17.0">
+<meta property="og:description" content="fde-toolkit 0.17.0 adds a speculative decoding promotion gate that decides whether a candidate draft model may replace the incumbent draft on the same target model. Candidate and incumbent must agree on target model, tokenizer, target size, vocabulary, context, and environment, the candidate must name the target digest it was trained for, draft vocabulary and context must cover the target, draft size and draft length sit under ceilings, unverified verification and greedy match verification under sampling reject because neither preserves the target distribution, target plus draft plus reserved cache must fit the device budget with headroom, and every serving surface must support speculative decoding and hold the swap inside its draft length and memory limits. Paired records pinned to both versions must satisfy the acceptance arithmetic, a declared acceptance rate must match the records, and quality, latency, output length, and error rate are judged by intervals against stated margins, overall and per slice. In the seeded eval at seed 42, 40 families of 40 synthetic scenarios each, a clean candidate promoted 40/40, 28 violation families rejected 40/40 each, 10 thin, missing, stale, or straddling evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 795 tests, 49 of them new. Synthetic records only: no model was served, and the gate cannot prove verification actually ran in the stated mode.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/speculative-decoding-promotion-gate-unverified-draft-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The draft was never verified and the output still shipped: the speculative decoding promotion gate in fde-toolkit 0.17.0">
+<meta name="twitter:description" content="fde-toolkit 0.17.0 adds a speculative decoding promotion gate that decides whether a candidate draft model may replace the incumbent draft on the same target model. Candidate and incumbent must agree on target model, tokenizer, target size, vocabulary, context, and environment, the candidate must name the target digest it was trained for, draft vocabulary and context must cover the target, draft size and draft length sit under ceilings, unverified verification and greedy match verification under sampling reject because neither preserves the target distribution, target plus draft plus reserved cache must fit the device budget with headroom, and every serving surface must support speculative decoding and hold the swap inside its draft length and memory limits. Paired records pinned to both versions must satisfy the acceptance arithmetic, a declared acceptance rate must match the records, and quality, latency, output length, and error rate are judged by intervals against stated margins, overall and per slice. In the seeded eval at seed 42, 40 families of 40 synthetic scenarios each, a clean candidate promoted 40/40, 28 violation families rejected 40/40 each, 10 thin, missing, stale, or straddling evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 795 tests, 49 of them new. Synthetic records only: no model was served, and the gate cannot prove verification actually ran in the stated mode.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The draft was never verified and the output still shipped: the speculative decoding promotion gate in fde-toolkit 0.17.0", "description": "fde-toolkit 0.17.0 adds a speculative decoding promotion gate that decides whether a candidate draft model may replace the incumbent draft on the same target model. Candidate and incumbent must agree on target model, tokenizer, target size, vocabulary, context, and environment, the candidate must name the target digest it was trained for, draft vocabulary and context must cover the target, draft size and draft length sit under ceilings, unverified verification and greedy match verification under sampling reject because neither preserves the target distribution, target plus draft plus reserved cache must fit the device budget with headroom, and every serving surface must support speculative decoding and hold the swap inside its draft length and memory limits. Paired records pinned to both versions must satisfy the acceptance arithmetic, a declared acceptance rate must match the records, and quality, latency, output length, and error rate are judged by intervals against stated margins, overall and per slice. In the seeded eval at seed 42, 40 families of 40 synthetic scenarios each, a clean candidate promoted 40/40, 28 violation families rejected 40/40 each, 10 thin, missing, stale, or straddling evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 795 tests, 49 of them new. Synthetic records only: no model was served, and the gate cannot prove verification actually ran in the stated mode.", "url": "https://prateekkumbar4546.github.io/writing/speculative-decoding-promotion-gate-unverified-draft-fde-toolkit.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["speculative decoding", "draft model", "promotion gate", "acceptance rate", "inference", "deployment gate"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The draft was never verified and the output still shipped: the speculative decoding promotion gate in fde-toolkit 0.17.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.17.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a draft model swap whose failure modes load cleanly and serve quietly.</p>
+<p>Speculative decoding pairs a small draft model with a larger target model. The draft proposes several tokens at once, the target checks them in one pass, and accepted tokens plus one correction or bonus token per verification step move generation forward faster than one target pass per token. The speedup rests on two things staying true. The pairing has to be the pairing that was measured, meaning the same target revision, tokenizer, vocabulary, and context the draft was trained and evaluated against. And verification has to actually preserve the target distribution, which under sampling means rejection sampling, not a greedy match against sampled output and not draft output served unchecked. When either slips, nothing raises an error at load time. A draft trained for another target revision still proposes tokens, acceptance just collapses and serving slows down. A vocabulary mismatch means a proposed token id names a different token on each side of verification. A shorter draft context means long requests fall back while the version string still claims the pairing. Unverified output serves tokens the target never agreed to, under the target model name.</p>
+<p>Version 0.17.0 adds <code>fde_toolkit.speculative_gate</code> with <code>evaluate_speculative_promotion</code> and a CLI, <code>fde-toolkit speculative-gate &lt;config.json&gt;</code>, where exit code 0 means promote, 2 means hold, and 3 means reject. The gate takes candidate identity, incumbent identity, the serving surfaces that will load the pairing, paired records of the same cases under both drafts, and a stated evaluation time, and returns promote, hold, or reject with every reason named. Candidate and incumbent must agree on target model name, version, and digest, tokenizer digest, target parameter count, target vocabulary size, target context length, and environment, with different draft digests and different versions, and the candidate must name the target digest it was trained for, which must be the serving target digest. A disagreement rejects, while a missing trained-for digest holds, because missing evidence is not measured failure.</p>
+<p>Pairing configuration is checked as arithmetic and as a distribution claim. Draft vocabulary must equal target vocabulary, draft context must cover the target context or a stated required context, the draft parameter fraction of the target must sit under a ceiling of 0.25 by default, and speculative tokens per step must sit under a ceiling of 16 by default. Sampling mode and verification mode must be named and known. Unverified verification rejects, and greedy match verification under sampling rejects, because sampled output needs rejection sampling to preserve the target distribution. Target weight bytes plus draft weight bytes plus reserved cache bytes must fit the device memory budget with a headroom fraction of 0.05 to spare by default. Every declared serving surface must agree with the candidate on environment, target digest, and tokenizer digest, must state that it supports speculative decoding, must accept the candidate draft length within its stated maximum, and must hold resident bytes after the swap inside its memory budget. A candidate draft already resident on a surface rejects, duplicate surface names hold, and omitting the surface list holds rather than promoting into an undeclared fleet.</p>
+<p>Only paired records pinned to the candidate and incumbent versions in the candidate environment count, with draft digests checked when present. A digest disagreement rejects, records of another version or environment are reported and hold, and duplicate case ids hold. Acceptance counts must satisfy the speculation arithmetic: accepted at most proposed, proposed at most draft length times verification steps, output at most accepted plus one bonus or correction token per step, and steps at most output. A record breaking any of these rejects, because those counts cannot describe the run they claim to describe. The per record acceptance rate interval must clear a floor of 0.30 by default, and a declared acceptance rate must match the aggregate rate in the records within a tolerance of 0.05 by default, so a launch note cannot quote a rate the records do not support. Quality is judged by a confidence interval on the paired score difference against a non-inferiority margin of 0.01 by default, overall and per slice at 0.02, and a slice thinner than the slice minimum holds rather than passing unjudged. The latency ratio interval must sit at or below a speedup ceiling of 0.98 by default, since a draft swap that does not speed serving up has no reason to promote, with an optional absolute p95 budget. The output token ratio interval must sit inside a band of 0.9 to 1.1 by default, the error rate delta interval must sit at or below its margin, the measurement must sit inside a maximum age of 30 days by default, and the recorded rollback draft must be the incumbent draft. A measured reject still reports when other evidence is missing, with every hold named next to it.</p>
+<p>In the synthetic demo the gate reads promote over 60 pinned records on 2 surfaces: draft parameter fraction 0.125, aggregate acceptance rate 0.381353, mean tokens per verification step 2.880952, memory headroom fraction 0.1875, quality delta mean 0.00195 with interval 0.001439 to 0.002461, latency ratio mean 0.72, candidate p95 latency 1209.6 ms, output token ratio mean 0.999988, and error rate delta 0.0. Those are constructed records showing the decision rule on a clean pairing, not a measured draft.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval, <code>python3 eval/run_speculative_gate_eval.py</code> at seed 42 with 40 scenarios per family across 40 families, builds candidate and incumbent identities, serving surfaces, and paired records from synthetic templates with seeded jitter, then checks the verdict for each family. All 1,600 scenarios read as expected.</p>
+<table>
+<tr><th>Outcome</th><th>Families</th><th>Scenarios</th><th>What the families cover</th></tr>
+<tr><td>Promote</td><td>2</td><td>80</td><td>A clean candidate draft, and an undeclared slice, which promotes as a documented limit</td></tr>
+<tr><td>Reject</td><td>28</td><td>1,120</td><td>Target, tokenizer, trained-for, vocabulary, and context mismatch, a draft too large for the target, draft length past its ceiling, unverified verification, greedy match under sampling, memory past the budget or its headroom floor, a surface without support, draft length room, memory room, or a matching target, acceptance counts that cannot describe the run, a declared acceptance rate the records do not support, low acceptance, quality or slice collapse, no speedup, output length or error rate regression, a rollback draft that is not the incumbent, a record digest mismatch, and an unverified pairing next to a missing trained-for digest</td></tr>
+<tr><td>Hold</td><td>10</td><td>400</td><td>A missing trained-for digest, an unknown verification mode, missing surfaces, a quality interval straddling the margin, thin or unpinned records, duplicate case ids, a missing required slice, a stale measurement, and a missing rollback record</td></tr>
+</table>
+<p>Three results are worth reading plainly. First, the reject and hold split is the point of the gate. Measured violations reject 40/40 each, while missing, stale, unpinned, duplicated, or thin evidence holds 40/40 each instead of reading as promotion, and a quality difference straddling the margin holds rather than rounding to a pass. Second, precedence is pinned: an unverified pairing rejects even when the trained-for digest is also missing, so a distribution violation is not softened into a paperwork hold by a second gap. A slice collapse also rejects even when the overall average stays inside its margin, which is why quality is judged per slice and not only in aggregate. Third, one family pins a documented limit on purpose: a slice nobody declared or required promotes 40/40, because the gate judges the declared slices and cannot see traffic that was never recorded. The full suite at this release is 795 tests, 49 of them new for this gate.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The gate cannot prove verification actually ran in the stated mode. It checks that the declared mode is one that preserves the target distribution, so a serving stack that declares rejection sampling and quietly serves draft output unchecked passes this gate and fails its users. It cannot prove acceptance counts were counted the same way on every surface, that the quality scores mean anything, or that the declared slices cover production traffic, and the undeclared slice family above is that last limit measured rather than assumed. Every eval template starts from the same synthetic pairing, so agreement, arithmetic, and capacity are all that is judged. No model was served for this eval, and the verdict counts say something about the decision rule and nothing about real draft quality or real speedup. Memory is declared bytes for target, draft, and reserved cache against a stated budget, not a device measurement, so fragmentation and allocator behavior sit outside the check. What the gate does settle is narrower and checkable: the candidate and incumbent describe the same target pairing, the draft was trained for the target it will serve beside, vocabulary and context cover the target, verification as declared preserves the distribution, the pairing fits the stated memory and surface limits, the acceptance counts can describe a real run and support the declared rate, and paired quality, latency, output length, and error intervals clear their margins, or the verdict names exactly which of those failed and whether the failure was measured or merely missing.</p>
+<p>Neighbouring notes cover <a href="adapter-promotion-gate-loaded-on-wrong-base-fde-toolkit.html">the adapter promotion gate in fde-toolkit 0.16.0</a>, the previous release in this repo, and <a href="speculative-decoding-contracts-rejected-draft-emitted-holds.html">the speculative decoding contracts in holds 0.26.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
