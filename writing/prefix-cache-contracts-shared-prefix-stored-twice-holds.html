@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shared prefix was stored twice and the hit rate still looked fine: prefix (KV) cache contracts in holds 0.27.0</title>
+<meta name="description" content="holds 0.27.0 adds prefix (KV) cache contracts that verify a paged prefix cache snapshot against stated model and tokenizer revisions, block size, and capacity in blocks. Every block must hold exactly the request tokens at its position, the same prefix must live in one physical block, parent hashes must chain block to block, reference counts must recompute from the live requests, cache hits must form a leading prefix of full blocks, and cached and computed token counts must recompute from the hit blocks. In the seeded eval, 300 synthetic snapshots with shared prefixes passed 300/300, and a flipped block token, a duplicated prefix block, a drifting reference count, an eviction of a block in use, overstated cached tokens, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 72/72. 653 tests. Synthetic tokens only: no real model, no GPU, and no real KV tensors.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/prefix-cache-contracts-shared-prefix-stored-twice-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The shared prefix was stored twice and the hit rate still looked fine: prefix (KV) cache contracts in holds 0.27.0">
+<meta property="og:description" content="holds 0.27.0 adds prefix (KV) cache contracts that verify a paged prefix cache snapshot against stated model and tokenizer revisions, block size, and capacity in blocks. Every block must hold exactly the request tokens at its position, the same prefix must live in one physical block, parent hashes must chain block to block, reference counts must recompute from the live requests, cache hits must form a leading prefix of full blocks, and cached and computed token counts must recompute from the hit blocks. In the seeded eval, 300 synthetic snapshots with shared prefixes passed 300/300, and a flipped block token, a duplicated prefix block, a drifting reference count, an eviction of a block in use, overstated cached tokens, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 72/72. 653 tests. Synthetic tokens only: no real model, no GPU, and no real KV tensors.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/prefix-cache-contracts-shared-prefix-stored-twice-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The shared prefix was stored twice and the hit rate still looked fine: prefix (KV) cache contracts in holds 0.27.0">
+<meta name="twitter:description" content="holds 0.27.0 adds prefix (KV) cache contracts that verify a paged prefix cache snapshot against stated model and tokenizer revisions, block size, and capacity in blocks. Every block must hold exactly the request tokens at its position, the same prefix must live in one physical block, parent hashes must chain block to block, reference counts must recompute from the live requests, cache hits must form a leading prefix of full blocks, and cached and computed token counts must recompute from the hit blocks. In the seeded eval, 300 synthetic snapshots with shared prefixes passed 300/300, and a flipped block token, a duplicated prefix block, a drifting reference count, an eviction of a block in use, overstated cached tokens, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 72/72. 653 tests. Synthetic tokens only: no real model, no GPU, and no real KV tensors.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The shared prefix was stored twice and the hit rate still looked fine: prefix (KV) cache contracts in holds 0.27.0", "description": "holds 0.27.0 adds prefix (KV) cache contracts that verify a paged prefix cache snapshot against stated model and tokenizer revisions, block size, and capacity in blocks. Every block must hold exactly the request tokens at its position, the same prefix must live in one physical block, parent hashes must chain block to block, reference counts must recompute from the live requests, cache hits must form a leading prefix of full blocks, and cached and computed token counts must recompute from the hit blocks. In the seeded eval, 300 synthetic snapshots with shared prefixes passed 300/300, and a flipped block token, a duplicated prefix block, a drifting reference count, an eviction of a block in use, overstated cached tokens, and a revision mismatch were each detected 300/300. Seeded-bug benchmark 72/72. 653 tests. Synthetic tokens only: no real model, no GPU, and no real KV tensors.", "url": "https://prateekkumbar4546.github.io/writing/prefix-cache-contracts-shared-prefix-stored-twice-holds.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["prefix cache", "KV cache", "inference", "paged attention", "contracts", "evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The shared prefix was stored twice and the hit rate still looked fine: prefix (KV) cache contracts in holds 0.27.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.27.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a cache that can report a healthy hit rate while quietly storing the same prefix twice.</p>
+<p>A paged prefix cache splits each prompt into fixed size blocks and keys every full block by a hash of its parent block and its tokens, so two requests that open with the same text share one physical copy of the key and value tensors for that opening instead of computing them again. The savings are real only if the sharing is. Store the same prefix in two blocks and the cache holds duplicates while capacity drains. Let a reference count drift above the number of live requests and a block can never be evicted; let it drift below and a block still in use can be freed under a running request. Claim cache hits that do not form a leading prefix, or cached tokens beyond the hit blocks, and the reported hit rate flatters the engine. None of these raise an error at serving time. The output can stay correct while the memory accounting underneath it is wrong.</p>
+<p>Version 0.27.0 adds <code>verify_prefix_cache</code>, <code>prefix_cache_ok</code>, <code>prefix_cache_stats</code>, <code>prefix_cache_contract</code>, and <code>check_prefix_cache</code> in <code>holds.frames</code>. A snapshot is verified against stated model and tokenizer revisions, block size, and capacity in blocks. Every block must hold exactly the request tokens at its position, so reusing a block for a different prompt fails naming the request, position, and expected tokens. The same prefix must live in one physical block: two blocks with the same prefix hash fail as a duplicated prefix, different parents or tokens under one hash fail as a collision, and the same parent and tokens under two hashes fail as inconsistent. Each block parent hash must be the previous block hash in every request that uses it, with None for a first block. Hash identity is judged over full blocks only, since a partial block hash is provisional while the block can still grow.</p>
+<p>The accounting is recomputed rather than trusted. Reference counts must recompute from the live requests in the snapshot. Cache hits must form a leading prefix of full blocks, cached tokens must recompute as the leading hit blocks times the block size, and computed tokens as the rest. Only full blocks are shareable in the stated paged model: a partial block held by two requests, sitting idle in the cache, or claimed as a hit fails, and a shared block stated writable fails. Evictions must state a reference count of zero and name a block no live request references and the snapshot no longer holds, and holding more blocks than capacity fails. Every violation found is named, not just the first. Thin evidence returns unknown with the missing evidence named, never a pass, covering a missing revision, block size, capacity, blocks, requests, or evictions field, a block without its id, tokens, reference count, or hashes, a request without its id, tokens, blocks, or cached and computed counts, a block entry without its hit flag, and an eviction without its reference count. Malformed records fail outright, including bool or negative token ids, a block longer than the block size, duplicated block or request ids, and a reference to a block the snapshot does not hold. <code>prefix_cache_stats</code> reports block, capacity, and request counts, request, cached, and computed token counts, the cache hit rate, block references, shared and idle block counts, evictions, and capacity utilization, without a verdict. The worked example runs three requests sharing a four token opening block, two of them sharing the next block as well, each ending in a private partial block.</p>
+<h2>The seeded eval</h2>
+<p>The seeded random eval in the tests builds 300 synthetic snapshots, each with two to four requests sharing a random common prefix of one to three full blocks plus a private tail, then breaks one part at a time. Clean snapshots passed 300 of 300. Each planted fault family was detected in every case: a flipped block token, a duplicated prefix block, a drifting reference count, an eviction of a block in use, overstated cached tokens, and a revision mismatch, each 300 of 300. Three prefix cache faults were also added to the seeded-bug benchmark, storing a shared prefix twice, a reference count drifting from the live requests, and evicting a block still in use, and the benchmark caught 72 of 72. The full suite at this release is 653 tests, 56 of them new, with 4 SMT tests skipping when z3-solver is absent. I re-ran the full suite before writing this note and it matched: 653 tests passing with 4 skipped, the seeded eval inside them, and the recorded benchmark result at 72 of 72 caught.</p>
+<table>
+<tr><th>Family</th><th>Cases</th><th>Result</th></tr>
+<tr><td>Clean snapshots, shared prefixes</td><td>300</td><td>pass 300/300</td></tr>
+<tr><td>Flipped block token</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Duplicated prefix block</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Drifting reference count</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Eviction of a block in use</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Overstated cached tokens</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Revision mismatch</td><td>300</td><td>detected 300/300</td></tr>
+<tr><td>Seeded-bug benchmark, all faults</td><td>72</td><td>caught 72/72</td></tr>
+</table>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Every token here is synthetic: no real model computed anything, nothing ran on a GPU, and there are no real KV tensors in the snapshot, so the counts describe the checking rule, not a real engine, a real hit rate, or real serving speed. The contract judges a declared snapshot only. It cannot prove the tensors inside a block are the ones the model actually computed for those tokens, so a block holding the right tokens over wrong tensors passes the bookkeeping it is given. It cannot prove a block flagged as a hit was really resident before the request arrived rather than computed and relabelled, because residency timing is not in the snapshot. It cannot prove the stated hashes came from the hash function the engine claims, only that the hashes are used consistently across blocks and requests, and the report note says so. Hash identity is judged over full blocks only, so two partial blocks with the same tokens are not treated as duplicates while they can still grow. What the contract does settle is narrower and checkable: given these revisions, this block size and capacity, and this snapshot, whether every block, hash chain, reference count, hit flag, and token count agrees with the stated paged model, or the refusal names where they do not.</p>
+<p>Neighbouring notes cover <a href="speculative-decoding-contracts-rejected-draft-emitted-holds.html">speculative decoding contracts in holds 0.26.0</a>, the previous release in this repo, and <a href="lora-adapter-merge-contracts-adapter-still-active-holds.html">LoRA adapter merge contracts in holds 0.25.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
