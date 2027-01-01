@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The square root segment was 9 and the peak optimum was 3: activation checkpointing contracts in agent-loop-runtime 0.32.0</title>
+<meta name="description" content="agent-loop-runtime 0.32.0 adds activation checkpointing contracts over declared layer sizes and flop counts: six policies (none, selective, full, uniform, uniform at the searched peak optimal segment length, and uniform with selective recompute inside each segment) replay the same layers and recompute boundary bytes, kept bytes, the rematerialisation peak, peak bytes, memory saved, recompute fraction, and step time, a contract bounds peak bytes, step time, recompute fraction, memory saved, and boundary count, and an audit grades recorded layers, including whether a stochastic layer saved its random state before recompute. In the example 80 layer stack, each layer saving 400 MB with a 50 MB boundary input and 40 GB fixed resident, the square root segment length is 9 while the peak optimal length is 3, saving everything peaks at 72.00 GB, and uniform segments with selective recompute inside them peak at 42.05 GB at recompute fraction 0.333 and are chosen under a 45 GB peak cap. At seed 42 with 10 scenarios per family, a memory bound stack chose that policy in every scenario at peak 42.05 GB against 71.96 GB saving everything, a small stack chose none, an attention heavy stack chose selective at recompute fraction 0.017, and fault injection read 130 of 130 detected with 0 false positives on the clean records. 1,129 tests, 33 of them new. Declared sizes and flops only, a conservative peak, and no tensors, GPU, or autograd are seen.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/activation-checkpointing-contracts-square-root-segment-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The square root segment was 9 and the peak optimum was 3: activation checkpointing contracts in agent-loop-runtime 0.32.0">
+<meta property="og:description" content="agent-loop-runtime 0.32.0 adds activation checkpointing contracts over declared layer sizes and flop counts: six policies (none, selective, full, uniform, uniform at the searched peak optimal segment length, and uniform with selective recompute inside each segment) replay the same layers and recompute boundary bytes, kept bytes, the rematerialisation peak, peak bytes, memory saved, recompute fraction, and step time, a contract bounds peak bytes, step time, recompute fraction, memory saved, and boundary count, and an audit grades recorded layers, including whether a stochastic layer saved its random state before recompute. In the example 80 layer stack, each layer saving 400 MB with a 50 MB boundary input and 40 GB fixed resident, the square root segment length is 9 while the peak optimal length is 3, saving everything peaks at 72.00 GB, and uniform segments with selective recompute inside them peak at 42.05 GB at recompute fraction 0.333 and are chosen under a 45 GB peak cap. At seed 42 with 10 scenarios per family, a memory bound stack chose that policy in every scenario at peak 42.05 GB against 71.96 GB saving everything, a small stack chose none, an attention heavy stack chose selective at recompute fraction 0.017, and fault injection read 130 of 130 detected with 0 false positives on the clean records. 1,129 tests, 33 of them new. Declared sizes and flops only, a conservative peak, and no tensors, GPU, or autograd are seen.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/activation-checkpointing-contracts-square-root-segment-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The square root segment was 9 and the peak optimum was 3: activation checkpointing contracts in agent-loop-runtime 0.32.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.32.0 adds activation checkpointing contracts over declared layer sizes and flop counts: six policies (none, selective, full, uniform, uniform at the searched peak optimal segment length, and uniform with selective recompute inside each segment) replay the same layers and recompute boundary bytes, kept bytes, the rematerialisation peak, peak bytes, memory saved, recompute fraction, and step time, a contract bounds peak bytes, step time, recompute fraction, memory saved, and boundary count, and an audit grades recorded layers, including whether a stochastic layer saved its random state before recompute. In the example 80 layer stack, each layer saving 400 MB with a 50 MB boundary input and 40 GB fixed resident, the square root segment length is 9 while the peak optimal length is 3, saving everything peaks at 72.00 GB, and uniform segments with selective recompute inside them peak at 42.05 GB at recompute fraction 0.333 and are chosen under a 45 GB peak cap. At seed 42 with 10 scenarios per family, a memory bound stack chose that policy in every scenario at peak 42.05 GB against 71.96 GB saving everything, a small stack chose none, an attention heavy stack chose selective at recompute fraction 0.017, and fault injection read 130 of 130 detected with 0 false positives on the clean records. 1,129 tests, 33 of them new. Declared sizes and flops only, a conservative peak, and no tensors, GPU, or autograd are seen.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The square root segment was 9 and the peak optimum was 3: activation checkpointing contracts in agent-loop-runtime 0.32.0", "description": "agent-loop-runtime 0.32.0 adds activation checkpointing contracts over declared layer sizes and flop counts: six policies (none, selective, full, uniform, uniform at the searched peak optimal segment length, and uniform with selective recompute inside each segment) replay the same layers and recompute boundary bytes, kept bytes, the rematerialisation peak, peak bytes, memory saved, recompute fraction, and step time, a contract bounds peak bytes, step time, recompute fraction, memory saved, and boundary count, and an audit grades recorded layers, including whether a stochastic layer saved its random state before recompute. In the example 80 layer stack, each layer saving 400 MB with a 50 MB boundary input and 40 GB fixed resident, the square root segment length is 9 while the peak optimal length is 3, saving everything peaks at 72.00 GB, and uniform segments with selective recompute inside them peak at 42.05 GB at recompute fraction 0.333 and are chosen under a 45 GB peak cap. At seed 42 with 10 scenarios per family, a memory bound stack chose that policy in every scenario at peak 42.05 GB against 71.96 GB saving everything, a small stack chose none, an attention heavy stack chose selective at recompute fraction 0.017, and fault injection read 130 of 130 detected with 0 false positives on the clean records. 1,129 tests, 33 of them new. Declared sizes and flops only, a conservative peak, and no tensors, GPU, or autograd are seen.", "url": "https://prateekkumbar4546.github.io/writing/activation-checkpointing-contracts-square-root-segment-agent-loop-runtime.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["activation checkpointing", "gradient checkpointing", "selective recompute", "rematerialisation", "segment length", "training memory", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The square root segment was 9 and the peak optimum was 3: activation checkpointing contracts in agent-loop-runtime 0.32.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.32.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about activation checkpointing in training, where the segment length decides the memory peak and the square root rule of thumb is only right when a boundary costs about as much as a layer of saved activations.</p>
+<p>Activation checkpointing trades compute for memory during training. Saving every activation for backward makes the saved bytes grow with layers and tokens while the weights stay fixed, so checkpointing keeps only segment boundary inputs and recomputes each segment forward again during backward. The segment length decides the peak, because the peak is the boundaries held plus the largest segment interior rematerialised at once. The square root rule of thumb, segment length near the square root of the layer count, only balances those two terms when a boundary costs about as much as one layer of saved activations. When boundaries are cheap next to saved tensors, longer segments waste peak on interiors that shorter segments would have dropped for a few more cheap boundaries, and the optimum moves well below the square root. Uneven layers move it again.</p>
+<p>The other policies fail differently. Full checkpointing, a boundary at every layer, repeats one whole forward pass, which is a recompute fraction of about a third of total step flops when backward costs twice forward, whether or not the memory budget needed that much. Selective recompute drops only the large cheap subset of each layer, attention scores being the usual case, and keeps the rest, so it can save most of the bytes for a small recompute fraction, but only if the dropped subset really is large and cheap. And a stochastic segment, dropout being the usual case, only reproduces its activations on recompute if its random state was saved and restored; without that, the recomputed masks are not the masks from the forward pass, and the backward pass differentiates a slightly different network than the one that produced the loss, with no error raised.</p>
+<p>Version 0.32.0 adds <code>CheckpointLayer</code>, <code>ActivationCheckpointRequest</code>, <code>ActivationCheckpointPlanner</code>, <code>ActivationCheckpointContract</code>, and <code>audit_activation_checkpoint_layers</code> in <code>activation_checkpoint.py</code>, pure Python accounting and audit with no model, tensors, GPU, or autograd. Callers declare layers in forward order with saved bytes, boundary bytes, the selective drop subset and its recompute flops, forward and backward flops, and whether the layer is stochastic, plus a compute rate, fixed resident bytes, an optional segment length, and per boundary and per recompute overheads. Six policies replay the same layers: <code>none</code> saves everything, <code>selective</code> drops only the declared subset of each layer, <code>full</code> checkpoints every layer, <code>uniform</code> uses the declared or square root segment length, <code>uniform_optimal</code> tries every segment length and keeps the one with the lowest peak, and <code>uniform_selective</code> runs selective recompute inside each uniform segment. Each plan reports segments, boundary count and bytes, kept bytes, the rematerialisation peak, peak activation and peak bytes, memory saved against saving everything, recompute fraction, overhead, and step time, all recomputed from the declarations. Contracts bound peak bytes, step time, recompute fraction, memory saved fraction, and boundary count, name every broken bound, and reject an empty contract; policy choice picks the passing policy with the lowest step time. The audit grades recorded layers after the fact: one record per layer, claimed saved bytes recomputed, boundaries exactly at segment starts, interior activations not quietly kept, recompute exactly once where required and never where not, claimed recompute flops matched, and random state saved for stochastic layers, with thin evidence reading unknown rather than pass.</p>
+<p>A duplicated, missing, or unknown layer record reads <code>duplicate_layer</code>, <code>missing_layer</code>, or <code>unknown_layer</code>, claimed saved bytes that do not recompute read <code>wrong_saved_bytes</code>, interior activations kept inside a checkpointed segment read <code>saved_interior_activations</code>, a boundary missing at a segment start or present where no segment starts reads <code>missing_boundary</code> or <code>unexpected_boundary</code>, recompute missing, doubled, or present where the policy does not recompute reads <code>missing_recompute</code>, <code>double_recompute</code>, or <code>unexpected_recompute</code>, claimed recompute flops that disagree read <code>wrong_recompute_flops</code>, and a stochastic layer recomputed without saved random state reads <code>rng_not_saved</code>.</p>
+<h2>The worked example and seeded eval</h2>
+<p>The example, <code>python3 examples/run_activation_checkpoint_example.py</code>, works an 80 layer stack where each layer saves 400 MB for backward, its boundary input is 50 MB, the selective subset drops 250 MB for 15 percent of the layer forward flops, and 40 GB stays resident regardless. The square root segment length is 9, but boundaries are cheap next to saved tensors, so the peak optimal segment length is 3. Nothing ran a model or a GPU, so the numbers describe the contracts on declared sizes, not a training run. Under a contract capping peak bytes at 45 GB and recompute fraction at 0.4, the six policies read as follows.</p>
+<table>
+<tr><th>Policy</th><th>Peak</th><th>Step time</th><th>Recompute fraction</th><th>Memory saved</th><th>Passes</th></tr>
+<tr><td><code>none</code></td><td>72.00 GB</td><td>14.4000 s</td><td>0.000</td><td>0.000</td><td>no</td></tr>
+<tr><td><code>selective</code></td><td>52.25 GB</td><td>15.2000 s</td><td>0.050</td><td>0.617</td><td>no</td></tr>
+<tr><td><code>full</code></td><td>44.40 GB</td><td>19.4400 s</td><td>0.333</td><td>0.863</td><td>yes</td></tr>
+<tr><td><code>uniform</code> (segment 9)</td><td>44.05 GB</td><td>19.2270 s</td><td>0.333</td><td>0.873</td><td>yes</td></tr>
+<tr><td><code>uniform_optimal</code> (segment 3)</td><td>42.55 GB</td><td>19.2810 s</td><td>0.333</td><td>0.920</td><td>yes</td></tr>
+<tr><td><code>uniform_selective</code></td><td>42.05 GB</td><td>19.2270 s</td><td>0.333</td><td>0.936</td><td>yes, chosen</td></tr>
+</table>
+<p>The segment length row is the one worth dwelling on. At segment 9 the peak is 44.05 GB, and searching every length finds segment 3 at 42.55 GB, a gigabyte and a half lower for the same recompute fraction, because each extra boundary costs only 50 MB while each layer removed from the largest interior drops 400 MB of rematerialised activations. The square root rule assumed those two costs were comparable; here they differ by a factor of eight, so the rule overshoots. Selective recompute inside the segments then takes the peak to 42.05 GB at the same step time as plain uniform, because the dropped subset is recomputed as part of the segment recompute that was already being paid for. The audit half of the example grades clean recorded layers as pass, then flips one record so layer 7, a stochastic layer, is recomputed without saved random state, and the verdict is fail naming <code>rng_not_saved</code> at layer 7.</p>
+<p>The seeded eval, <code>python3 eval/run_activation_checkpoint_eval.py</code> at seed 42 with 10 scenarios per family, gives each family its own contract. A memory bound 80 layer stack chose <code>uniform_selective</code> in all 10 scenarios, peak 42.05 GB against 71.96 GB saving everything, step 19.6542 s against 14.7204 s, recompute fraction 0.333, memory saved 0.936. A small compute bound stack chose <code>none</code> in all 10, peak 11.22 GB either way, because saving everything already fits and recompute is pure cost. An attention heavy stack under a recompute cap chose <code>selective</code> in all 10, peak 46.61 GB against 71.48 GB at recompute fraction 0.017. A heterogeneous stack chose <code>uniform_optimal</code> in all 10, peak 32.64 GB against 49.36 GB, the searched length being the only policy under its peak budget. A boundary expensive stack, where boundary tensors are nearly as large as everything a layer saves, chose plain <code>uniform</code> in all 10, peak 47.06 GB against 72.18 GB. Fault injection over clean records and 12 named fault kinds read 130 of 130 detected, with the clean records passing, so 0 false positives. The full suite at this release is 1,129 tests, 33 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. Everything here is declared sizes and flop counts: no tensors, GPU, autograd, allocator, or fragmentation are seen, so a plan that fits on paper can still run out of memory in a real allocator, and a declared saved byte count that is wrong produces a confidently wrong peak. The peak is conservative, holding every boundary while the largest segment rematerialises, where a real backward frees boundaries as segments finish, so the true peak can be lower and a policy rejected here might fit in practice. Each layer declares one selective subset, backward flops default to twice forward, and step time is flops over a declared rate plus declared overheads, not a measured step. The audit checks that random state was recorded as saved, not that it was the right state, and it grades only layers that were recorded. The seeded families are stated shapes, not measurements from a training cluster; they show the policies and rules behave as stated, not how often real stacks sit in each family. What the contracts do settle is narrower and checkable: given these declared layers and this declared contract, which of the six policies fits the peak and recompute bounds at the lowest step time, whether the square root segment length is actually the peak optimal one, and whether the recorded layers kept boundaries, interiors, recompute counts, and random state where the chosen policy requires them, or the verdict names where they did not.</p>
+<p>Neighbouring notes cover <a href="context-parallel-ring-attention-contracts-masked-steps-agent-loop-runtime.html">the context parallel ring attention contracts in agent-loop-runtime 0.31.0</a>, the previous release in this repo, <a href="fsdp-sharding-contracts-gather-late-agent-loop-runtime.html">the fully sharded data parallel contracts in agent-loop-runtime 0.30.0</a>, and <a href="training-checkpoint-fidelity-contracts-silent-reset-agent-loop-contracts.html">the training checkpoint fidelity contracts in agent-loop-contracts</a>, which grade whether a resumed run is the run that was checkpointed.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
