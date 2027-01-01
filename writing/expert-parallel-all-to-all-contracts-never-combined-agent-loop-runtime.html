@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The token was dispatched and never combined back: expert parallel all to all routing contracts in agent-loop-runtime 0.27.0</title>
+<meta name="description" content="agent-loop-runtime 0.27.0 adds expert parallel all to all routing contracts: unbounded dispatch, capacity drop in token order, and capacity reroute to the least loaded expert with room replay the same declared routes, reporting dispatched, dropped, and rerouted slots, unserved and partial tokens, per expert and per rank imbalance, the send count matrix between rank pairs, local and remote slots, dispatch and combine bytes, and padded slots. Contracts bound dropped fraction, unserved tokens, expert and rank imbalance, and remote fraction. The audit grades recorded dispatch, combine, and drop records against the plan the stated policy should have produced, including send and receive count symmetry. In the seeded eval, one hot expert dropped 0.3512 of slots under the cap while rerouting dropped none at rank imbalance 1.0570 against 2.1750 unbounded, and all 16 seeded fault kinds were detected and named in every scenario. 941 tests, 49 of them new. Declared snapshot only: no model, no GPU, no network, and no bandwidth or latency model.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/expert-parallel-all-to-all-contracts-never-combined-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The token was dispatched and never combined back: expert parallel all to all routing contracts in agent-loop-runtime 0.27.0">
+<meta property="og:description" content="agent-loop-runtime 0.27.0 adds expert parallel all to all routing contracts: unbounded dispatch, capacity drop in token order, and capacity reroute to the least loaded expert with room replay the same declared routes, reporting dispatched, dropped, and rerouted slots, unserved and partial tokens, per expert and per rank imbalance, the send count matrix between rank pairs, local and remote slots, dispatch and combine bytes, and padded slots. Contracts bound dropped fraction, unserved tokens, expert and rank imbalance, and remote fraction. The audit grades recorded dispatch, combine, and drop records against the plan the stated policy should have produced, including send and receive count symmetry. In the seeded eval, one hot expert dropped 0.3512 of slots under the cap while rerouting dropped none at rank imbalance 1.0570 against 2.1750 unbounded, and all 16 seeded fault kinds were detected and named in every scenario. 941 tests, 49 of them new. Declared snapshot only: no model, no GPU, no network, and no bandwidth or latency model.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/expert-parallel-all-to-all-contracts-never-combined-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The token was dispatched and never combined back: expert parallel all to all routing contracts in agent-loop-runtime 0.27.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.27.0 adds expert parallel all to all routing contracts: unbounded dispatch, capacity drop in token order, and capacity reroute to the least loaded expert with room replay the same declared routes, reporting dispatched, dropped, and rerouted slots, unserved and partial tokens, per expert and per rank imbalance, the send count matrix between rank pairs, local and remote slots, dispatch and combine bytes, and padded slots. Contracts bound dropped fraction, unserved tokens, expert and rank imbalance, and remote fraction. The audit grades recorded dispatch, combine, and drop records against the plan the stated policy should have produced, including send and receive count symmetry. In the seeded eval, one hot expert dropped 0.3512 of slots under the cap while rerouting dropped none at rank imbalance 1.0570 against 2.1750 unbounded, and all 16 seeded fault kinds were detected and named in every scenario. 941 tests, 49 of them new. Declared snapshot only: no model, no GPU, no network, and no bandwidth or latency model.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The token was dispatched and never combined back: expert parallel all to all routing contracts in agent-loop-runtime 0.27.0", "description": "agent-loop-runtime 0.27.0 adds expert parallel all to all routing contracts: unbounded dispatch, capacity drop in token order, and capacity reroute to the least loaded expert with room replay the same declared routes, reporting dispatched, dropped, and rerouted slots, unserved and partial tokens, per expert and per rank imbalance, the send count matrix between rank pairs, local and remote slots, dispatch and combine bytes, and padded slots. Contracts bound dropped fraction, unserved tokens, expert and rank imbalance, and remote fraction. The audit grades recorded dispatch, combine, and drop records against the plan the stated policy should have produced, including send and receive count symmetry. In the seeded eval, one hot expert dropped 0.3512 of slots under the cap while rerouting dropped none at rank imbalance 1.0570 against 2.1750 unbounded, and all 16 seeded fault kinds were detected and named in every scenario. 941 tests, 49 of them new. Declared snapshot only: no model, no GPU, no network, and no bandwidth or latency model.", "url": "https://prateekkumbar4546.github.io/writing/expert-parallel-all-to-all-contracts-never-combined-agent-loop-runtime.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["expert parallelism", "all to all", "mixture of experts", "inference", "contracts", "evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The token was dispatched and never combined back: expert parallel all to all routing contracts in agent-loop-runtime 0.27.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.27.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the exchange between ranks in a mixture of experts layer, where a token can be sent out, computed, and then quietly never brought home.</p>
+<p>Expert parallelism places each expert on one rank and moves tokens to the experts the router chose, so every mixture of experts layer runs two all to all exchanges: dispatch sends each token slot from its home rank to the rank holding the chosen expert, and combine sends the expert output back home. The exchange is where quiet corruption lives. Send counts that do not match the receive counts peers declare hang a real collective or read a buffer nobody wrote. A token dispatched twice is computed and combined twice, which double counts its gate weight. A token never combined loses its expert output silently, and the residual stream carries on as if the expert had said nothing. The capacity cap that keeps one hot expert from setting the step time converts overload into dropped tokens, and that is a quality decision that must be counted, never silent.</p>
+<p>Version 0.27.0 adds <code>TokenRoute</code>, <code>ExpertParallelRequest</code>, <code>ExpertParallelPlanner</code>, <code>ExpertParallelContract</code>, <code>AllToAllRecord</code>, and <code>audit_all_to_all</code> in <code>expert_parallel.py</code>, pure Python accounting and audit with no model, GPU, or network. Callers declare ranks, experts, expert placement, one route per token with its home rank and chosen experts, a capacity factor, and slot bytes. Capacity per expert is the ceiling of the capacity factor times desired slots divided by experts. Three policies replay the same routes: unbounded dispatch, capacity drop in token order, and capacity reroute to the least loaded expert with room that the token did not already choose, where a slot drops only when every expert is full or already chosen.</p>
+<p>Plans report dispatched, dropped, and rerouted slots, unserved and partial tokens apart, per expert and per rank load and imbalance against the mean desired load, the send count matrix between rank pairs, local and remote slots, dispatch and combine bytes for remote slots, and padded slots against the capacity buffer. Contracts bound dropped fraction, unserved tokens, expert and rank imbalance, and remote fraction, name every broken bound, and reject an empty contract. Policy choice keeps the passing policies and picks the fewest dropped slots, then the lowest rank imbalance, then the fewest remote slots, returning no policy when nothing passes. The audit grades recorded dispatch, combine, and drop records against the plan the stated policy should have produced: exactly one combine per dispatched slot back home, an explicit drop record per dropped slot, no duplicate or unexpected dispatch or combine, known tokens, experts, and ranks with the source and destination placement implies, capacity under a capacity policy, and declared send and receive count matrices agreeing per rank pair and with the records. Findings are structured with kind, token, expert, and detail, and thin evidence reads unknown rather than passing by vacuity.</p>
+<p>The worked example sends 64 tokens on 4 ranks, most of them choosing expert 0, for 128 desired slots. Unbounded dispatch kept all 128 slots at rank imbalance 2.3125 and failed the contract. Capacity drop dispatched 80 of 128 and dropped 48. Capacity reroute dispatched all 128, rerouted 49 slots, held rank imbalance at 1.0000, passed, and was chosen. Auditing the clean records passed, and removing one combine record failed with the finding naming token 0, expert 0, and the missing combine kind.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval uses seed 42 with 10 scenarios per family. With one hot expert across 4 ranks and 16 experts, capacity drop dropped 0.3512 of slots while rerouting dropped none, at rank imbalance 1.0570 against 2.1750 unbounded. With routing concentrated on one rank, the cap dropped 0.3988 of slots and rerouting again dropped none. At tight capacity with a 0.75 factor, both capacity policies dropped about a quarter of slots, 0.2527 for drop and 0.2500 for reroute, so unbounded dispatch was the honest choice there rather than a cap pretending to be free. Seeded fault injection covered 16 fault kinds, including capacity exceeded, duplicate, missing, and unexpected dispatch and combine, silent and false drops, send and receive asymmetry, unknown token, expert, and rank, and wrong source and destination. Every injected fault failed in every scenario and named the expected kind each time, and clean records passed. I re-ran the eval, the example, and the full test suite before writing this note: the eval table matched, the 49 new tests passed, and the full suite ran 941 tests, all passing.</p>
+<table>
+<tr><th>Family</th><th>Ranks / experts</th><th>Dropped, cap</th><th>Dropped, reroute</th><th>Rank imbalance, unbounded</th><th>Rank imbalance, reroute</th></tr>
+<tr><td>Balanced</td><td>4 / 16</td><td>0.0066</td><td>0.0000</td><td>1.1000</td><td>1.0781</td></tr>
+<tr><td>Hot expert</td><td>4 / 16</td><td>0.3512</td><td>0.0000</td><td>2.1750</td><td>1.0570</td></tr>
+<tr><td>Hot rank</td><td>4 / 16</td><td>0.3988</td><td>0.0000</td><td>2.8453</td><td>1.2500</td></tr>
+<tr><td>Tight capacity, factor 0.75</td><td>4 / 16</td><td>0.2527</td><td>0.2500</td><td>1.0789</td><td>0.7500</td></tr>
+<tr><td>Wide</td><td>8 / 64</td><td>0.0221</td><td>0.0000</td><td>1.1328</td><td>1.0906</td></tr>
+<tr><td>Seeded fault injection, 16 kinds</td><td>10 scenarios each</td><td colspan="4">detected and named 16/16 kinds in every scenario, clean records passed</td></tr>
+</table>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This grades a declared snapshot of routes, not a live collective: no model computed anything, nothing ran on a GPU, and no network carried a byte, so the fractions describe the accounting rule on synthetic routes, not a real serving step. A route the caller never declared cannot be caught, and consistently wrong records that match a wrong declaration pass. Bytes are one declared figure per slot, with no link bandwidth, latency, topology, message coalescing, or overlap with compute, so remote fraction and byte totals are a traffic gate, not a step time prediction. Rerouting sends a token to an expert the router did not choose, and the plan counts those slots without claiming the substitute expert computes anything equivalent, so a zero dropped fraction under reroute is not a quality claim. One capacity serves every expert in one layer at a time, with no expert replication, redundant or shared experts, and no sequence parallel token sharding. What the contracts do settle is narrower and checkable: given these ranks, this placement, these routes, and this capacity factor, whether each policy drops, reroutes, and imbalances by the reported amounts, and whether the recorded dispatch, combine, and drop records agree with the plan and with each other, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="pipeline-parallel-microbatch-schedule-contracts-held-every-microbatch-agent-loop-runtime.html">pipeline parallel microbatch schedule contracts in agent-loop-runtime 0.26.0</a>, the previous release in this repo, <a href="kv-cache-tiered-offloading-contracts-served-from-cpu-agent-loop-runtime.html">KV cache tiered offloading contracts in agent-loop-runtime 0.25.0</a>, and <a href="moe-routing-capacity-contracts-hot-expert-agent-loop-runtime.html">mixture of experts routing and capacity contracts in agent-loop-runtime 0.23.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
