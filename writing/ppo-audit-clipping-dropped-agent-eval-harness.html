@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The clipping was dropped and the update still trained: PPO audit in agent-eval-harness 0.34.0</title>
+<meta name="description" content="agent-eval-harness 0.34.0 adds a PPO audit: recorded ratios, policy losses, GAE values, advantages, value losses, and approximate KL values are recomputed from the recorded steps under the declared recipe, the clipped surrogate at the declared clip epsilon, the GAE recursion at the declared gamma and lambda cut at terminal steps, batch advantage normalisation with the sample standard deviation when declared, value loss against the GAE return with pessimistic value clipping when declared, and the declared k1 or k3 approximate KL estimator. In the seeded example of 40 constructed steps in five trajectories of eight, clipping dropped from the surrogate reads unsound at 10 mismatches with largest error 0.5039, raw advantages under a normalised claim at 40 mismatches with largest error 1.0854, GAE bootstrapped through the terminal step at 40 mismatches with largest error 1.9800, gamma and lambda swapped at 35 mismatches with largest error 0.1333, value clipping dropped at 14 mismatches with largest error 1.1702, and k1 approximate KL under a k3 claim at 40 mismatches with largest error 0.4047. The seeded fault benchmark catches 193 of 193. 1,104 tests, 25 of them new. The steps are constructed, nothing ran a model, an environment, or a trainer, and the audit checks recorded steps, not the trainer, so old log probabilities that did not come from the behaviour policy pass if the arithmetic is consistent.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/ppo-audit-clipping-dropped-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The clipping was dropped and the update still trained: PPO audit in agent-eval-harness 0.34.0">
+<meta property="og:description" content="agent-eval-harness 0.34.0 adds a PPO audit: recorded ratios, policy losses, GAE values, advantages, value losses, and approximate KL values are recomputed from the recorded steps under the declared recipe, the clipped surrogate at the declared clip epsilon, the GAE recursion at the declared gamma and lambda cut at terminal steps, batch advantage normalisation with the sample standard deviation when declared, value loss against the GAE return with pessimistic value clipping when declared, and the declared k1 or k3 approximate KL estimator. In the seeded example of 40 constructed steps in five trajectories of eight, clipping dropped from the surrogate reads unsound at 10 mismatches with largest error 0.5039, raw advantages under a normalised claim at 40 mismatches with largest error 1.0854, GAE bootstrapped through the terminal step at 40 mismatches with largest error 1.9800, gamma and lambda swapped at 35 mismatches with largest error 0.1333, value clipping dropped at 14 mismatches with largest error 1.1702, and k1 approximate KL under a k3 claim at 40 mismatches with largest error 0.4047. The seeded fault benchmark catches 193 of 193. 1,104 tests, 25 of them new. The steps are constructed, nothing ran a model, an environment, or a trainer, and the audit checks recorded steps, not the trainer, so old log probabilities that did not come from the behaviour policy pass if the arithmetic is consistent.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/ppo-audit-clipping-dropped-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The clipping was dropped and the update still trained: PPO audit in agent-eval-harness 0.34.0">
+<meta name="twitter:description" content="agent-eval-harness 0.34.0 adds a PPO audit: recorded ratios, policy losses, GAE values, advantages, value losses, and approximate KL values are recomputed from the recorded steps under the declared recipe, the clipped surrogate at the declared clip epsilon, the GAE recursion at the declared gamma and lambda cut at terminal steps, batch advantage normalisation with the sample standard deviation when declared, value loss against the GAE return with pessimistic value clipping when declared, and the declared k1 or k3 approximate KL estimator. In the seeded example of 40 constructed steps in five trajectories of eight, clipping dropped from the surrogate reads unsound at 10 mismatches with largest error 0.5039, raw advantages under a normalised claim at 40 mismatches with largest error 1.0854, GAE bootstrapped through the terminal step at 40 mismatches with largest error 1.9800, gamma and lambda swapped at 35 mismatches with largest error 0.1333, value clipping dropped at 14 mismatches with largest error 1.1702, and k1 approximate KL under a k3 claim at 40 mismatches with largest error 0.4047. The seeded fault benchmark catches 193 of 193. 1,104 tests, 25 of them new. The steps are constructed, nothing ran a model, an environment, or a trainer, and the audit checks recorded steps, not the trainer, so old log probabilities that did not come from the behaviour policy pass if the arithmetic is consistent.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The clipping was dropped and the update still trained: PPO audit in agent-eval-harness 0.34.0", "description": "agent-eval-harness 0.34.0 adds a PPO audit: recorded ratios, policy losses, GAE values, advantages, value losses, and approximate KL values are recomputed from the recorded steps under the declared recipe, the clipped surrogate at the declared clip epsilon, the GAE recursion at the declared gamma and lambda cut at terminal steps, batch advantage normalisation with the sample standard deviation when declared, value loss against the GAE return with pessimistic value clipping when declared, and the declared k1 or k3 approximate KL estimator. In the seeded example of 40 constructed steps in five trajectories of eight, clipping dropped from the surrogate reads unsound at 10 mismatches with largest error 0.5039, raw advantages under a normalised claim at 40 mismatches with largest error 1.0854, GAE bootstrapped through the terminal step at 40 mismatches with largest error 1.9800, gamma and lambda swapped at 35 mismatches with largest error 0.1333, value clipping dropped at 14 mismatches with largest error 1.1702, and k1 approximate KL under a k3 claim at 40 mismatches with largest error 0.4047. The seeded fault benchmark catches 193 of 193. 1,104 tests, 25 of them new. The steps are constructed, nothing ran a model, an environment, or a trainer, and the audit checks recorded steps, not the trainer, so old log probabilities that did not come from the behaviour policy pass if the arithmetic is consistent.", "url": "https://prateekkumbar4546.github.io/writing/ppo-audit-clipping-dropped-agent-eval-harness.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["PPO", "post-training", "GAE", "clipped surrogate", "KL divergence", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The clipping was dropped and the update still trained: PPO audit in agent-eval-harness 0.34.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.34.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a post-training update that can keep training after its arithmetic stops matching the recipe the run declares.</p>
+<p>PPO updates a policy from a recorded batch of steps, and the declared recipe has five moving parts. The clipped surrogate caps how far the importance ratio between the new and old policy can move the loss, so dropping the clipping lets a few steps with large ratios dominate the update. The GAE recursion turns rewards and value estimates into advantages, and it must cut at terminal steps: bootstrapping through the end of an episode invents value from a state that never followed. Gamma and lambda look interchangeable in a config file and are not, since one discounts the return and the other trades bias against variance in the advantage estimate. Batch advantage normalisation rescales the signal the policy gradient sees, value clipping bounds how fast the value function can move, and the approximate KL estimator gates early stopping, with the first order and third order estimators reading different numbers off the same log probabilities. None of these bugs raises. The update still trains, on a signal nobody declared.</p>
+<p>Version 0.34.0 adds <code>PPOStep</code>, <code>audit_ppo</code>, <code>ppo_ratio</code>, <code>clipped_surrogate_loss</code>, <code>approx_kl</code>, <code>value_loss</code>, <code>gae_advantages</code>, <code>steps_needed_for_fault_tolerance</code>, and <code>ppo_markdown</code>. Each step carries a step id, a trajectory id, the step index inside its trajectory, the old and new log probabilities of the taken action, the advantage the update used, the reward, the old and new value estimates, and whether the episode ended, plus optionally a bootstrap value, entropy, and the recorded ratio, policy loss, GAE value, value loss, and approximate KL. The mechanism is recomputation under the declared recipe: the clipped surrogate at <code>clip_epsilon</code>, GAE at <code>gamma</code> and <code>gae_lambda</code> cut at terminal steps, batch normalisation with the sample standard deviation when <code>normalize_advantages</code> is declared, value loss against the GAE return with the pessimistic clip when <code>value_clip_epsilon</code> is declared, and the declared <code>k1</code> or <code>k3</code> approximate KL estimator. The audit reports ratio, policy loss, GAE, advantage, value loss, and approximate KL mismatches with the largest errors, bootstrap values disagreeing with the next step, trajectory index gaps, invalid values, steps outside the clip range, steps where clipping binds, clip fraction, and mean approximate KL, entropy, and losses, with the worst steps named.</p>
+<p>Verdicts follow the evidence. Thin evidence reads <code>unknown</code>: a clip range no step leaves, so the clipping arithmetic the claim rests on was never exercised, too few steps for a clean verdict, or no clip epsilon declared to recompute against. A proven fault reads <code>unsound</code> at any sample size; the floors only gate a clean verdict, so a small sample can convict but cannot acquit. A claimed bound on mean approximate KL is gated when claimed, because how far the policy moved from the behaviour policy is a recipe claim rather than an arithmetic one.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=src python3 examples/ppo_audit.py</code>, works seeded constructed steps, five trajectories of eight, at clip epsilon 0.2, gamma 0.99, and lambda 0.95. Nothing ran a model, an environment, or a trainer, so the numbers describe the audit on recorded steps, not a training run.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean recipe</td><td><code>sound</code>, 40 steps, clipping binds on 10, 0 policy loss mismatches, 0 GAE mismatches</td></tr>
+<tr><td>Clean batch normalised advantages</td><td><code>sound</code>, 40 steps, clipping binds on 5, 0 mismatches</td></tr>
+<tr><td>Raw advantages under a normalised claim</td><td><code>unsound</code>, 40 advantage mismatches with largest error 1.0854</td></tr>
+<tr><td>Clipping dropped from the surrogate</td><td><code>unsound</code>, 10 policy loss mismatches with largest error 0.5039</td></tr>
+<tr><td>Old and new log probability columns swapped</td><td><code>unsound</code>, 40 ratio mismatches with largest error 0.7144, 40 policy loss mismatches with largest error 1.1394</td></tr>
+<tr><td>GAE bootstrapped through the terminal step</td><td><code>unsound</code>, 40 GAE mismatches with largest error 1.9800</td></tr>
+<tr><td>Gamma and lambda swapped in GAE</td><td><code>unsound</code>, 35 GAE mismatches with largest error 0.1333</td></tr>
+<tr><td>Value clipping dropped from the value loss</td><td><code>unsound</code>, 14 value loss mismatches with largest error 1.1702</td></tr>
+<tr><td>k1 approximate KL recorded under a k3 claim</td><td><code>unsound</code>, 40 approximate KL mismatches with largest error 0.4047</td></tr>
+<tr><td>Mean approximate KL bound claimed at 0.001</td><td><code>unsound</code>, mean approximate KL 0.0145 exceeds the claimed bound 0.0010</td></tr>
+<tr><td>Clip range never exercised</td><td><code>unknown</code>, no recorded step leaves the clip range</td></tr>
+<tr><td>Eight steps only</td><td><code>unknown</code>, 8 steps, below the floor of 32 for a clean verdict</td></tr>
+<tr><td>No clip epsilon declared</td><td><code>unknown</code>, recorded policy losses cannot be recomputed against a stated trust region</td></tr>
+</table>
+<p>The dropped clipping is the case worth dwelling on. Clipping binds on 10 of the 40 steps in the clean recipe, and those are exactly the steps where the recorded loss disagrees once the clip is dropped, largest error 0.5039. A dashboard watching the policy loss curve would see a loss that still moves in the right direction, because the unclipped surrogate is a plausible loss; it is just not the trust region the run declares. The swapped columns case shows why recomputing the ratio itself matters: every ratio is wrong, largest error 0.7144, and the policy loss errors follow from it. The terminal bootstrap case is the largest error in the table at 1.9800, because value from beyond the end of the episode propagates backwards through the whole trajectory. The seeded fault benchmark grows by nine cases in this release, covering an unclipped surrogate under a clip claim, swapped old and new columns, GAE bootstrapped through the terminal step, gamma and lambda swapped, dropped value clipping, k1 KL under a k3 claim, thin and undeclared recipe claims, and a clean false positive guard, and reads 193 of 193 caught. The full suite at this release is 1,104 tests, 25 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The steps in the example are constructed, and the audit checks recorded steps, not the trainer, not the reward, and not the environment. Old log probabilities that did not come from the behaviour policy pass here as long as the arithmetic is consistent, and so do rewards shaped before recording, a time limit truncation that should have kept its bootstrap, and a trainer normalisation batch larger than the batch supplied to the audit. A reward model that is simply wrong passes. Nothing here ran a model, an environment, or a GPU, and one audited batch says nothing about whether the clip epsilon, gamma, or lambda was well chosen, whether the policy generalises, or whether PPO was the right call for the task. What the audit does settle is narrower and checkable: given these recorded steps and this declared recipe, the recorded ratios, losses, GAE values, advantages, and approximate KL values are the numbers that recipe produces, and any claimed bound on mean approximate KL holds, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="distillation-audit-temperature-square-dropped-agent-eval-harness.html">the knowledge distillation audit in agent-eval-harness 0.33.0</a>, the previous release in this repo, and <a href="dpo-preference-pair-audit-wrong-beta-agent-eval-harness.html">the DPO preference pair audit in agent-eval-harness 0.32.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
