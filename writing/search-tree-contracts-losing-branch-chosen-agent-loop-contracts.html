@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The search finished with the losing branch: search tree contracts in agent-loop-contracts 0.33.0</title>
+<meta name="description" content="agent-loop-contracts 0.33.0 adds search tree contracts for Monte Carlo tree search: UCB and PUCT selection scores recompute from visits, value sums, and priors, a stale selection based on an older simulation count is refused, a pending selection must be the branch the next simulation follows, simulation paths must follow parent links to a leaf or terminal node, and discounted backup must write the mean value instead of the best reward seen. Expansion refuses terminal parents, duplicate sibling actions, state hashes repeating an ancestor, and nodes past depth, branching, and node caps. Finish requires the declared minimum simulations and a visited root child set, the chosen child must win under the declared final rule with its margin recomputed, and an optional decisive finish must put the winner out of reach of the remaining budget. In the worked example the winning branch took 3 visits to 1 with mean 0.6667 and margin 2, and finishing with the loser was refused as chosen_not_winner. Seeded cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the fault benchmark detects 37 of 37 faulty scenarios with 0 false positives on 31 clean scenarios. 1,283 tests, 41 of them new. The contracts grade records, not states or the model behind them, rewards and priors can be wrong within their bounds, and virtual loss, progressive widening, and transposition tables are outside the declared selection variant.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/search-tree-contracts-losing-branch-chosen-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The search finished with the losing branch: search tree contracts in agent-loop-contracts 0.33.0">
+<meta property="og:description" content="agent-loop-contracts 0.33.0 adds search tree contracts for Monte Carlo tree search: UCB and PUCT selection scores recompute from visits, value sums, and priors, a stale selection based on an older simulation count is refused, a pending selection must be the branch the next simulation follows, simulation paths must follow parent links to a leaf or terminal node, and discounted backup must write the mean value instead of the best reward seen. Expansion refuses terminal parents, duplicate sibling actions, state hashes repeating an ancestor, and nodes past depth, branching, and node caps. Finish requires the declared minimum simulations and a visited root child set, the chosen child must win under the declared final rule with its margin recomputed, and an optional decisive finish must put the winner out of reach of the remaining budget. In the worked example the winning branch took 3 visits to 1 with mean 0.6667 and margin 2, and finishing with the loser was refused as chosen_not_winner. Seeded cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the fault benchmark detects 37 of 37 faulty scenarios with 0 false positives on 31 clean scenarios. 1,283 tests, 41 of them new. The contracts grade records, not states or the model behind them, rewards and priors can be wrong within their bounds, and virtual loss, progressive widening, and transposition tables are outside the declared selection variant.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/search-tree-contracts-losing-branch-chosen-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The search finished with the losing branch: search tree contracts in agent-loop-contracts 0.33.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.33.0 adds search tree contracts for Monte Carlo tree search: UCB and PUCT selection scores recompute from visits, value sums, and priors, a stale selection based on an older simulation count is refused, a pending selection must be the branch the next simulation follows, simulation paths must follow parent links to a leaf or terminal node, and discounted backup must write the mean value instead of the best reward seen. Expansion refuses terminal parents, duplicate sibling actions, state hashes repeating an ancestor, and nodes past depth, branching, and node caps. Finish requires the declared minimum simulations and a visited root child set, the chosen child must win under the declared final rule with its margin recomputed, and an optional decisive finish must put the winner out of reach of the remaining budget. In the worked example the winning branch took 3 visits to 1 with mean 0.6667 and margin 2, and finishing with the loser was refused as chosen_not_winner. Seeded cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the fault benchmark detects 37 of 37 faulty scenarios with 0 false positives on 31 clean scenarios. 1,283 tests, 41 of them new. The contracts grade records, not states or the model behind them, rewards and priors can be wrong within their bounds, and virtual loss, progressive widening, and transposition tables are outside the declared selection variant.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The search finished with the losing branch: search tree contracts in agent-loop-contracts 0.33.0", "description": "agent-loop-contracts 0.33.0 adds search tree contracts for Monte Carlo tree search: UCB and PUCT selection scores recompute from visits, value sums, and priors, a stale selection based on an older simulation count is refused, a pending selection must be the branch the next simulation follows, simulation paths must follow parent links to a leaf or terminal node, and discounted backup must write the mean value instead of the best reward seen. Expansion refuses terminal parents, duplicate sibling actions, state hashes repeating an ancestor, and nodes past depth, branching, and node caps. Finish requires the declared minimum simulations and a visited root child set, the chosen child must win under the declared final rule with its margin recomputed, and an optional decisive finish must put the winner out of reach of the remaining budget. In the worked example the winning branch took 3 visits to 1 with mean 0.6667 and margin 2, and finishing with the loser was refused as chosen_not_winner. Seeded cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the fault benchmark detects 37 of 37 faulty scenarios with 0 false positives on 31 clean scenarios. 1,283 tests, 41 of them new. The contracts grade records, not states or the model behind them, rewards and priors can be wrong within their bounds, and virtual loss, progressive widening, and transposition tables are outside the declared selection variant.", "url": "https://prateekkumbar4546.github.io/writing/search-tree-contracts-losing-branch-chosen-agent-loop-contracts.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["Monte Carlo tree search", "UCB", "PUCT", "search contracts", "backup", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The search finished with the losing branch: search tree contracts in agent-loop-contracts 0.33.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.33.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about tree search, where the branch a search finally picks is only as honest as the selection, simulation, and backup records behind it.</p>
+<p>Monte Carlo tree search spends a simulation budget by repeatedly selecting a branch, expanding a leaf, running a rollout or evaluation, and backing the reward up the path. Each step has a quiet failure mode. A selection score can be computed from stale visit counts, so the search explores a branch the current tree no longer ranks first. A selection can be recorded and then ignored, with the rollout following a different branch while the log claims the selected one. Backup can write the best reward ever seen instead of the mean, which makes a lucky branch look permanently good. A terminal node or a state already on the path can be expanded again, growing the tree in a circle. And at the end, the finished child can simply be the wrong one: the branch with fewer visits or the lower mean, chosen because a caller preferred it, while the record still reads like a completed search. None of these need a bad model. They are bookkeeping failures, and bookkeeping can be checked exactly.</p>
+<p>Version 0.33.0 adds search tree contracts. A <code>SearchPolicy</code> declares the gate: the exploration constant and simulation budget are required, because a search gate is meaningless without the rule that picks the next branch and the budget that bounds the search. Selection mode (UCB or PUCT), reward bounds, discount, depth, node, and branching caps, the final rule (most visits or highest mean), tie break, finish minimum, decisive finish, unvisited root child refusal, selection enforcement, rollout from an expanded node, ancestor state refusal, and claim tolerance are declared switches. Policies serialise with <code>to_dict</code> and <code>from_dict</code>, unknown fields are rejected, and the fingerprint is verified against contents. What the policy does not declare is not judged, except the arithmetic, which always recomputes.</p>
+<h2>Selection, simulation, and backup recompute</h2>
+<p><code>SearchLedger</code> is the live gate. <code>verify_open</code> records the root. <code>verify_expand</code> refuses a terminal parent, a duplicate action among siblings, a state hash repeating an ancestor, incomplete or over-one sibling priors, and any node past the depth, branching, or node caps. <code>verify_select</code> recomputes UCB or PUCT scores from visits, value sums, and priors, refuses a stale selection based on an older simulation count, and holds the selection pending until a simulation through that parent follows it, so a recorded selection cannot be quietly swapped for a different branch. Expanding while a selection is pending, or finishing with one outstanding, is refused by name.</p>
+<p><code>verify_simulation</code> holds the path to parent links and to the argmax child at every expanded node, stops at a leaf or terminal node, bounds the reward, and backs it up with the declared discount so claimed visits, value sums, and mean values recompute at every node on the path. That last part is where the best-reward bug dies: if backup wrote the maximum reward seen instead of the discounted mean, the claimed value sum and mean no longer match the recorded rewards, and the finding names the node. <code>verify_finish</code> requires the minimum simulations, every root child visited when that switch is declared, and the winner under the declared final rule with its margin recomputed. With decisive finish declared, the winner must also be out of reach of the remaining budget, so a search cannot call itself decisive while the runner-up could still catch up with the simulations left. The <code>audit_</code> variants run the same checks without mutating anything, pending selections included.</p>
+<p>Recorded runs grade through <code>check_search_tree</code> from <code>search_open</code>, <code>search_expand</code>, <code>search_select</code>, <code>search_simulation</code>, and <code>search_finish</code> records, nested under <code>args["search"]</code> or flat. Findings name the failure: <code>selection_not_argmax</code>, <code>stale_selection</code>, <code>pending_selection_not_followed</code>, <code>expand_terminal_node</code>, <code>ancestor_state_repeated</code>, <code>claimed_value_sum_mismatch</code>, <code>claimed_q_mismatch</code>, <code>chosen_not_winner</code>, <code>finish_not_decisive</code>, and others. <code>search_tree_contract</code> packages the grading as a trajectory contract, the CLI gains <code>search-tree trace.json --exploration-c X --max-simulations N</code> with selection, reward, shape, and finish options, and <code>ucb_score</code> and <code>puct_score</code> expose the score arithmetic directly.</p>
+<h2>The worked example and seeded cases</h2>
+<p>The example, <code>python3 examples/search_tree.py</code>, expands two branches under a root with priors 0.6 and 0.4 and searches under UCB selection with an exploration constant of 1.0. After one simulation each, a reward of 1.0 through the first branch and 0.0 through the second, selection picks the first branch with a recomputed score of 1.8326, and the next simulation follows that pending selection. Two more simulations through the winner leave it at 3 visits to 1, mean 0.6667. Finishing with the losing branch is refused as <code>chosen_not_winner</code>; finishing with the winner is accepted with visits 3, mean 0.6667, and margin 2 recomputed rather than trusted.</p>
+<p>The seeded search cases plant 33 breaks across selection, expansion, simulation, backup, and finish, and the contracts catch 33 of 33 with 0 false positives on 10 clean near misses, the records that sit close to a bound without crossing it. The seeded fault benchmark gains a <code>search-tree-loser-chosen</code> scenario and now detects 37 of 37 faulty scenarios with harm prevented in each, and 0 false positives on 31 clean scenarios. The full suite at this release is 1,283 tests, 41 of them new for search tree contracts.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The contracts grade records, not states or the model behind them: a reward inside the declared bounds can still be wrong, a prior can be invented, and a state hash only proves the record named the same string twice, so an ancestor repeat is caught only when the hash was recorded honestly. Virtual loss, progressive widening, and transposition tables do not match the declared selection variant and are not graded here. The argmax rule refuses schemes that deliberately sample a non-argmax child, so a search that explores by sampling needs a different declared rule, not a looser tolerance. The decisive finish bound is optimistic for the runner-up, since it assumes the remaining budget could all land in the runner-up favour, which makes decisive harder to claim, not easier. The seeded cases and fault benchmark are synthetic by construction; they show the rules behave as stated, not how often real searches pick the wrong branch. Finish means the recorded evidence met the declared gate, not that the chosen branch is right.</p>
+<p>Neighbouring notes cover <a href="lora-adapter-contracts-merged-adapter-served-twice-agent-loop-contracts.html">the LoRA adapter contracts in agent-loop-contracts 0.32.0</a>, the previous release in this repo, and <a href="beam-search-contracts-worse-beam-kept-agent-loop-contracts.html">the beam search contracts in agent-loop-contracts 0.29.0</a>, the other search gate in this line.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
