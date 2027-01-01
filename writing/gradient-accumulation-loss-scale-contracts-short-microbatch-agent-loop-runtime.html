@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The short microbatch carried thirteen times the weight: gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0</title>
+<meta name="description" content="agent-loop-runtime 0.28.0 adds gradient accumulation and loss scale contracts: dividing every microbatch gradient by the accumulation step count gives a token in a short microbatch more weight than a token in a long one, a fixed nominal token divisor lets total weight and the effective learning rate drift when actual tokens fall short, and the dynamic loss scale state machine can apply a step on overflow or skip a clean step without cause. Four weighting policies replay the same declared group, and contracts bound token weight distortion, loss bias, total weight deviation, and skipped fraction. In the seeded eval, variable packed lengths pushed equal microbatch distortion to 13.6000 with mean loss bias 0.9393 while token weighting held distortion at 1.0000, a short final microbatch gave distortion 8.0000 under equal weighting, actual tokens far below nominal dropped the nominal policy total weight to 0.3609, and an overflow burst skipped 0.2000 of steps and drove the final scale to 8.0 from 1024. Seeded fault injection caught 12 of 12 fault kinds in every scenario and named the expected kind each time, with clean records passing. 978 tests, 37 of them new. The records are declared microbatch summaries, nothing ran a model, tensors, or a GPU, and token weighting is the right target only for a token mean objective.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/gradient-accumulation-loss-scale-contracts-short-microbatch-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The short microbatch carried thirteen times the weight: gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0">
+<meta property="og:description" content="agent-loop-runtime 0.28.0 adds gradient accumulation and loss scale contracts: dividing every microbatch gradient by the accumulation step count gives a token in a short microbatch more weight than a token in a long one, a fixed nominal token divisor lets total weight and the effective learning rate drift when actual tokens fall short, and the dynamic loss scale state machine can apply a step on overflow or skip a clean step without cause. Four weighting policies replay the same declared group, and contracts bound token weight distortion, loss bias, total weight deviation, and skipped fraction. In the seeded eval, variable packed lengths pushed equal microbatch distortion to 13.6000 with mean loss bias 0.9393 while token weighting held distortion at 1.0000, a short final microbatch gave distortion 8.0000 under equal weighting, actual tokens far below nominal dropped the nominal policy total weight to 0.3609, and an overflow burst skipped 0.2000 of steps and drove the final scale to 8.0 from 1024. Seeded fault injection caught 12 of 12 fault kinds in every scenario and named the expected kind each time, with clean records passing. 978 tests, 37 of them new. The records are declared microbatch summaries, nothing ran a model, tensors, or a GPU, and token weighting is the right target only for a token mean objective.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/gradient-accumulation-loss-scale-contracts-short-microbatch-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The short microbatch carried thirteen times the weight: gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.28.0 adds gradient accumulation and loss scale contracts: dividing every microbatch gradient by the accumulation step count gives a token in a short microbatch more weight than a token in a long one, a fixed nominal token divisor lets total weight and the effective learning rate drift when actual tokens fall short, and the dynamic loss scale state machine can apply a step on overflow or skip a clean step without cause. Four weighting policies replay the same declared group, and contracts bound token weight distortion, loss bias, total weight deviation, and skipped fraction. In the seeded eval, variable packed lengths pushed equal microbatch distortion to 13.6000 with mean loss bias 0.9393 while token weighting held distortion at 1.0000, a short final microbatch gave distortion 8.0000 under equal weighting, actual tokens far below nominal dropped the nominal policy total weight to 0.3609, and an overflow burst skipped 0.2000 of steps and drove the final scale to 8.0 from 1024. Seeded fault injection caught 12 of 12 fault kinds in every scenario and named the expected kind each time, with clean records passing. 978 tests, 37 of them new. The records are declared microbatch summaries, nothing ran a model, tensors, or a GPU, and token weighting is the right target only for a token mean objective.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The short microbatch carried thirteen times the weight: gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0", "description": "agent-loop-runtime 0.28.0 adds gradient accumulation and loss scale contracts: dividing every microbatch gradient by the accumulation step count gives a token in a short microbatch more weight than a token in a long one, a fixed nominal token divisor lets total weight and the effective learning rate drift when actual tokens fall short, and the dynamic loss scale state machine can apply a step on overflow or skip a clean step without cause. Four weighting policies replay the same declared group, and contracts bound token weight distortion, loss bias, total weight deviation, and skipped fraction. In the seeded eval, variable packed lengths pushed equal microbatch distortion to 13.6000 with mean loss bias 0.9393 while token weighting held distortion at 1.0000, a short final microbatch gave distortion 8.0000 under equal weighting, actual tokens far below nominal dropped the nominal policy total weight to 0.3609, and an overflow burst skipped 0.2000 of steps and drove the final scale to 8.0 from 1024. Seeded fault injection caught 12 of 12 fault kinds in every scenario and named the expected kind each time, with clean records passing. 978 tests, 37 of them new. The records are declared microbatch summaries, nothing ran a model, tensors, or a GPU, and token weighting is the right target only for a token mean objective.", "url": "https://prateekkumbar4546.github.io/writing/gradient-accumulation-loss-scale-contracts-short-microbatch-agent-loop-runtime.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["gradient accumulation", "loss scale", "training", "fine-tuning", "post-training", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The short microbatch carried thirteen times the weight: gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.28.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a training step whose weighting can be wrong by an order of magnitude while the loss still falls.</p>
+<p>Gradient accumulation splits one optimizer step into microbatches, and each microbatch loss is usually a mean over its supervised tokens. Dividing every microbatch gradient by the accumulation step count feels like the obvious normalisation, and it is only correct when every microbatch carries the same number of tokens. When packed sequence lengths vary, a token in a short microbatch gets far more weight than a token in a long one, so the objective the optimizer actually follows is not the token mean objective the run claims. A fixed nominal token divisor has the opposite failure: when actual tokens fall short of nominal, total weight drops below one and the effective learning rate drifts with it, silently, batch after batch. The dynamic loss scale state machine adds quiet failures of its own. A step can be applied on overflow, when the gradients it used were already known to be bad. A clean step can be skipped without cause. The scale can ignore the declared growth and backoff rules, so the recorded scale history and the rules the run claims to follow part ways. None of these raises an error. Training continues, and the step that was taken is not the step that was declared.</p>
+<p>Version 0.28.0 adds <code>Microbatch</code>, <code>LossScalerConfig</code>, <code>DeclaredStep</code>, <code>GradAccumRequest</code>, <code>GradAccumPlanner</code>, <code>GradAccumPlan</code>, <code>GradAccumContract</code>, <code>GradAccumReport</code>, <code>GradAccumPolicyChoice</code>, <code>ScalerStep</code>, <code>simulate_scaler</code>, <code>GradStepRecord</code>, <code>GradFinding</code>, <code>GradAccumAudit</code>, and <code>audit_grad_steps</code> in <code>grad_accum.py</code>, pure Python accounting and audit with no model, tensors, or GPU. Callers declare one accumulation group as microbatches with supervised token counts, sample counts, and mean loss per token, a nominal token count, a scaler config, and the overflow flag of each declared step. Four weighting policies replay the same group: equal microbatch, token weighted, sample weighted, and nominal token. Plans report weights, total weight and its deviation from one, token weight distortion, weighted loss against the token weighted loss, a gradient norm upper bound when norms are declared, and the scaler outcome over the declared overflow flags. Contracts bound distortion, loss bias, total weight deviation, and skipped fraction, name every broken bound, reject an empty contract, and policy choice picks the passing policy with the lowest distortion, returning none when nothing passes.</p>
+<p>The audit grades recorded optimizer steps against the declared steps and the scaler rules: one record per declared step, declared microbatch count, token total, and overflow flag, no step applied on overflow, no clean step skipped, scale before and after matching the state machine and its bounds, and total weight matching the stated policy, with thin evidence reading unknown rather than passing by default.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval, <code>PYTHONPATH=. python3 eval/run_grad_accum_eval.py</code>, runs seed 42 with 10 scenarios per family. Nothing ran a model, so the numbers describe the contracts on constructed records, not a training run.</p>
+<table>
+<tr><th>Family</th><th>Distortion, equal</th><th>Distortion, token</th><th>Loss bias, equal</th><th>Total weight, nominal</th><th>Skipped</th><th>Final scale</th></tr>
+<tr><td>uniform</td><td>1.0000</td><td>1.0000</td><td>0.0000</td><td>1.0000</td><td>0.0250</td><td>4096.0</td></tr>
+<tr><td>variable_length</td><td>13.6000</td><td>1.0000</td><td>0.9393</td><td>0.7641</td><td>0.0250</td><td>4096.0</td></tr>
+<tr><td>short_tail</td><td>8.0000</td><td>1.0000</td><td>0.3765</td><td>0.8906</td><td>0.0250</td><td>4096.0</td></tr>
+<tr><td>nominal_mismatch</td><td>1.9333</td><td>1.0000</td><td>0.1035</td><td>0.3609</td><td>0.0250</td><td>4096.0</td></tr>
+<tr><td>overflow_burst</td><td>2.9000</td><td>1.0000</td><td>0.1006</td><td>0.9437</td><td>0.2000</td><td>8.0</td></tr>
+</table>
+<p>The variable length family is the case worth dwelling on. Equal microbatch weighting produced token weight distortion of 13.6000, meaning the most weighted token carried over thirteen times the weight of the least weighted one, with mean loss bias 0.9393 against the token weighted loss. Token weighting on the same records held distortion at exactly 1.0000. A short final microbatch, the ordinary tail of a dataset that does not divide evenly, still gave distortion 8.0000 under equal weighting. The nominal token policy failed differently: when actual tokens fell far below nominal, total weight dropped to 0.3609, so the step was taken at roughly a third of its declared size. The overflow burst skipped 0.2000 of steps and drove the final scale to 8.0 from 1024 under the declared backoff rules. Seeded fault injection failed every injected fault in every scenario and named the expected kind each time, across 12 fault kinds covering steps applied on overflow, clean steps skipped, missing, duplicate, and unknown steps, overflow mismatch, scale bounds, wrong scale before and after, and wrong microbatch count, token total, and weight total, with clean records passing. The full suite at this release is 978 tests, 37 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The inputs are declared microbatch summaries rather than real gradients, so a record can be internally consistent while the gradients it summarises were wrong. Token weighting is the right target only for a token mean objective; a run that deliberately weights samples or sequences equally should declare that objective, and these contracts would grade it against the wrong target if it does not. Growth and backoff are checked over declared overflow flags with no clipping, unscaling order, or optimizer state, so the audit can confirm the scale history followed the rules without confirming the unscaled gradients were finite. There is no data parallel gradient averaging across ranks, so a rank that contributed the wrong number of tokens is invisible here. Nothing ran a model, tensors, or a GPU, and the seeded families are synthetic by construction: they show the arithmetic and the state machine behave as stated, not how often real training runs accumulate with the wrong divisor. What the contracts do settle is narrower and checkable: given these declared microbatches and this stated policy, every token carried the weight the policy claims, total weight stayed where it was declared, no overflow step was applied, no clean step was skipped, and the scale history matches the declared growth and backoff rules, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="expert-parallel-all-to-all-contracts-never-combined-agent-loop-runtime.html">the expert parallel all to all routing contracts in agent-loop-runtime 0.27.0</a>, the previous release in this repo, and <a href="lora-adapter-contracts-merged-adapter-served-twice-agent-loop-contracts.html">the LoRA adapter contracts in agent-loop-contracts 0.32.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
