@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The early ranks forwarded shards they could not attend: context parallel ring attention contracts in agent-loop-runtime 0.31.0</title>
+<meta name="description" content="agent-loop-runtime 0.31.0 adds context parallel ring attention contracts that replay three sequence cuts, contiguous, zigzag, and striped, on one declared shape and recompute attended pairs, causal imbalance, fully masked ring steps, exposed communication, and peak bytes per rank. At seed 42 with 10 scenarios per family, a 128k causal sequence on eight ranks chose zigzag every time: imbalance 1.000 and a 0.0864 second step, against contiguous imbalance 1.875, 28 masked steps, and 0.1313 seconds. A non causal encoder shape chose contiguous every time, and fault injection detected 160 of 160 trials. 1,096 tests, 47 new. Limits: declared shapes and rates, no kernel or cluster, one ring link per rank, no backward ring traffic, packed sequences, or allocator modelling.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/context-parallel-ring-attention-contracts-masked-steps-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The early ranks forwarded shards they could not attend: context parallel ring attention contracts in agent-loop-runtime 0.31.0">
+<meta property="og:description" content="agent-loop-runtime 0.31.0 adds context parallel ring attention contracts that replay three sequence cuts, contiguous, zigzag, and striped, on one declared shape and recompute attended pairs, causal imbalance, fully masked ring steps, exposed communication, and peak bytes per rank. At seed 42 with 10 scenarios per family, a 128k causal sequence on eight ranks chose zigzag every time: imbalance 1.000 and a 0.0864 second step, against contiguous imbalance 1.875, 28 masked steps, and 0.1313 seconds. A non causal encoder shape chose contiguous every time, and fault injection detected 160 of 160 trials. 1,096 tests, 47 new. Limits: declared shapes and rates, no kernel or cluster, one ring link per rank, no backward ring traffic, packed sequences, or allocator modelling.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/context-parallel-ring-attention-contracts-masked-steps-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The early ranks forwarded shards they could not attend: context parallel ring attention contracts in agent-loop-runtime 0.31.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.31.0 adds context parallel ring attention contracts that replay three sequence cuts, contiguous, zigzag, and striped, on one declared shape and recompute attended pairs, causal imbalance, fully masked ring steps, exposed communication, and peak bytes per rank. At seed 42 with 10 scenarios per family, a 128k causal sequence on eight ranks chose zigzag every time: imbalance 1.000 and a 0.0864 second step, against contiguous imbalance 1.875, 28 masked steps, and 0.1313 seconds. A non causal encoder shape chose contiguous every time, and fault injection detected 160 of 160 trials. 1,096 tests, 47 new. Limits: declared shapes and rates, no kernel or cluster, one ring link per rank, no backward ring traffic, packed sequences, or allocator modelling.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The early ranks forwarded shards they could not attend: context parallel ring attention contracts in agent-loop-runtime 0.31.0", "description": "agent-loop-runtime 0.31.0 adds context parallel ring attention contracts that replay three sequence cuts, contiguous, zigzag, and striped, on one declared shape and recompute attended pairs, causal imbalance, fully masked ring steps, exposed communication, and peak bytes per rank. At seed 42 with 10 scenarios per family, a 128k causal sequence on eight ranks chose zigzag every time: imbalance 1.000 and a 0.0864 second step, against contiguous imbalance 1.875, 28 masked steps, and 0.1313 seconds. A non causal encoder shape chose contiguous every time, and fault injection detected 160 of 160 trials. 1,096 tests, 47 new. Limits: declared shapes and rates, no kernel or cluster, one ring link per rank, no backward ring traffic, packed sequences, or allocator modelling.", "url": "https://prateekkumbar4546.github.io/writing/context-parallel-ring-attention-contracts-masked-steps-agent-loop-runtime.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["context parallelism", "ring attention", "causal load balance", "zigzag sharding", "online softmax", "long context training"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The early ranks forwarded shards they could not attend: context parallel ring attention contracts in agent-loop-runtime 0.31.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.31.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a long context training claim that looks fine in a config file and falls apart in the pair counts: how the sequence was cut across ranks.</p>
+<p>Context parallelism shards a long sequence across ranks. Each rank owns the queries for its shard and the key and value rows for the same positions, then key and value shards circulate around a ring. At each step a rank attends its queries against the shard it currently holds, forwards that shard to the next rank while it computes, and merges the per step partial results at the end. The cut decides whether that works. Under a causal mask, a query only attends keys at or before its own position, so a contiguous cut hands the last rank almost every attended pair and the first rank almost none. The step ends when the busiest rank ends, and the rest idle at the barrier. Worse, early ranks spend ring steps holding shards whose keys all sit after their queries. Those steps are fully masked: no compute at all, yet the shard still has to be forwarded, so there is nothing to hide the transfer behind. A run report that names a context parallel degree and a step time, without naming the cut, hides both costs.</p>
+<p>Version 0.31.0 makes the cut checkable on declared records. Callers state sequence length, context parallel degree, layers, key and value heads, head dimension, element size, whether attention is causal, a compute rate in attended pairs per second, link bandwidth and per exchange latency, saved activation bytes per token per layer, and a per range overhead that prices range fragmentation. Three cuts replay the same request. Contiguous gives one range per rank in order. Zigzag cuts the sequence into twice as many chunks as ranks and pairs an early chunk with a late chunk on every rank, which balances causal pairs by construction. Striped, or block cyclic, also balances pairs, but each rank owns many disjoint ranges, and every extra range is launches, gathers, and position bookkeeping that a pair count alone does not price. Each plan recomputes ranges per rank, attended pairs per rank and per ring step from the ranges themselves, causal imbalance as busiest rank pairs over mean rank pairs, utilisation, fully masked steps and the bytes forwarded during them, sent bytes, a schedule where forwarding overlaps the step holding the shard, step time at the barrier, exposed communication that compute could not cover, barrier idle time, and peak bytes split into resident key and value rows, a double buffered ring buffer, and saved activations. Contracts bound imbalance, utilisation, masked steps, step time, sent bytes, and peak bytes, name every broken bound rather than the first, and refuse an empty contract. Policy choice picks the passing cut with the lowest step time, so a cut that fails a bound cannot win on speed.</p>
+<p>The merge gets the same treatment. Each ring step produces a partial softmax: a running maximum logit, a sum of exponentials relative to that maximum, and a weighted value sum relative to the same maximum. Merging steps by averaging their outputs, or by adding sums taken against different maxima, gives a wrong answer that still looks like an attention output. The merge here rescales every partial to the global maximum first and refuses partials that cannot have come from a softmax step. An audit then grades recorded ring steps and merges from a real or simulated run: one record per rank and step, ring order shard identity, claimed pairs and sent bytes recomputed from the cut, zero pairs on fully masked steps, the first query position matching where the cut starts that rank, and merges matching the rescaling rule. Thin evidence reads unknown with the missing evidence named, never a pass.</p>
+<h2>The seeded eval</h2>
+<p>The eval runs at seed 42 with 10 scenarios per family across five families. Nothing ran a model, a kernel, or a cluster, so these numbers describe the accounting on declared shapes and rates, not a training run. I re-ran the eval and the full test suite for this note and the numbers below are that re-run.</p>
+<table>
+<tr><th>Family</th><th>Chosen cut</th><th>Imbalance, contiguous / zigzag / striped</th><th>Masked steps, contiguous</th><th>Step, chosen vs contiguous</th><th>Exposed communication</th></tr>
+<tr><td>Long causal, 128k on 8 ranks</td><td>zigzag, 10 of 10</td><td>1.875 / 1.000 / 1.050</td><td>28</td><td>0.0864s vs 0.1313s</td><td>0.0176s</td></tr>
+<tr><td>Short causal</td><td>zigzag, 10 of 10</td><td>1.750 / 1.000 / 1.136</td><td>6</td><td>0.0092s vs 0.0096s</td><td>0.0070s</td></tr>
+<tr><td>Uneven sequence</td><td>zigzag, 10 of 10</td><td>1.875 / 1.000 / 1.058</td><td>28</td><td>0.0637s vs 0.0779s</td><td>0.0239s</td></tr>
+<tr><td>Non causal encoder</td><td>contiguous, 10 of 10</td><td>1.000 / 1.000 / 1.059</td><td>0</td><td>0.0207s vs 0.0207s</td><td>0.0124s</td></tr>
+<tr><td>Slow link</td><td>zigzag, 10 of 10</td><td>1.875 / 1.000 / 1.048</td><td>28</td><td>0.6046s vs 0.6132s</td><td>0.5352s</td></tr>
+</table>
+<p>Three readings matter. First, the contiguous imbalance of 1.875 at 128k on eight ranks is not noise: the busiest rank carries close to twice the mean pair count, and its 28 fully masked steps are forwards with no compute to overlap, which is why its step runs about half again as long as the zigzag step on the same declared rates. Second, the non causal family is the control. Without a causal mask every cut balances, contiguous wins on range count, and the planner says so instead of always picking the fashionable cut. Third, the slow link family shows where the cut stops helping: zigzag still wins, but exposed communication is 0.5352 seconds of a 0.6046 second step, so the link, not the balance, sets the step time. The worked example tells the same story on one shape: contiguous fails the contract at imbalance 1.875 with 28 masked steps, zigzag passes at 1.000 with none, striped passes at 1.055 once its extra ranges are priced, and peak bytes are 4.43 GB under every cut, because the cut moves work, not resident rows. In that example the audit also catches a rank whose first query position restarted at zero instead of the 49152 the cut assigns it, a position offset reset that would silently attend the wrong positions. Fault injection across clean records and 15 named fault kinds detected 160 of 160 trials. The full suite at this release is 1,096 tests, 47 of them new for this contract.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Shapes and rates are declared by the caller, so a plan that passes can still describe a run whose compute rate or link bandwidth was optimistic, and nothing here runs an attention kernel or a cluster. Each rank has one ring link with no topology, so hierarchical rings, intra node versus inter node bandwidth, and contention with other collectives are outside the model. Backward ring traffic is not modelled, and neither are packed sequences, padding, or allocator behaviour, so peak bytes are an accounting bound, not a memory profiler reading. What the contract does settle is narrower and checkable: given this shape, this cut, and these rates, the pair counts, imbalance, masked steps, exposed communication, and partial merge either recompute or the verdict names where they do not, and missing evidence reads unknown rather than clean.</p>
+<p>Neighbouring notes cover <a href="fsdp-sharding-contracts-gather-late-agent-loop-runtime.html">the fully sharded data parallel contracts in agent-loop-runtime 0.30.0</a>, the previous release in this repo, <a href="tensor-parallel-kv-shard-contracts-four-heads-eight-ranks-agent-loop-runtime.html">the tensor parallel key value shard contracts</a>, and <a href="expert-parallel-all-to-all-contracts-never-combined-agent-loop-runtime.html">the expert parallel all to all routing contracts</a>, which cover the other ways this runtime splits work across ranks.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
