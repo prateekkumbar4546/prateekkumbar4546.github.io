@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The GPipe flush was labelled 1F1B and the bubble was stated at zero: pipeline parallel schedule contracts in holds 0.29.0</title>
+<meta name="description" content="holds 0.29.0 adds pipeline parallel schedule contracts that rebuild a GPipe or 1F1B trace from stated geometry: stage and microbatch counts, communication time, forward and backward times per stage, and activation bytes. In the example geometry of 4 stages and 8 microbatches, GPipe makespan is 62.0 with bubble fraction 45.2 percent and summed stage peak activations 48 MiB, while 1F1B makespan is 56.0 with bubble fraction 39.3 percent and summed peak 15 MiB, warmup forwards 4, 3, 2, 1 by stage. A GPipe flush naming 1F1B fails naming the stage, as do a backward starting before its gradient arrives and an optimizer step before the last backward finishes. 750 tests, 48 new. Limits: two stated policies only, no interleaved or zero bubble schedules, earliest start deterministic model, synthetic times, no real model or GPU.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/pipeline-parallel-schedule-contracts-gpipe-flush-labelled-1f1b-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The GPipe flush was labelled 1F1B and the bubble was stated at zero: pipeline parallel schedule contracts in holds 0.29.0">
+<meta property="og:description" content="holds 0.29.0 adds pipeline parallel schedule contracts that rebuild a GPipe or 1F1B trace from stated geometry: stage and microbatch counts, communication time, forward and backward times per stage, and activation bytes. In the example geometry of 4 stages and 8 microbatches, GPipe makespan is 62.0 with bubble fraction 45.2 percent and summed stage peak activations 48 MiB, while 1F1B makespan is 56.0 with bubble fraction 39.3 percent and summed peak 15 MiB, warmup forwards 4, 3, 2, 1 by stage. A GPipe flush naming 1F1B fails naming the stage, as do a backward starting before its gradient arrives and an optimizer step before the last backward finishes. 750 tests, 48 new. Limits: two stated policies only, no interleaved or zero bubble schedules, earliest start deterministic model, synthetic times, no real model or GPU.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/pipeline-parallel-schedule-contracts-gpipe-flush-labelled-1f1b-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The GPipe flush was labelled 1F1B and the bubble was stated at zero: pipeline parallel schedule contracts in holds 0.29.0">
+<meta name="twitter:description" content="holds 0.29.0 adds pipeline parallel schedule contracts that rebuild a GPipe or 1F1B trace from stated geometry: stage and microbatch counts, communication time, forward and backward times per stage, and activation bytes. In the example geometry of 4 stages and 8 microbatches, GPipe makespan is 62.0 with bubble fraction 45.2 percent and summed stage peak activations 48 MiB, while 1F1B makespan is 56.0 with bubble fraction 39.3 percent and summed peak 15 MiB, warmup forwards 4, 3, 2, 1 by stage. A GPipe flush naming 1F1B fails naming the stage, as do a backward starting before its gradient arrives and an optimizer step before the last backward finishes. 750 tests, 48 new. Limits: two stated policies only, no interleaved or zero bubble schedules, earliest start deterministic model, synthetic times, no real model or GPU.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The GPipe flush was labelled 1F1B and the bubble was stated at zero: pipeline parallel schedule contracts in holds 0.29.0", "description": "holds 0.29.0 adds pipeline parallel schedule contracts that rebuild a GPipe or 1F1B trace from stated geometry: stage and microbatch counts, communication time, forward and backward times per stage, and activation bytes. In the example geometry of 4 stages and 8 microbatches, GPipe makespan is 62.0 with bubble fraction 45.2 percent and summed stage peak activations 48 MiB, while 1F1B makespan is 56.0 with bubble fraction 39.3 percent and summed peak 15 MiB, warmup forwards 4, 3, 2, 1 by stage. A GPipe flush naming 1F1B fails naming the stage, as do a backward starting before its gradient arrives and an optimizer step before the last backward finishes. 750 tests, 48 new. Limits: two stated policies only, no interleaved or zero bubble schedules, earliest start deterministic model, synthetic times, no real model or GPU.", "url": "https://prateekkumbar4546.github.io/writing/pipeline-parallel-schedule-contracts-gpipe-flush-labelled-1f1b-holds.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["pipeline parallelism", "GPipe", "1F1B", "pipeline bubble", "activation memory", "training schedules"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The GPipe flush was labelled 1F1B and the bubble was stated at zero: pipeline parallel schedule contracts in holds 0.29.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.29.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a training schedule claim that is easy to state and hard to check from a log line: which pipeline policy actually ran, and what its bubble and activation peak really were.</p>
+<p>Pipeline parallelism splits a model across stages and streams microbatches through them. The schedule decides two costs at once. GPipe runs every forward on a stage before any backward, which is simple and keeps every microbatch activation alive until the flush, so peak in flight microbatches equals the microbatch count on every stage. 1F1B warms up with a few forwards, then alternates one backward and one forward, then cools down, so fewer activations are held and the idle bubble at the start and end of the step shrinks. A run summary that names the wrong policy, states the bubble at zero, or understates the activation peak is not a rounding issue. It changes the memory plan and the step time expectation for the next run, and nothing in a makespan number alone tells you which policy produced it.</p>
+<p>Version 0.29.0 makes the trace itself checkable. Callers state model and tokenizer revisions, the schedule name, stage and microbatch counts, communication time between neighbouring stages, forward and backward time per stage, and activation bytes per microbatch per stage. The contract rebuilds the expected trace from that geometry. Each stage must follow the stated phase order: GPipe running every forward before any backward, and 1F1B warming up with the forwards from that stage to the end of the pipeline, capped at the microbatch count, then alternating, then cooling down with the remaining backwards. Every event must start at the earliest time its stage order and dependencies allow, a forward needing the previous stage forward for the same microbatch plus communication, and a backward needing its own forward and the next stage backward plus communication, and run for the stated stage time. Makespan, idle time and utilization per stage, bubble fraction, peak in flight microbatches, peak activation bytes, warmup and cooldown counts, gradient scale, and optimizer step time must recompute from the geometry, and the peak held activations must stay inside the bound the named policy promises. Every violation found is named, not just the first. Thin evidence, such as a missing revision, schedule, stage count, stage times, events, or summaries, returns unknown with the missing evidence named, never a pass. Malformed records, such as a duplicated or out of range event, a phase that is neither forward nor backward, or an event ending at or before it starts, fail.</p>
+<h2>The example geometry</h2>
+<p>The example geometry is 4 stages and 8 microbatches, communication time 0.5, forward times 3, 2, 2, 1 and backward times 2, 2, 3, 2 per stage, activation bytes 1, 2, 2, 1 MiB per microbatch per stage. Nothing ran a model or a GPU, so these numbers describe the schedule accounting on declared times, not a training run. Both traces have 64 events and both verify clean under their own stated policy.</p>
+<table>
+<tr><th>Schedule</th><th>Makespan</th><th>Bubble fraction</th><th>Peak in flight by stage</th><th>Summed stage peak activations</th></tr>
+<tr><td>GPipe</td><td>62.0</td><td>45.2 percent</td><td>8, 8, 8, 8</td><td>48 MiB</td></tr>
+<tr><td>1F1B</td><td>56.0</td><td>39.3 percent</td><td>4, 3, 2, 1</td><td>15 MiB</td></tr>
+</table>
+<p>The same geometry under 1F1B finishes 6 time units sooner and holds less than a third of the summed peak activations, because warmup forwards by stage are 4, 3, 2, 1 instead of 8 everywhere, and cooldown backwards match. Stage utilizations under 1F1B are 71.4, 57.1, 71.4, and 42.9 percent, against 64.5, 51.6, 64.5, and 38.7 percent under GPipe. That gap is the whole reason the policy name matters in a report: if a GPipe flush is labelled 1F1B, the contract fails naming the stage, because the phase order on that stage is not the order 1F1B promises. The same rebuild catches a backward starting before its gradient arrives, overlapping events on one stage, a delayed event, a bubble stated at zero, a memory peak stated below the activations really held, and an optimizer step before the last backward finishes, each beside the recomputed numbers. Gradient scale in this geometry is 0.125, one over the 8 microbatches, and the optimizer step time recomputes to the makespan in both schedules. The full suite at this release is 750 tests, 48 of them new for this contract, with 4 optional SMT tests skipped.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Two stated policies only: interleaved or virtual pipeline schedules and zero bubble schedules are different policies and need a different contract, and hardware jitter beyond the stated tolerance is not modelled. Event starts follow an earliest start deterministic model on declared stage times, so a real trace with clock skew, stragglers, or communication contention can fail here for reasons that are not schedule bugs, and a trace that passes can still come from a run whose math was wrong. Whether the stated stage times are the times the hardware really took, and whether the activations held are the tensors the forward pass really produced, are outside what a trace contract can settle. What it does settle is narrower and checkable: given this geometry and this policy name, the phase order, dependency timing, bubble, and activation peak either recompute or the verdict names where they do not, and missing evidence reads unknown rather than clean.</p>
+<p>Neighbouring notes cover <a href="moe-routing-contracts-gate-weights-not-renormalized-holds.html">the mixture of experts routing contracts in holds 0.28.0</a>, the previous release in this repo, <a href="prefix-cache-contracts-shared-prefix-stored-twice-holds.html">the prefix cache contracts in holds 0.27.0</a>, and <a href="pipeline-parallel-microbatch-schedule-contracts-held-every-microbatch-agent-loop-runtime.html">the pipeline parallel microbatch schedule contracts in agent-loop-runtime</a>, which cover the runtime side of the same schedule family.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
