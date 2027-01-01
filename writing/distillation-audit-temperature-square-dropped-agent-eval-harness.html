@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The temperature square was dropped and the loss still fell: knowledge distillation audit in agent-eval-harness 0.33.0</title>
+<meta name="description" content="agent-eval-harness 0.33.0 adds a knowledge distillation audit: recorded losses and KL values are recomputed from the recorded teacher and student log probabilities under the declared recipe, tempering both distributions over the recorded support at the declared temperature, taking the divergence in the declared forward or reverse direction, scaling by the square of the temperature, weighting by alpha, and adding the hard label term weighted by one minus alpha. In the seeded example of 40 constructed positions, losses recorded without the temperature square read unsound at 40 mismatches with largest error 0.4185, untempered losses under a temperature two claim at 40 mismatches with largest error 0.1790, reverse KL under a forward claim at 40 mismatches with largest error 0.0557, a dropped hard label term at 40 mismatches with largest error 0.0777, and a top-k support carrying half the teacher mass against a claimed 0.9 bound read unsound at 0.5000. The seeded fault benchmark catches 184 of 184. 1,079 tests, 28 of them new. The positions are constructed, nothing ran a model or a trainer, and the audit checks recorded positions, not the teacher, so teacher mass outside the recorded support passes unless a support mass bound is claimed and missed.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/distillation-audit-temperature-square-dropped-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The temperature square was dropped and the loss still fell: knowledge distillation audit in agent-eval-harness 0.33.0">
+<meta property="og:description" content="agent-eval-harness 0.33.0 adds a knowledge distillation audit: recorded losses and KL values are recomputed from the recorded teacher and student log probabilities under the declared recipe, tempering both distributions over the recorded support at the declared temperature, taking the divergence in the declared forward or reverse direction, scaling by the square of the temperature, weighting by alpha, and adding the hard label term weighted by one minus alpha. In the seeded example of 40 constructed positions, losses recorded without the temperature square read unsound at 40 mismatches with largest error 0.4185, untempered losses under a temperature two claim at 40 mismatches with largest error 0.1790, reverse KL under a forward claim at 40 mismatches with largest error 0.0557, a dropped hard label term at 40 mismatches with largest error 0.0777, and a top-k support carrying half the teacher mass against a claimed 0.9 bound read unsound at 0.5000. The seeded fault benchmark catches 184 of 184. 1,079 tests, 28 of them new. The positions are constructed, nothing ran a model or a trainer, and the audit checks recorded positions, not the teacher, so teacher mass outside the recorded support passes unless a support mass bound is claimed and missed.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/distillation-audit-temperature-square-dropped-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The temperature square was dropped and the loss still fell: knowledge distillation audit in agent-eval-harness 0.33.0">
+<meta name="twitter:description" content="agent-eval-harness 0.33.0 adds a knowledge distillation audit: recorded losses and KL values are recomputed from the recorded teacher and student log probabilities under the declared recipe, tempering both distributions over the recorded support at the declared temperature, taking the divergence in the declared forward or reverse direction, scaling by the square of the temperature, weighting by alpha, and adding the hard label term weighted by one minus alpha. In the seeded example of 40 constructed positions, losses recorded without the temperature square read unsound at 40 mismatches with largest error 0.4185, untempered losses under a temperature two claim at 40 mismatches with largest error 0.1790, reverse KL under a forward claim at 40 mismatches with largest error 0.0557, a dropped hard label term at 40 mismatches with largest error 0.0777, and a top-k support carrying half the teacher mass against a claimed 0.9 bound read unsound at 0.5000. The seeded fault benchmark catches 184 of 184. 1,079 tests, 28 of them new. The positions are constructed, nothing ran a model or a trainer, and the audit checks recorded positions, not the teacher, so teacher mass outside the recorded support passes unless a support mass bound is claimed and missed.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The temperature square was dropped and the loss still fell: knowledge distillation audit in agent-eval-harness 0.33.0", "description": "agent-eval-harness 0.33.0 adds a knowledge distillation audit: recorded losses and KL values are recomputed from the recorded teacher and student log probabilities under the declared recipe, tempering both distributions over the recorded support at the declared temperature, taking the divergence in the declared forward or reverse direction, scaling by the square of the temperature, weighting by alpha, and adding the hard label term weighted by one minus alpha. In the seeded example of 40 constructed positions, losses recorded without the temperature square read unsound at 40 mismatches with largest error 0.4185, untempered losses under a temperature two claim at 40 mismatches with largest error 0.1790, reverse KL under a forward claim at 40 mismatches with largest error 0.0557, a dropped hard label term at 40 mismatches with largest error 0.0777, and a top-k support carrying half the teacher mass against a claimed 0.9 bound read unsound at 0.5000. The seeded fault benchmark catches 184 of 184. 1,079 tests, 28 of them new. The positions are constructed, nothing ran a model or a trainer, and the audit checks recorded positions, not the teacher, so teacher mass outside the recorded support passes unless a support mass bound is claimed and missed.", "url": "https://prateekkumbar4546.github.io/writing/distillation-audit-temperature-square-dropped-agent-eval-harness.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["knowledge distillation", "teacher student", "post-training", "temperature", "KL divergence", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The temperature square was dropped and the loss still fell: knowledge distillation audit in agent-eval-harness 0.33.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.33.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a post-training signal that can keep training after its arithmetic stops matching the recipe the run declares.</p>
+<p>Knowledge distillation trains a student model on a teacher distribution instead of, or alongside, hard labels, and the declared recipe has four moving parts. The temperature softens both distributions, and the soft loss is scaled by the square of the temperature, so dropping that square at temperature two quietly quarters the soft signal. The direction of the divergence decides what the student is punished for: forward KL charges the student wherever the teacher puts mass, reverse KL wherever the student puts mass the teacher does not. The blend weight decides how much of the loss is the soft term and how much is the hard label cross entropy. And when only the teacher top-k candidates are recorded, the tempered target is renormalised over that support, so a top-k carrying little of the teacher mass teaches a distribution that is not the teacher. None of these bugs raises. The loss still falls while the student learns from a signal nobody declared.</p>
+<p>Version 0.33.0 adds <code>DistillationPosition</code>, <code>audit_distillation</code>, <code>tempered_logprob_distribution</code>, <code>distillation_kl</code>, <code>distillation_loss</code>, <code>positions_needed_for_fault_tolerance</code>, and <code>distillation_markdown</code>. Each position carries a position id, a sequence id, and the teacher and student log probabilities over the same candidate tokens in the same order, plus optionally the candidate token ids, the recorded loss and KL, and the hard label cross entropy. The mechanism is recomputation under the declared recipe: temper both distributions over the recorded support at the declared <code>temperature</code>, take the divergence in the declared <code>forward</code> or <code>reverse</code> direction, scale by the square of the temperature, weight by <code>alpha</code>, and add the hard label term weighted by one minus <code>alpha</code>. A recorded KL must equal the unscaled divergence. A log probability above zero, candidate probabilities summing above one, a negative hard label cross entropy, and a candidate token recorded twice in one support are faults, and a single candidate position carries no distributional signal, so it is not informative.</p>
+<p>Top-one agreement, mean teacher and student support mass, mean KL, and the tempered entropies are reported always and gated only when claimed, because they are recipe claims rather than arithmetic ones. Verdicts follow the evidence. Thin evidence reads <code>unknown</code>: too few informative positions, no temperature declared to recompute against, hard label terms missing under a blended recipe, or recorded losses and KL values missing while required. A proven fault reads <code>unsound</code> at any sample size; the floors only gate a clean verdict, so a small sample can convict but cannot acquit.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=src python3 examples/distillation_audit.py</code>, works seeded constructed positions, 40 informative positions in each case. Nothing ran a model or a trainer, so the numbers describe the audit on recorded positions, not a training run.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean forward recipe at temperature 2.0, alpha 1.0</td><td><code>sound</code>, 40 informative positions, top-one agreement 1.0000, 0 loss mismatches</td></tr>
+<tr><td>Clean reverse recipe, judged on its own terms</td><td><code>sound</code>, 40 informative positions, top-one agreement 1.0000, 0 loss mismatches</td></tr>
+<tr><td>Clean blended recipe at alpha 0.7</td><td><code>sound</code>, 40 informative positions, top-one agreement 1.0000, 0 loss mismatches</td></tr>
+<tr><td>Losses recorded without the temperature square</td><td><code>unsound</code>, 40 loss mismatches with largest error 0.4185</td></tr>
+<tr><td>Untempered losses under a temperature two claim</td><td><code>unsound</code>, 40 loss mismatches with largest error 0.1790, 40 KL mismatches with largest error 0.2546</td></tr>
+<tr><td>Reverse KL recorded under a forward claim</td><td><code>unsound</code>, 40 loss mismatches with largest error 0.0557, 40 KL mismatches with largest error 0.0139</td></tr>
+<tr><td>Hard label term dropped from the blend at alpha 0.7</td><td><code>unsound</code>, 40 loss mismatches with largest error 0.0777</td></tr>
+<tr><td>Teacher and student columns swapped on one row after logging</td><td><code>unsound</code>, 1 loss mismatch with largest error 0.0547, 1 KL mismatch with largest error 0.0137</td></tr>
+<tr><td>Top-k support carrying half the teacher mass, bound 0.9 claimed</td><td><code>unsound</code>, mean teacher support mass 0.5000 below the claimed bound 0.9000, 0 loss mismatches</td></tr>
+<tr><td>Eight positions only</td><td><code>unknown</code>, 8 informative positions, below the floor of 32 for a clean verdict</td></tr>
+<tr><td>No temperature declared</td><td><code>unknown</code>, recorded losses cannot be recomputed against a stated recipe</td></tr>
+</table>
+<p>The dropped temperature square is the case worth dwelling on. At temperature two the declared soft term carries a factor of four, so a loss recorded without it is a quarter of the declared signal on every position, yet it still falls as the student improves and a dashboard watching the loss curve alone would call the run healthy. Recomputation names all 40 positions, with a largest error of 0.4185. The reverse KL case is smaller in magnitude, largest error 0.0557, and still a different objective: the student is being charged for mass the teacher does not hold instead of missing mass the teacher does. The top-k case has no arithmetic fault at all, 0 loss mismatches, and fails only against the claimed support bound, which is the point of claiming one: without a bound, a renormalised target built from half the teacher mass is internally consistent. The seeded fault benchmark grows by eight cases in this release, covering losses without the temperature square, untempered losses under a tempered claim, reverse KL under a forward claim, a dropped hard label term, swapped teacher and student columns, the thin and undeclared recipe claims, and a clean false positive guard, and reads 184 of 184 caught. The full suite at this release is 1,079 tests, 28 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The positions in the example are constructed, and the audit checks recorded positions, not the trainer and not the teacher. Teacher mass outside the recorded support is not checked beyond any claimed support mass bound, and student mass outside the recorded candidates is not checked at all. A teacher that is simply wrong passes here as long as the arithmetic is consistent. Log probabilities computed over the wrong tokens, or from a different checkpoint than the run declares, pass, because the audit takes the recorded log probabilities as given and does not recompute them from a model. Nothing here ran a model or a GPU, and one audited batch says nothing about whether the temperature or blend weight was well chosen, whether the student generalises, or whether distillation was the right call for the task. What the audit does settle is narrower and checkable: given these recorded positions and this declared recipe, the recorded losses and KL values are the numbers that recipe produces, the recorded supports are valid distributions over distinct candidates, and any claimed bound on top-one agreement, support mass, or mean KL holds, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="dpo-preference-pair-audit-wrong-beta-agent-eval-harness.html">the DPO preference pair audit in agent-eval-harness 0.32.0</a>, the previous release in this repo, and <a href="grpo-advantage-audit-mean-only-under-std-claim-agent-eval-harness.html">the GRPO group-relative advantage audit in agent-eval-harness 0.31.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
