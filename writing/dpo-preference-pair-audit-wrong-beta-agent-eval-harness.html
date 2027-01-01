@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The margins claimed beta 0.1 and the arithmetic used 0.3: DPO preference pair audit in agent-eval-harness 0.32.0</title>
+<meta name="description" content="agent-eval-harness 0.32.0 adds a DPO preference pair audit: recorded margins, losses, and implicit rewards are recomputed from the recorded policy and reference log probabilities under the declared recipe, the reference based sigmoid form or the reference free simpo form with length normalised average log probabilities and a target margin, identical chosen and rejected pairs must record the same log probabilities, and the same pair recorded with labels both ways is a contradiction. In the seeded example of constructed pairs for 40 prompts, margins recorded at beta 0.3 under a beta 0.1 claim read unsound at 40 margin mismatches with largest error 4.2544 while margin accuracy stayed 1.0000, one swapped pair read unsound at accuracy 0.9750, and sum log probabilities under a simpo claim read unsound at 40 mismatches with largest error 79.1758. The seeded fault benchmark catches 176 of 176. 1,051 tests. The pairs are constructed and the audit checks recorded arithmetic, not the labels and not the trainer, so a wrong preference label passes here.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/dpo-preference-pair-audit-wrong-beta-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The margins claimed beta 0.1 and the arithmetic used 0.3: DPO preference pair audit in agent-eval-harness 0.32.0">
+<meta property="og:description" content="agent-eval-harness 0.32.0 adds a DPO preference pair audit: recorded margins, losses, and implicit rewards are recomputed from the recorded policy and reference log probabilities under the declared recipe, the reference based sigmoid form or the reference free simpo form with length normalised average log probabilities and a target margin, identical chosen and rejected pairs must record the same log probabilities, and the same pair recorded with labels both ways is a contradiction. In the seeded example of constructed pairs for 40 prompts, margins recorded at beta 0.3 under a beta 0.1 claim read unsound at 40 margin mismatches with largest error 4.2544 while margin accuracy stayed 1.0000, one swapped pair read unsound at accuracy 0.9750, and sum log probabilities under a simpo claim read unsound at 40 mismatches with largest error 79.1758. The seeded fault benchmark catches 176 of 176. 1,051 tests. The pairs are constructed and the audit checks recorded arithmetic, not the labels and not the trainer, so a wrong preference label passes here.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/dpo-preference-pair-audit-wrong-beta-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The margins claimed beta 0.1 and the arithmetic used 0.3: DPO preference pair audit in agent-eval-harness 0.32.0">
+<meta name="twitter:description" content="agent-eval-harness 0.32.0 adds a DPO preference pair audit: recorded margins, losses, and implicit rewards are recomputed from the recorded policy and reference log probabilities under the declared recipe, the reference based sigmoid form or the reference free simpo form with length normalised average log probabilities and a target margin, identical chosen and rejected pairs must record the same log probabilities, and the same pair recorded with labels both ways is a contradiction. In the seeded example of constructed pairs for 40 prompts, margins recorded at beta 0.3 under a beta 0.1 claim read unsound at 40 margin mismatches with largest error 4.2544 while margin accuracy stayed 1.0000, one swapped pair read unsound at accuracy 0.9750, and sum log probabilities under a simpo claim read unsound at 40 mismatches with largest error 79.1758. The seeded fault benchmark catches 176 of 176. 1,051 tests. The pairs are constructed and the audit checks recorded arithmetic, not the labels and not the trainer, so a wrong preference label passes here.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The margins claimed beta 0.1 and the arithmetic used 0.3: DPO preference pair audit in agent-eval-harness 0.32.0", "description": "agent-eval-harness 0.32.0 adds a DPO preference pair audit: recorded margins, losses, and implicit rewards are recomputed from the recorded policy and reference log probabilities under the declared recipe, the reference based sigmoid form or the reference free simpo form with length normalised average log probabilities and a target margin, identical chosen and rejected pairs must record the same log probabilities, and the same pair recorded with labels both ways is a contradiction. In the seeded example of constructed pairs for 40 prompts, margins recorded at beta 0.3 under a beta 0.1 claim read unsound at 40 margin mismatches with largest error 4.2544 while margin accuracy stayed 1.0000, one swapped pair read unsound at accuracy 0.9750, and sum log probabilities under a simpo claim read unsound at 40 mismatches with largest error 79.1758. The seeded fault benchmark catches 176 of 176. 1,051 tests. The pairs are constructed and the audit checks recorded arithmetic, not the labels and not the trainer, so a wrong preference label passes here.", "url": "https://prateekkumbar4546.github.io/writing/dpo-preference-pair-audit-wrong-beta-agent-eval-harness.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["DPO", "direct preference optimization", "post-training", "preference pairs", "SimPO", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The margins claimed beta 0.1 and the arithmetic used 0.3: DPO preference pair audit in agent-eval-harness 0.32.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.32.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a post-training signal that can keep training after its arithmetic stops matching the recipe the run declares.</p>
+<p>Direct Preference Optimization trains on a chosen and a rejected completion for one prompt, and the loss is a logistic function of one number, the margin: beta times the gap between how much the policy moved toward the chosen completion relative to a frozen reference model and how much it moved toward the rejected one. SimPO drops the reference model and compares length normalised average log probabilities, with a target margin subtracted. A bug in that margin does not raise. The loss still falls and reported accuracy can still climb while the policy learns from a signal nobody declared. A beta in the config that is not the beta the margins were computed with rescales every update. Chosen and rejected columns swapped in a data join flip the lesson for that pair while a recorded margin can still read positive. Sum log probabilities fed to a length normalised recipe reward longer completions for their length alone. The same pair recorded with the labels both ways is two contradictory lessons in one dataset.</p>
+<p>Version 0.32.0 adds <code>PreferencePair</code>, <code>DPOThresholds</code>, <code>audit_dpo</code>, <code>pair_margin</code>, <code>preference_loss</code>, <code>implicit_rewards</code>, <code>preference_pairs_needed_for_fault_tolerance</code>, and <code>dpo_markdown</code>. Each pair carries a pair id, a prompt id, and the policy log probabilities of the chosen and rejected completions, plus optionally the reference log probabilities, completion lengths, the recorded margin, loss, and implicit rewards, and content hashes naming the two texts. The mechanism is recomputation under the declared recipe: <code>sigmoid</code> is the reference based form, <code>simpo</code> is the reference free length normalised form with target margin <code>gamma</code>, and <code>label_smoothing</code> mixes in the flipped loss term as in conservative DPO. A recorded loss must equal the logistic loss of the recomputed margin, and under <code>sigmoid</code> a recorded implicit reward must equal beta times the policy minus reference gap. A log probability above zero is a fault. Identical chosen and rejected hashes with differing log probabilities are a fault, because the same text under the same prompt cannot carry two different scores. Exact duplicates are counted and reported but not gated by themselves, while the same prompt and hashes with the labels reversed is a label conflict.</p>
+<p>Four quantities are reported always and gated only when claimed, because they are recipe claims rather than arithmetic ones: margin accuracy, the correlation between the length gap and the margin, the identical pair fraction, and the fraction of pairs whose chosen implicit reward is negative. That last one is worth watching on its own terms, since a run can push the chosen completion down in absolute terms while still widening the gap. Verdicts follow the evidence. Thin evidence reads <code>unknown</code>: too few informative pairs, no beta declared to recompute against, reference log probabilities or lengths missing for the declared recipe, or recorded margins missing while required. A proven fault reads <code>unsound</code> at any sample size; the floors only gate a clean verdict, so a small sample can convict but cannot acquit.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=src python3 examples/dpo_audit.py</code>, works seeded constructed pairs for 40 prompts. Nothing ran a model or a trainer, so the numbers describe the audit on recorded pairs, not a training run.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean sigmoid recipe at beta 0.1</td><td><code>sound</code>, 40 informative pairs, margin accuracy 1.0000, 0 margin mismatches</td></tr>
+<tr><td>Clean simpo recipe at beta 2.0, gamma 0.3, judged on its own terms</td><td><code>sound</code>, 40 informative pairs, margin accuracy 1.0000, 0 margin mismatches</td></tr>
+<tr><td>Margins recorded at beta 0.3, beta 0.1 claimed</td><td><code>unsound</code>, 40 margin mismatches with largest error 4.2544, 40 loss mismatches with largest error 0.2403, 80 implicit reward mismatches with largest error 3.1668, margin accuracy still 1.0000</td></tr>
+<tr><td>Chosen and rejected columns swapped on one pair after logging</td><td><code>unsound</code>, 1 margin mismatch with largest error 2.8098, margin accuracy 0.9750</td></tr>
+<tr><td>One identical pair with differing log probabilities</td><td><code>unsound</code>, 39 informative pairs, 1 identical pair recorded with differing log probabilities for the same text</td></tr>
+<tr><td>One pair also recorded with the labels reversed</td><td><code>unsound</code>, 41 informative pairs, 1 prompt and completion pairing recorded both ways</td></tr>
+<tr><td>Sum log probabilities recorded under a simpo claim</td><td><code>unsound</code>, 40 margin mismatches with largest error 79.1758</td></tr>
+<tr><td>Margin accuracy bound of 0.8 claimed on the clean pairs</td><td><code>sound</code>, margin accuracy 1.0000 clears the claimed bound</td></tr>
+<tr><td>Eight pairs only</td><td><code>unknown</code>, 8 informative pairs, below the floor of 32 for a clean verdict</td></tr>
+<tr><td>No beta declared</td><td><code>unknown</code>, recorded margins cannot be recomputed against a stated recipe</td></tr>
+</table>
+<p>The wrong beta case is the one worth dwelling on. Every margin kept its sign, so margin accuracy stayed at 1.0000 and a dashboard watching accuracy alone would call the run healthy. The fault is in the scale: margins computed at beta 0.3 are three times the declared signal, and recomputation names all 40 of them, along with the losses and implicit rewards derived from them. The simpo case is the same shape at larger scale, where sum log probabilities in place of length normalised averages produce a largest error of 79.1758, which is length leaking into the objective. The seeded fault benchmark grows by eight cases in this release, covering margins at the wrong beta, swapped columns, an identical pair with differing log probabilities, labels recorded both ways, sum log probabilities under a simpo claim, the thin and undeclared recipe claims, and a clean false positive guard, and reads 176 of 176 caught. The full suite at this release is 1,051 tests, 27 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The pairs in the example are constructed, and the audit checks recorded pairs, not the trainer and not the labels. A preference label that is simply wrong passes here as long as the arithmetic around it is consistent. A chosen completion that is easier to tell apart for reasons the run did not intend, such as formatting or length, passes unless a claimed bound on the length correlation catches the length part of it. Log probabilities computed over the prompt tokens as well as the completion tokens pass, because the audit takes the recorded log probabilities as given and does not recompute them from a model. The content hashes are trusted as naming the texts, so a hash collision or a hash computed over normalised text that hides a real difference is outside what this checks. One audited batch also says nothing about whether the recipe converges, whether beta was well chosen, or whether the preferences measure what the run claims. What the audit does settle is narrower and checkable: given these recorded pairs and this declared recipe, the recorded margins, losses, and implicit rewards are the numbers that recipe produces, identical pairs carry one score, no pair teaches both lessons, and any claimed bound on accuracy, length correlation, identical fraction, or chosen reward sign holds, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="grpo-advantage-audit-mean-only-under-std-claim-agent-eval-harness.html">the GRPO group-relative advantage audit in agent-eval-harness 0.31.0</a>, the previous release in this repo, and <a href="paged-kv-block-table-audit-writable-shared-prefix-agent-eval-harness.html">the paged KV block table audit in agent-eval-harness 0.30.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
