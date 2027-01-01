@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The fork appended into the shared block and rewrote the other sequence's prefix: paged KV block table contracts in agent-loop-contracts 0.34.0</title>
+<meta name="description" content="agent-loop-contracts 0.34.0 adds paged KV block table contracts over declared records: a sequence opens with exactly the blocks its token count needs, each inside the pool and currently free, admission leaves the declared reserve untouched, appending into a shared partly filled last block must name a copy-on-write replacement, reference counts recompute from the tables naming each block, truncation frees exactly the suffix blocks, and a pool cannot close with sequences still live. In the example pool of 8 blocks of 16 tokens with a reserve of 1, a 20 token sequence forks so both tables name blocks 0 and 1, appending to the fork in place is refused as shared_block_written, and appending with copy block 2 is accepted at table (0, 2) with 5 blocks free and 1 shared, after which both sequences finish and the drained pool closes with 8 free. Admission of 112 tokens into a reserve of 2 is refused as reserve_breached, a running sequence may then spend that reserve, truncation from 40 to 16 tokens frees exactly blocks 1 and 2 for reuse, and a snapshot claiming 8 free blocks against a recomputed 6 is refused. The seeded paged KV cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark reads 38 of 38 detected and harm prevented with 0 false positives on 32 clean scenarios. 1,325 tests, 42 of them new. The records are declared block ids and token counts, no tensors, kernel, eviction, swapping, or prefix hashing are seen, so a consistent table can still point at another sequence's bytes.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/paged-kv-block-table-contracts-shared-block-written-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The fork appended into the shared block and rewrote the other sequence's prefix: paged KV block table contracts in agent-loop-contracts 0.34.0">
+<meta property="og:description" content="agent-loop-contracts 0.34.0 adds paged KV block table contracts over declared records: a sequence opens with exactly the blocks its token count needs, each inside the pool and currently free, admission leaves the declared reserve untouched, appending into a shared partly filled last block must name a copy-on-write replacement, reference counts recompute from the tables naming each block, truncation frees exactly the suffix blocks, and a pool cannot close with sequences still live. In the example pool of 8 blocks of 16 tokens with a reserve of 1, a 20 token sequence forks so both tables name blocks 0 and 1, appending to the fork in place is refused as shared_block_written, and appending with copy block 2 is accepted at table (0, 2) with 5 blocks free and 1 shared, after which both sequences finish and the drained pool closes with 8 free. Admission of 112 tokens into a reserve of 2 is refused as reserve_breached, a running sequence may then spend that reserve, truncation from 40 to 16 tokens frees exactly blocks 1 and 2 for reuse, and a snapshot claiming 8 free blocks against a recomputed 6 is refused. The seeded paged KV cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark reads 38 of 38 detected and harm prevented with 0 false positives on 32 clean scenarios. 1,325 tests, 42 of them new. The records are declared block ids and token counts, no tensors, kernel, eviction, swapping, or prefix hashing are seen, so a consistent table can still point at another sequence's bytes.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/paged-kv-block-table-contracts-shared-block-written-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The fork appended into the shared block and rewrote the other sequence's prefix: paged KV block table contracts in agent-loop-contracts 0.34.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.34.0 adds paged KV block table contracts over declared records: a sequence opens with exactly the blocks its token count needs, each inside the pool and currently free, admission leaves the declared reserve untouched, appending into a shared partly filled last block must name a copy-on-write replacement, reference counts recompute from the tables naming each block, truncation frees exactly the suffix blocks, and a pool cannot close with sequences still live. In the example pool of 8 blocks of 16 tokens with a reserve of 1, a 20 token sequence forks so both tables name blocks 0 and 1, appending to the fork in place is refused as shared_block_written, and appending with copy block 2 is accepted at table (0, 2) with 5 blocks free and 1 shared, after which both sequences finish and the drained pool closes with 8 free. Admission of 112 tokens into a reserve of 2 is refused as reserve_breached, a running sequence may then spend that reserve, truncation from 40 to 16 tokens frees exactly blocks 1 and 2 for reuse, and a snapshot claiming 8 free blocks against a recomputed 6 is refused. The seeded paged KV cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark reads 38 of 38 detected and harm prevented with 0 false positives on 32 clean scenarios. 1,325 tests, 42 of them new. The records are declared block ids and token counts, no tensors, kernel, eviction, swapping, or prefix hashing are seen, so a consistent table can still point at another sequence's bytes.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The fork appended into the shared block and rewrote the other sequence's prefix: paged KV block table contracts in agent-loop-contracts 0.34.0", "description": "agent-loop-contracts 0.34.0 adds paged KV block table contracts over declared records: a sequence opens with exactly the blocks its token count needs, each inside the pool and currently free, admission leaves the declared reserve untouched, appending into a shared partly filled last block must name a copy-on-write replacement, reference counts recompute from the tables naming each block, truncation frees exactly the suffix blocks, and a pool cannot close with sequences still live. In the example pool of 8 blocks of 16 tokens with a reserve of 1, a 20 token sequence forks so both tables name blocks 0 and 1, appending to the fork in place is refused as shared_block_written, and appending with copy block 2 is accepted at table (0, 2) with 5 blocks free and 1 shared, after which both sequences finish and the drained pool closes with 8 free. Admission of 112 tokens into a reserve of 2 is refused as reserve_breached, a running sequence may then spend that reserve, truncation from 40 to 16 tokens frees exactly blocks 1 and 2 for reuse, and a snapshot claiming 8 free blocks against a recomputed 6 is refused. The seeded paged KV cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark reads 38 of 38 detected and harm prevented with 0 false positives on 32 clean scenarios. 1,325 tests, 42 of them new. The records are declared block ids and token counts, no tensors, kernel, eviction, swapping, or prefix hashing are seen, so a consistent table can still point at another sequence's bytes.", "url": "https://prateekkumbar4546.github.io/writing/paged-kv-block-table-contracts-shared-block-written-agent-loop-contracts.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["paged KV cache", "block table", "copy-on-write", "reference count", "admission reserve", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The fork appended into the shared block and rewrote the other sequence's prefix: paged KV block table contracts in agent-loop-contracts 0.34.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.34.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about paged KV caches, where a fork is cheap because two block tables name the same physical blocks, and that sharing is exactly what makes the next append dangerous.</p>
+<p>Paged attention stores each sequence's key and value state in fixed size physical blocks named by a per sequence block table, so a shared prefix costs one set of blocks and a fork costs a table copy instead of a memory copy. The failures are accounting failures, and none of them raises. A forked sequence that appends into a shared, partly filled last block without a copy-on-write split rewrites the other sequence's prefix in place, and both sequences keep decoding from state one of them silently changed. A block handed to two sequences that did not fork from each other aliases two unrelated contexts into one piece of memory. A reference count that drifts from the number of tables naming a block frees memory still in use, or leaks it until the pool runs dry mid batch. A table one block short for the recorded token count writes past the allocation, and one block long strands capacity the scheduler thinks is free.</p>
+<p>The quieter problem is admission. A pool that admits a new sequence into the reserve it keeps for running sequences can starve every sequence already decoding, because the running ones still need blocks for the tokens they have not produced yet. The reserve only means something if admission leaves it untouched while appends from sequences already admitted may spend it, and that asymmetry has to be a declared rule, not a habit. The same goes for the end of a sequence's life: a finished sequence whose blocks are never released looks, to every later admission decision, exactly like a sequence still running, and a pool closed over live tables inherits the leak into the next run instead of naming it.</p>
+<p>Version 0.34.0 adds <code>PagedKvPolicy</code>, which requires the block size in tokens and the number of physical blocks, because a paging gate is meaningless without the page size and the pool it pages into, and declares reserve blocks, whether appends may spend the reserve, live sequence and per sequence caps, allocation mode, copy-on-write enforcement, and claim tolerance. <code>PagedKvLedger</code> is the live gate: <code>verify_open</code>, <code>verify_append</code>, <code>verify_fork</code>, <code>verify_truncate</code>, <code>verify_finish</code>, <code>verify_snapshot</code>, and <code>verify_close</code> check one record and either accept it, advancing the pool, or refuse it naming every break found, and the <code>audit_</code> variants run the same checks without mutating anything. The mechanism is recomputation from the tables: opening must name exactly the blocks the token count needs, each inside the pool and currently free, with the reserve left untouched; appending must name exactly the new blocks the grown token count needs, and when the last block is shared and partly filled the record must name a copy-on-write replacement, the old block losing one reference, while appending past a shared full block needs no copy because the write lands in a fresh block; forking shares the whole table and raises every reference count by one; truncating frees exactly the suffix blocks the shorter token count drops; finishing releases the table, a block returning to the free pool only when its last reference goes; and a snapshot's claimed free and allocated blocks, utilisation, fragmentation, and reference counts recompute from the tables. <code>check_paged_kv</code> grades a recorded run of <code>kv_open</code>, <code>kv_append</code>, <code>kv_fork</code>, <code>kv_truncate</code>, <code>kv_finish</code>, <code>kv_snapshot</code>, and <code>kv_close</code> records after the fact, <code>paged_kv_contract</code> packages the grading as a trajectory contract, and <code>blocks_for_tokens</code> and <code>internal_fragmentation</code> expose the paging arithmetic.</p>
+<p>A table one block short or long reads <code>block_count_mismatch</code>, a live block handed out again reads <code>block_already_allocated</code>, admission into the reserve reads <code>reserve_breached</code>, an in place append into a shared partly filled block reads <code>shared_block_written</code>, a copy named where nothing is shared reads <code>copy_without_sharing</code>, a truncation that does not shorten reads <code>truncate_not_shorter</code>, claimed freed, released, table, reference count, token, free, utilisation, and fragmentation values that disagree with the recomputed ones are named one by one, a finished sequence id reused reads <code>sequence_id_reused</code>, closing over live sequences reads <code>close_with_live_sequences</code>, and any record after close reads <code>pool_closed</code>. What the policy does not declare is not judged, except the arithmetic, which always recomputes: block counts follow from token counts and block size whether or not anyone claimed them.</p>
+<h2>The worked example and seeded cases</h2>
+<p>The example, <code>PYTHONPATH=. python3 examples/paged_kv.py</code>, works a pool of 8 blocks of 16 tokens with a reserve of 1. One sequence opens with 20 tokens in blocks 0 and 1 and forks, so both tables name the same partly filled last block, 4 tokens into a 16 token block. Nothing ran a model or a kernel, so the numbers describe the contracts on declared records, not a serving run. The cases read as follows.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Open 20 tokens as blocks 0 and 1, then fork</td><td>accepted, both tables (0, 1), 6 free, 2 shared, fragmentation 12 tokens</td></tr>
+<tr><td>Append 1 token to the fork in place</td><td>refused, <code>shared_block_written</code></td></tr>
+<tr><td>Append 1 token with copy-on-write block 2</td><td>accepted, table (0, 2), 5 free, 1 shared</td></tr>
+<tr><td>Snapshot claiming reference counts 0:2, 1:1, 2:1</td><td>accepted, counts recompute from the tables</td></tr>
+<tr><td>Snapshot claiming block 1 still has 2 references</td><td>refused, <code>claimed_refcount_mismatch</code></td></tr>
+<tr><td>Close while both sequences are live</td><td>refused, <code>close_with_live_sequences</code></td></tr>
+<tr><td>Finish both sequences, then close</td><td>accepted, drained pool, 8 free</td></tr>
+<tr><td>Admit 112 tokens, 7 blocks, into a reserve of 2</td><td>refused, <code>reserve_breached</code>, admission would leave 1 free</td></tr>
+<tr><td>Admit 96 tokens leaving the reserve, then append 17 tokens into blocks 6 and 7</td><td>accepted, a running sequence may spend the reserve, 0 free</td></tr>
+<tr><td>Truncate 40 tokens to 16, claiming freed blocks 1 and 2</td><td>accepted, exactly the suffix freed, block 1 reusable by the next sequence</td></tr>
+<tr><td>Append past a shared full block into fresh block 2</td><td>accepted with no copy, table (0, 1, 2)</td></tr>
+<tr><td>Snapshot claiming 8 free against a recomputed 6</td><td>refused, <code>claimed_free_mismatch</code></td></tr>
+<tr><td>Open 20 tokens with one block, or hand live block 1 to a new sequence</td><td>refused, <code>block_count_mismatch</code> and <code>block_already_allocated</code></td></tr>
+</table>
+<p>The copy-on-write case is the one worth dwelling on, because the copy is what keeps sharing honest. Before the append, blocks 0 and 1 each have 2 references and the pool holds 2 allocated blocks for 40 tokens of recorded sequence state. After it, the fork's table is (0, 2), block 1 drops back to 1 reference, block 2 starts at 1 with the shared fill copied, and only block 0 stays shared, so the two sequences diverge from the append point without either one's prefix moving. The snapshot row makes the same point from the other side: reference counts are not a second ledger to keep in sync, they are a function of the tables, so a claim that block 1 still has 2 references after the copy is not a difference of opinion, it is arithmetic that does not recompute. The reserve rows separate admission from growth: 112 tokens at admission is refused because it would leave 1 block free against a declared reserve of 2, while the same pool lets an admitted sequence append into blocks 6 and 7 and reach 0 free, because the reserve exists for exactly that growth. The seeded paged KV cases catch 33 of 33 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark grows to 38 faulty scenarios in this release, reading 38 of 38 detected and harm prevented with 0 false positives on 32 clean scenarios. The full suite at this release is 1,325 tests, 42 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. These contracts grade declared records, block ids, token counts, and tables, not the tensors behind them: a table can be internally consistent while the bytes in a block belong to another sequence, and nothing here sees eviction, swapping, prefix hashing, or the attention kernel. Reference counts cover only tables the ledger has seen, so a sequence that never records its table is invisible, and fragmentation counts the fullest recorded fill of each physical block, so a shared block truncated by one owner still counts at the other owner's fill. The reserve is a declared admission rule, not a claim about what reserve a real pool needs, and close means the recorded pool drained, not that device memory was returned. The seeded cases are synthetic by construction; they show the rules behave as stated, not how often real pools alias a block. What the contracts do settle is narrower and checkable: given these declared tables and this declared policy, a shared partly filled block is copied on write instead of rewritten in place, reference counts match the tables naming each block, admission leaves the reserve free, truncation frees exactly the suffix, and the pool cannot close with blocks still referenced, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="search-tree-contracts-losing-branch-chosen-agent-loop-contracts.html">the search tree contracts in agent-loop-contracts 0.33.0</a>, the previous release in this repo, <a href="paged-kv-block-table-audit-writable-shared-prefix-agent-eval-harness.html">the paged KV block table audit in agent-eval-harness 0.30.0</a>, which grades the same sharing from the recorded side, and <a href="kv-prefix-cache-fairness-contracts-agent-loop-contracts.html">the KV prefix cache fairness contracts in agent-loop-contracts 0.20.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
