@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The adapter loaded cleanly on the wrong base: the adapter promotion gate in fde-toolkit 0.16.0</title>
+<meta name="description" content="fde-toolkit 0.16.0 adds an adapter promotion gate that decides whether a LoRA or DoRA adapter may replace the incumbent adapter on the same base model. Candidate and incumbent must agree on base model, tokenizer, base parameter count, and environment, a merged candidate is refused as a checkpoint, rank and alpha scaling is checked as arithmetic under standard or rank stabilized scaling, declared size is checked against trainable parameters, training data must stay off the eval cases, and every serving surface must accept the rank and hold the swap inside its slot and memory budget. In the seeded eval at seed 42, 36 families of 40 synthetic scenarios each, a clean rank 16 candidate promoted 40/40, 23 violation families rejected 40/40 each, 11 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 746 tests, 43 of them new. Synthetic records only: no adapter was trained or served.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/adapter-promotion-gate-loaded-on-wrong-base-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The adapter loaded cleanly on the wrong base: the adapter promotion gate in fde-toolkit 0.16.0">
+<meta property="og:description" content="fde-toolkit 0.16.0 adds an adapter promotion gate that decides whether a LoRA or DoRA adapter may replace the incumbent adapter on the same base model. Candidate and incumbent must agree on base model, tokenizer, base parameter count, and environment, a merged candidate is refused as a checkpoint, rank and alpha scaling is checked as arithmetic under standard or rank stabilized scaling, declared size is checked against trainable parameters, training data must stay off the eval cases, and every serving surface must accept the rank and hold the swap inside its slot and memory budget. In the seeded eval at seed 42, 36 families of 40 synthetic scenarios each, a clean rank 16 candidate promoted 40/40, 23 violation families rejected 40/40 each, 11 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 746 tests, 43 of them new. Synthetic records only: no adapter was trained or served.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/adapter-promotion-gate-loaded-on-wrong-base-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The adapter loaded cleanly on the wrong base: the adapter promotion gate in fde-toolkit 0.16.0">
+<meta name="twitter:description" content="fde-toolkit 0.16.0 adds an adapter promotion gate that decides whether a LoRA or DoRA adapter may replace the incumbent adapter on the same base model. Candidate and incumbent must agree on base model, tokenizer, base parameter count, and environment, a merged candidate is refused as a checkpoint, rank and alpha scaling is checked as arithmetic under standard or rank stabilized scaling, declared size is checked against trainable parameters, training data must stay off the eval cases, and every serving surface must accept the rank and hold the swap inside its slot and memory budget. In the seeded eval at seed 42, 36 families of 40 synthetic scenarios each, a clean rank 16 candidate promoted 40/40, 23 violation families rejected 40/40 each, 11 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 746 tests, 43 of them new. Synthetic records only: no adapter was trained or served.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The adapter loaded cleanly on the wrong base: the adapter promotion gate in fde-toolkit 0.16.0", "description": "fde-toolkit 0.16.0 adds an adapter promotion gate that decides whether a LoRA or DoRA adapter may replace the incumbent adapter on the same base model. Candidate and incumbent must agree on base model, tokenizer, base parameter count, and environment, a merged candidate is refused as a checkpoint, rank and alpha scaling is checked as arithmetic under standard or rank stabilized scaling, declared size is checked against trainable parameters, training data must stay off the eval cases, and every serving surface must accept the rank and hold the swap inside its slot and memory budget. In the seeded eval at seed 42, 36 families of 40 synthetic scenarios each, a clean rank 16 candidate promoted 40/40, 23 violation families rejected 40/40 each, 11 thin, missing, or stale evidence families held 40/40 each, and an undeclared slice promoted 40/40 as a documented limit. 746 tests, 43 of them new. Synthetic records only: no adapter was trained or served.", "url": "https://prateekkumbar4546.github.io/writing/adapter-promotion-gate-loaded-on-wrong-base-fde-toolkit.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["LoRA", "DoRA", "adapter", "fine-tuning", "promotion gate", "evals"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The adapter loaded cleanly on the wrong base: the adapter promotion gate in fde-toolkit 0.16.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.16.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the swap a file copy cannot judge: whether a new adapter has earned the place of the incumbent on the same base model.</p>
+<p>A LoRA style adapter can load cleanly, answer at full speed, and still be steering the wrong weights. It may have been trained against a different base revision or tokenizer than the one it now sits on, so it applies a learned update to layers it never saw. Its rank may exceed the maximum rank a serving surface was started with, so that surface refuses it or quietly serves without it. Alpha and rank may imply a scale the training run never used, because a config was copied from another adapter. The declared trainable count may not match the bytes in the file, or may be a large fraction of the base model wearing an adapter label. Training may contain the eval cases, quality may hold on average while one slice collapses, the unmerged adapter may add latency on every token, and every surface may already hold as many resident adapters as its memory budget allows. None of these raise an error at training time. The deployment just serves worse, and a headline score next to a small file will not say which of them happened.</p>
+<p>Version 0.16.0 adds <code>evaluate_adapter_promotion</code> in <code>fde_toolkit.adapter_gate</code>, judging LoRA and DoRA adapters. It takes candidate identity, incumbent identity, the serving surfaces that will load the candidate, paired records of the same cases run under both adapters, and a stated evaluation time, and returns promote, hold, or reject with every reason named. Identity comes first: candidate and incumbent must agree on base model name, version, and digest, tokenizer digest, base parameter count, and environment, with different adapter digests and different versions, and a disagreement rejects. A candidate marked merged rejects outright, because a merged artifact is a checkpoint, not an adapter, and rank, slot, and surface checks do not describe it; a missing merged flag holds rather than passing unstated.</p>
+<p>Configuration and size are checked as arithmetic. Rank and alpha must be positive, the scaling mode must be named, standard alpha over rank or rank stabilized alpha over the square root of rank, a declared scale must match the scale the stated alpha, rank, and mode imply, and the effective scale must sit under a ceiling of 8 by default. Target modules must be known names with no duplicates; an unknown name holds, because a typo trains nothing and a custom module cannot be verified from a name. Dropout must sit in [0, 1) and the bias mode must be known. Declared adapter bytes must sit within a band, 0.75 to 1.4 by default, around trainable parameter count times bytes per parameter at the stated precision, and the trainable fraction of the base model must sit under a ceiling of 0.05. Training provenance must be named and clean: the training dataset digest must differ from the eval dataset digest and training record ids must not overlap the paired eval cases, with overlap rejecting and missing provenance holding. The recorded rollback adapter must be the incumbent, so a missing rollback record holds and a different one rejects.</p>
+<p>Every declared serving surface must agree with the candidate on environment, base model digest, and tokenizer digest, must accept the candidate rank within its stated maximum rank, and must have room for the swap: a free adapter slot or the incumbent resident, and resident adapter bytes after the swap inside the stated memory budget. A candidate already resident on a surface rejects, required surfaces can be named, duplicate surface names hold, and omitting the surface list holds instead of assuming capacity. Only paired records pinned to the candidate and incumbent versions in the candidate environment count, with adapter digests checked when present: a digest disagreement rejects, and records of another version or environment are reported and hold. Quality is judged by a confidence interval on the paired score difference against a non-inferiority margin of 0.01 by default, overall and per slice at 0.02, and a slice thinner than the slice minimum holds rather than passing unjudged, with required slices nameable in advance. The latency ratio interval must sit at or below 1.10, since an unmerged adapter pays overhead on every token, with an optional absolute p95 budget, the output token ratio interval must sit inside 0.9 to 1.1, and the error rate delta interval must sit at or below its margin. Evidence older than 30 days, or dated in the future, holds as stale. A measured reject still reports when other evidence is missing, with every hold named next to it, so training leakage next to a missing merged flag reads reject and not a softer hold. The command line form is <code>fde-toolkit adapter-gate &lt;config.json&gt;</code>, with exit code 0 for promote, 2 for hold, and 3 for reject.</p>
+<h2>The seeded eval</h2>
+<p><code>eval/run_adapter_gate_eval.py</code> replays 36 seeded families of 40 synthetic scenarios each at seed 42, 1,440 scenarios in total, each family breaking or thinning one part of a clean rank 16 candidate. The synthetic demo candidate behind the clean family promotes on 60 pinned records across 2 surfaces with effective scale 2.0, trainable fraction 0.00525, declared to theoretical size 1.0476, quality delta mean 0.00395, latency ratio mean 1.02, candidate p95 latency 1326.0 ms, output token ratio mean 1.000033, and error rate delta 0.0. Those are constructed records, not measurements from a served adapter.</p>
+<table>
+<tr><th>Family group</th><th>Families</th><th>Scenarios</th><th>Verdict</th></tr>
+<tr><td>Clean rank 16 candidate</td><td>1</td><td>40</td><td>promote 40/40</td></tr>
+<tr><td>Identity breaks: base digest or tokenizer mismatch, merged candidate</td><td>3</td><td>120</td><td>reject 40/40 each</td></tr>
+<tr><td>Scaling and size breaks: declared scale mismatch, effective scale past its ceiling, dropout outside its range, declared size too small or carrying too much overhead, trainable fraction past its ceiling</td><td>6</td><td>240</td><td>reject 40/40 each</td></tr>
+<tr><td>Training leakage: training digest or record ids overlapping the eval set</td><td>2</td><td>80</td><td>reject 40/40 each</td></tr>
+<tr><td>Surface breaks: rank limit, missing slot, memory budget, base disagreement</td><td>4</td><td>160</td><td>reject 40/40 each</td></tr>
+<tr><td>Measured regressions: quality or slice collapse, latency, output length, or error rate regression</td><td>5</td><td>200</td><td>reject 40/40 each</td></tr>
+<tr><td>Rollback adapter that is not the incumbent, record digest mismatch, training leakage next to a missing merged flag</td><td>3</td><td>120</td><td>reject 40/40 each</td></tr>
+<tr><td>Thin, missing, or stale evidence: missing merged flag, unknown target module, missing training provenance, missing surfaces, quality interval straddling the margin, thin or unpinned records, duplicate case ids, missing required slice, stale measurement, missing rollback record</td><td>11</td><td>440</td><td>hold 40/40 each</td></tr>
+<tr><td>Undeclared slice, the documented limit</td><td>1</td><td>40</td><td>promote 40/40</td></tr>
+</table>
+<p>Read the split before the totals. Twenty-three violation families reject and eleven evidence families hold, and the difference is the point of a three way verdict: a measured break, a surface with no slot, or training data inside the eval set is a refusal, while an unknown target module, a straddling quality interval, or a stale measurement is not proof the adapter is bad, only proof the promotion case is not finished. The undeclared slice family promotes in every scenario, and that is stated as a limit rather than hidden: a slice nobody declared and nobody required cannot be judged, so the gate can only price the slices it is given. The full suite at this release is 746 tests, up from 703, with 43 of them new for this gate.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. Every record here is synthetic: no adapter was trained or served for this eval, so the counts describe the decision rule, not real adapter quality, real serving surfaces, or real latency. The gate cannot prove the adapter was actually applied when the paired records ran, that the target modules exist in the base architecture beyond being known names, or that the declared slices cover production traffic. The trainable count is checked against file size and base size, not recomputed from layer widths, so a count that is internally consistent but wrong for the architecture passes the arithmetic it is given. It checks declared identity, digests, sizes, surfaces, and intervals for consistency; it does not load weights, rerun training, or inspect a serving stack, so a consistent set of false declarations passes. Thresholds such as the scale ceiling of 8, the 0.05 trainable fraction ceiling, and the 1.10 latency ratio ceiling are defaults to set before looking at records, not standards. What the gate does settle is narrower and checkable: given this candidate, this incumbent, these surfaces, and these paired records, whether the comparison is about an adapter swap on one base at all, whether the scaling and size claims add up, whether training stayed off the eval cases, whether every surface can actually hold the swap, and whether quality, latency, output length, and errors stayed inside stated margins, or the refusal names where they did not.</p>
+<p>Neighbouring notes cover <a href="quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html">the quantization promotion gate in fde-toolkit 0.15.0</a>, the previous release in this repo, and <a href="lora-adapter-merge-contracts-adapter-still-active-holds.html">LoRA adapter merge contracts in holds 0.25.0</a>, which verify the merge arithmetic for the artifact this gate refuses to judge as an adapter.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
