@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The stale shard covered 250 elements twice and left 250 missing: checkpoint shard audit in agent-eval-harness 0.38.0</title>
+<meta name="description" content="agent-eval-harness 0.38.0 adds a checkpoint shard audit over recorded shard ranges: coverage per tensor and state kind is recomputed as slice arithmetic, with gap and overlapped elements counted separately, padding never counting as coverage, stored bytes recomputed from stored elements at the dtype width, and required optimiser state kinds checked against the same full range as the parameters. In the example of 12 constructed tensors over 4 ranks with Adam state beside the parameters, 144 shards in all, clean records read sound at 8203 of 8203 elements covered, balance ratio 1.0015, and 98436 stored bytes. A stale shard repeating its neighbour range reads unsound at 250 gap and 250 overlapped elements, padding saved as three real elements past a tensor end reads unsound, the Adam second moment missing for two tensors under a completeness claim reads unsound, total bytes claimed for parameters only at 32812 fail against the recomputed 98436, and one slice holding shifted values reads unsound at 128 reconstruction mismatches. Three tensors, no world size declared, and completeness claimed with optimiser state undeclared each read unknown. The seeded fault benchmark catches 230 of 230, and a seeded sweep of 12 checkpoint shard fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean shard sets. 1,241 tests, 42 of them new. The records are constructed, nothing read a checkpoint file or ran a trainer, and ranges, dtypes, byte counts, and probe values are taken as given, so a correctly ranged shard holding stale values passes unless probe values were supplied, and checksums are not recomputed.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/checkpoint-shard-audit-stale-shard-gap-overlap-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The stale shard covered 250 elements twice and left 250 missing: checkpoint shard audit in agent-eval-harness 0.38.0">
+<meta property="og:description" content="agent-eval-harness 0.38.0 adds a checkpoint shard audit over recorded shard ranges: coverage per tensor and state kind is recomputed as slice arithmetic, with gap and overlapped elements counted separately, padding never counting as coverage, stored bytes recomputed from stored elements at the dtype width, and required optimiser state kinds checked against the same full range as the parameters. In the example of 12 constructed tensors over 4 ranks with Adam state beside the parameters, 144 shards in all, clean records read sound at 8203 of 8203 elements covered, balance ratio 1.0015, and 98436 stored bytes. A stale shard repeating its neighbour range reads unsound at 250 gap and 250 overlapped elements, padding saved as three real elements past a tensor end reads unsound, the Adam second moment missing for two tensors under a completeness claim reads unsound, total bytes claimed for parameters only at 32812 fail against the recomputed 98436, and one slice holding shifted values reads unsound at 128 reconstruction mismatches. Three tensors, no world size declared, and completeness claimed with optimiser state undeclared each read unknown. The seeded fault benchmark catches 230 of 230, and a seeded sweep of 12 checkpoint shard fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean shard sets. 1,241 tests, 42 of them new. The records are constructed, nothing read a checkpoint file or ran a trainer, and ranges, dtypes, byte counts, and probe values are taken as given, so a correctly ranged shard holding stale values passes unless probe values were supplied, and checksums are not recomputed.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/checkpoint-shard-audit-stale-shard-gap-overlap-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The stale shard covered 250 elements twice and left 250 missing: checkpoint shard audit in agent-eval-harness 0.38.0">
+<meta name="twitter:description" content="agent-eval-harness 0.38.0 adds a checkpoint shard audit over recorded shard ranges: coverage per tensor and state kind is recomputed as slice arithmetic, with gap and overlapped elements counted separately, padding never counting as coverage, stored bytes recomputed from stored elements at the dtype width, and required optimiser state kinds checked against the same full range as the parameters. In the example of 12 constructed tensors over 4 ranks with Adam state beside the parameters, 144 shards in all, clean records read sound at 8203 of 8203 elements covered, balance ratio 1.0015, and 98436 stored bytes. A stale shard repeating its neighbour range reads unsound at 250 gap and 250 overlapped elements, padding saved as three real elements past a tensor end reads unsound, the Adam second moment missing for two tensors under a completeness claim reads unsound, total bytes claimed for parameters only at 32812 fail against the recomputed 98436, and one slice holding shifted values reads unsound at 128 reconstruction mismatches. Three tensors, no world size declared, and completeness claimed with optimiser state undeclared each read unknown. The seeded fault benchmark catches 230 of 230, and a seeded sweep of 12 checkpoint shard fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean shard sets. 1,241 tests, 42 of them new. The records are constructed, nothing read a checkpoint file or ran a trainer, and ranges, dtypes, byte counts, and probe values are taken as given, so a correctly ranged shard holding stale values passes unless probe values were supplied, and checksums are not recomputed.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The stale shard covered 250 elements twice and left 250 missing: checkpoint shard audit in agent-eval-harness 0.38.0", "description": "agent-eval-harness 0.38.0 adds a checkpoint shard audit over recorded shard ranges: coverage per tensor and state kind is recomputed as slice arithmetic, with gap and overlapped elements counted separately, padding never counting as coverage, stored bytes recomputed from stored elements at the dtype width, and required optimiser state kinds checked against the same full range as the parameters. In the example of 12 constructed tensors over 4 ranks with Adam state beside the parameters, 144 shards in all, clean records read sound at 8203 of 8203 elements covered, balance ratio 1.0015, and 98436 stored bytes. A stale shard repeating its neighbour range reads unsound at 250 gap and 250 overlapped elements, padding saved as three real elements past a tensor end reads unsound, the Adam second moment missing for two tensors under a completeness claim reads unsound, total bytes claimed for parameters only at 32812 fail against the recomputed 98436, and one slice holding shifted values reads unsound at 128 reconstruction mismatches. Three tensors, no world size declared, and completeness claimed with optimiser state undeclared each read unknown. The seeded fault benchmark catches 230 of 230, and a seeded sweep of 12 checkpoint shard fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean shard sets. 1,241 tests, 42 of them new. The records are constructed, nothing read a checkpoint file or ran a trainer, and ranges, dtypes, byte counts, and probe values are taken as given, so a correctly ranged shard holding stale values passes unless probe values were supplied, and checksums are not recomputed.", "url": "https://prateekkumbar4546.github.io/writing/checkpoint-shard-audit-stale-shard-gap-overlap-agent-eval-harness.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["checkpoint shards", "ZeRO", "FSDP", "sharded checkpoint", "optimiser state", "coverage", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The stale shard covered 250 elements twice and left 250 missing: checkpoint shard audit in agent-eval-harness 0.38.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.38.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about sharded checkpoints, where every rank can write a file, the loader can stay quiet, and the saved ranges still fail to partition the tensors they claim to hold.</p>
+<p>A ZeRO or FSDP style sharded checkpoint is usually declared complete because every rank wrote a file and the loader did not raise. Completeness is not a file count, though. It is slice arithmetic: the flattened element ranges saved across ranks must partition each tensor exactly once. A boundary computed from a padded flattened size saves padding as real data. An off by one drops one element and duplicates its neighbour. A stale shard, left over from an earlier save or an earlier world size, leaves one range covered twice and another missing. Optimiser moments sharded on a different partition than their parameters resume attached to the wrong elements, which corrupts the first resumed step in a way that looks like a loss wobble rather than a load error. None of that shows in a file count, and training resumes either way.</p>
+<p>The quieter problem is that the two failure directions cancel in a total. A checkpoint can hold exactly the right number of stored elements and bytes while one range is duplicated and another is absent, because the duplicate and the gap are the same size. Any check that only sums sizes passes that checkpoint. Gap elements and overlapped elements have to be counted separately, per tensor, before a completeness claim means anything. The same goes for state kinds: parameters covering the full range says nothing about the Adam moments beside them, and a resume that silently reinitialises a missing second moment is a different optimiser than the one that was checkpointed.</p>
+<p>Version 0.38.0 adds <code>CheckpointTensor</code>, carrying a manifest name, flattened element count, dtype, and optionally expected probe values, and <code>CheckpointShard</code>, carrying the rank, tensor, half open element range, state kind (<code>parameter</code>, <code>exp_avg</code>, <code>exp_avg_sq</code>, or <code>other</code>), dtype, optional trailing padding count, recorded byte size, and optional slice values. The mechanism is recomputation from the recorded ranges: <code>audit_checkpoint_shards</code> recomputes coverage per tensor and state kind with gap and overlapped elements counted separately, padding never counting as coverage, stored bytes from stored elements at the dtype width, padding fraction, and rank balance ratio. Required optimiser state kinds must cover the same full range as the parameters, and where probe values are supplied the parameter slices concatenated in range order must reconstruct the manifest values, with mismatch count and largest error reported. Helpers <code>coverage_gaps</code>, <code>slices_overlap_elements</code>, <code>expected_shard_bytes</code>, <code>reconstruct_values</code>, <code>reshard_plan</code> for the balanced slices a resume at a different world size needs, and <code>tensors_needed_for_floor</code> carry the pieces.</p>
+<p>A slice past the tensor end, a tensor outside the manifest, a repeated shard id, a rank outside the declared world, a dtype differing from the manifest, recorded or claimed bytes disagreeing with the recomputed sums, and padding or balance past a claimed bound are faults. Completeness claimed with no state requirement declared, too few manifest tensors, no world size declared, and reconstruction required without values read <code>unknown</code>, because a claim that cannot be recomputed has not been checked. A proven fault reads <code>unsound</code> at any sample size; the floors only gate a clean verdict, so a small manifest can convict but cannot acquit.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=src python3 examples/checkpoint_shard_audit.py</code>, works a constructed manifest of 12 tensors over 4 ranks with Adam state beside the parameters, 144 shards in all. Nothing read a checkpoint file or ran a trainer, so the numbers describe the audit on recorded ranges, not a save or a resume. The cases read as follows.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean records</td><td><code>sound</code>, 8203 of 8203 elements covered, gap 0, overlap 0, balance ratio 1.0015, 98436 stored bytes, 0 reconstruction mismatches</td></tr>
+<tr><td>Stale shard repeating its neighbour range</td><td><code>unsound</code>, 7953 of 8203 covered, 250 gap elements and 250 overlapped elements</td></tr>
+<tr><td>Padding saved as real elements</td><td><code>unsound</code>, three elements past a tensor end, 98448 stored bytes</td></tr>
+<tr><td>Adam second moment missing for two tensors under a completeness claim</td><td><code>unsound</code>, 87172 stored bytes against the complete 98436</td></tr>
+<tr><td>Total bytes claimed for parameters only</td><td><code>unsound</code>, claimed 32812 against recomputed 98436</td></tr>
+<tr><td>One slice holding shifted values</td><td><code>unsound</code>, 128 reconstruction mismatches against the manifest probe values</td></tr>
+<tr><td>Three tensors only</td><td><code>unknown</code>, below the floor for a clean verdict</td></tr>
+<tr><td>No world size declared</td><td><code>unknown</code>, rank balance cannot be recomputed without the declared world</td></tr>
+<tr><td>Completeness claimed, optimiser state undeclared</td><td><code>unknown</code>, no state requirement to check the moments against</td></tr>
+</table>
+<p>The stale shard case is the one worth dwelling on, because the totals look healthy. Stored bytes are unchanged at 98436, the balance ratio is unchanged at 1.0015, and every rank still holds a plausible share. Only the per tensor range accounting sees it: 250 elements covered twice, 250 never covered, coverage 7953 of 8203. A resume from that checkpoint loads duplicated values into one range and whatever the loader defaults to into the other, and the run continues. The byte claim case makes the accounting version of the point: 32812 is exactly the parameter bytes, one third of the 98436 actually stored once both Adam moments are counted, so a size budget or a transfer estimate quoted from the claim understates the checkpoint threefold. The reshard helper closes the loop for world size changes: a 257 element tensor resharded to 8 ranks splits as ranges of 33 then 32, partitioning the tensor exactly once at the new world size. The seeded fault benchmark grows to 230 faults in this release, covering checkpoint shard gap, stale overlap, padding as data, missing moment, bytes underclaimed, and shifted values faults, thin manifest and undeclared world size guards, plus a clean false positive guard, and reads 230 of 230 caught. A seeded sweep in the tests runs 12 checkpoint shard fault families across 10 seeds each and detects 120 of 120, with 10 clean shard sets and 0 false positives. The full suite at this release is 1,241 tests, 42 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The records in the example are constructed, nothing read a checkpoint file or ran a trainer, and ranges, dtypes, byte counts, and probe values are taken as given. The audit checks recorded ranges, not the bytes on disk: a correctly ranged shard holding stale or corrupt values passes unless probe values were supplied for that tensor, checksums are not recomputed, and a tensor missing from both the manifest and the shards cannot be ruled out. A manifest that understates a tensor size makes a truncated checkpoint read complete, because coverage is only ever against the declared element counts. What the audit does settle is narrower and checkable: given this manifest and these recorded shards, the ranges partition each tensor exactly once per required state kind, padding is not counted as data, the stored bytes are the bytes those ranges and dtypes imply, and the slices reconstruct the probe values where probes were supplied, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="best-of-n-selection-audit-accuracy-above-coverage-agent-eval-harness.html">the best of n selection audit in agent-eval-harness 0.37.0</a>, the previous release in this repo, <a href="fsdp-sharding-contracts-gather-late-agent-loop-runtime.html">fully sharded data parallel contracts in agent-loop-runtime 0.30.0</a>, whose gather is what reassembles shards like these, and <a href="checkpoint-resume-equivalence-restart-balance-100-agent-loop-contracts.html">checkpoint resume equivalence contracts in agent-loop-contracts</a>, which check what a resume restores once the shards load.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
