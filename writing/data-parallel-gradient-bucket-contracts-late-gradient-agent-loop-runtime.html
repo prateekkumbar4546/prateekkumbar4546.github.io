@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One late gradient held the whole bucket hostage: data parallel gradient bucket contracts in agent-loop-runtime 0.29.0</title>
+<meta name="description" content="agent-loop-runtime 0.29.0 adds data parallel gradient bucket contracts: a bucket allreduce can launch only when every gradient in the bucket is ready on a rank and completes only when every rank has launched it, so bucket membership decides how much gradient communication hides behind backward compute and how much is exposed after backward ends. Four bucket policies replay the same declared parameters, reverse registration, ready order, single bucket per dtype, and per parameter, and contracts bound exposed time, bucket count, blocked buckets, total communication time, and overlap fraction. In the seeded eval at seed 42, interleaved branches pushed reverse registration exposed communication to 0.0609 seconds against 0.0097 for ready order buckets while uniform layers tied at 0.0038, an unused branch with detection on exposed 0.0176 with nothing passing the contract, and one large late embedding exposed 0.0506 under every policy. Seeded fault injection failed every injected fault in every scenario and named the expected kind each time, 10 of 10 fault kinds, with clean records passing at 0.0000 failed. 1,014 tests, 36 of them new. The ready times are declared inputs, nothing ran on a GPU or a collective library, and communication is one serialized stream with a ring byte term, so the numbers are a layout gate and an audit check, not a training measurement.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/data-parallel-gradient-bucket-contracts-late-gradient-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="One late gradient held the whole bucket hostage: data parallel gradient bucket contracts in agent-loop-runtime 0.29.0">
+<meta property="og:description" content="agent-loop-runtime 0.29.0 adds data parallel gradient bucket contracts: a bucket allreduce can launch only when every gradient in the bucket is ready on a rank and completes only when every rank has launched it, so bucket membership decides how much gradient communication hides behind backward compute and how much is exposed after backward ends. Four bucket policies replay the same declared parameters, reverse registration, ready order, single bucket per dtype, and per parameter, and contracts bound exposed time, bucket count, blocked buckets, total communication time, and overlap fraction. In the seeded eval at seed 42, interleaved branches pushed reverse registration exposed communication to 0.0609 seconds against 0.0097 for ready order buckets while uniform layers tied at 0.0038, an unused branch with detection on exposed 0.0176 with nothing passing the contract, and one large late embedding exposed 0.0506 under every policy. Seeded fault injection failed every injected fault in every scenario and named the expected kind each time, 10 of 10 fault kinds, with clean records passing at 0.0000 failed. 1,014 tests, 36 of them new. The ready times are declared inputs, nothing ran on a GPU or a collective library, and communication is one serialized stream with a ring byte term, so the numbers are a layout gate and an audit check, not a training measurement.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/data-parallel-gradient-bucket-contracts-late-gradient-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One late gradient held the whole bucket hostage: data parallel gradient bucket contracts in agent-loop-runtime 0.29.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.29.0 adds data parallel gradient bucket contracts: a bucket allreduce can launch only when every gradient in the bucket is ready on a rank and completes only when every rank has launched it, so bucket membership decides how much gradient communication hides behind backward compute and how much is exposed after backward ends. Four bucket policies replay the same declared parameters, reverse registration, ready order, single bucket per dtype, and per parameter, and contracts bound exposed time, bucket count, blocked buckets, total communication time, and overlap fraction. In the seeded eval at seed 42, interleaved branches pushed reverse registration exposed communication to 0.0609 seconds against 0.0097 for ready order buckets while uniform layers tied at 0.0038, an unused branch with detection on exposed 0.0176 with nothing passing the contract, and one large late embedding exposed 0.0506 under every policy. Seeded fault injection failed every injected fault in every scenario and named the expected kind each time, 10 of 10 fault kinds, with clean records passing at 0.0000 failed. 1,014 tests, 36 of them new. The ready times are declared inputs, nothing ran on a GPU or a collective library, and communication is one serialized stream with a ring byte term, so the numbers are a layout gate and an audit check, not a training measurement.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "One late gradient held the whole bucket hostage: data parallel gradient bucket contracts in agent-loop-runtime 0.29.0", "description": "agent-loop-runtime 0.29.0 adds data parallel gradient bucket contracts: a bucket allreduce can launch only when every gradient in the bucket is ready on a rank and completes only when every rank has launched it, so bucket membership decides how much gradient communication hides behind backward compute and how much is exposed after backward ends. Four bucket policies replay the same declared parameters, reverse registration, ready order, single bucket per dtype, and per parameter, and contracts bound exposed time, bucket count, blocked buckets, total communication time, and overlap fraction. In the seeded eval at seed 42, interleaved branches pushed reverse registration exposed communication to 0.0609 seconds against 0.0097 for ready order buckets while uniform layers tied at 0.0038, an unused branch with detection on exposed 0.0176 with nothing passing the contract, and one large late embedding exposed 0.0506 under every policy. Seeded fault injection failed every injected fault in every scenario and named the expected kind each time, 10 of 10 fault kinds, with clean records passing at 0.0000 failed. 1,014 tests, 36 of them new. The ready times are declared inputs, nothing ran on a GPU or a collective library, and communication is one serialized stream with a ring byte term, so the numbers are a layout gate and an audit check, not a training measurement.", "url": "https://prateekkumbar4546.github.io/writing/data-parallel-gradient-bucket-contracts-late-gradient-agent-loop-runtime.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["data parallel training", "gradient buckets", "allreduce", "communication overlap", "training", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One late gradient held the whole bucket hostage: data parallel gradient bucket contracts in agent-loop-runtime 0.29.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.29.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about gradient bucket layout in data parallel training, where a bucket cannot launch until its slowest gradient exists.</p>
+<p>Data parallel training overlaps gradient communication with backward compute by grouping parameter gradients into buckets. A bucket allreduce can launch only when every gradient in the bucket is ready on a rank, and the collective completes only when every rank has launched it, so bucket membership decides how much communication hides behind the rest of backward and how much is exposed after backward ends. Buckets are usually built in reverse registration order, which approximates the order gradients become ready. When the approximation is wrong, with shared layers, branches, or parameters that receive gradients early despite being registered late, one late gradient holds a whole bucket of ready gradients hostage. Unused parameters are the sharper failure: a parameter that takes no part in the loss on some rank in some step never produces a gradient there, so with unused parameter detection off its bucket waits for a ready signal that never arrives and the step hangs, and with detection on it is marked ready only after a graph traversal, usually late.</p>
+<p>Version 0.29.0 adds <code>DdpBucketPlanner</code>, which replays four bucket policies over declared parameters: registration order, size in bytes, dtype, and the time each gradient becomes ready on each rank, with <code>None</code> where a parameter is unused. Reverse registration is the usual initial layout, ready order groups gradients by when they become ready on the slowest rank, single bucket removes the byte cap, and per parameter gives every gradient its own collective. Buckets never mix dtypes, a parameter larger than the cap gets a bucket of its own, and frozen parameters are excluded. Plans report bucket membership and bytes, per rank and collective ready times, blocked buckets, unused parameters, and a communication schedule with collectives serialized on one stream in collective ready order, each costing a fixed latency plus a ring allreduce byte term. Exposed time is how long communication runs past the end of backward. A <code>DdpBucketContract</code> bounds exposed time, bucket count, blocked buckets, total communication time, and overlap fraction, names every broken bound, and policy choice picks the passing policy with the lowest exposed time, returning none when nothing passes.</p>
+<p>The second half is an audit of recorded launches. <code>audit_bucket_launches</code> grades recorded launches against the declared parameters and a stated policy: every bucket that can become ready on a rank launches exactly once there with the declared byte count, no launch precedes the moment every gradient in the bucket is ready on that rank, a bucket blocked by an unused parameter does not launch, sequence numbers are a gap free order, and the launch order agrees across ranks, because collectives issued in different orders can match the wrong partners. Findings are structured, and records under a caller stated minimum read <code>unknown</code> rather than passing by vacuity.</p>
+<h2>The seeded example and eval</h2>
+<p>The example, <code>python3 examples/run_ddp_buckets_example.py</code>, replays one declared parameter set under all four policies. Reverse registration exposed 0.0383 seconds across 6 buckets and failed the contract, ready order exposed 0.0145 seconds across 8 buckets with overlap 0.6250 and passed, a single bucket exposed 0.0378 seconds, and per parameter collectives exposed the least, 0.0100 seconds across 12 buckets, but still failed, because exposed time is not the only bound. Policy choice picked ready order, the passing policy with the lowest exposed time. With an unused parameter and detection off, one bucket was blocked and exposed time was undefined; with detection on, no bucket was blocked and exposed time was 0.0016 seconds. Clean recorded launches passed, and swapping the launch order on one rank failed with an order mismatch finding naming both orders.</p>
+<p>The seeded eval, <code>python3 eval/run_ddp_buckets_eval.py</code>, replays five families under all four policies: uniform layers whose gradients become ready in reverse registration order, two interleaved branches where the large parameters are ready early and the small ones late, many small parameters whose gradients bunch near the end of backward, a conditional branch unused on some ranks with detection on, and one large embedding whose gradient arrives late. It runs 10 scenarios per family at seed 42 on 4 ranks with an 8 MiB bucket cap, 2 GB/s declared bandwidth, and 100 microseconds of latency per collective. The contract bounds exposed communication at 0.010 seconds, blocked buckets at zero, and bucket count at 20. Shapes are scenario inputs, not measurements from a training run.</p>
+<table>
+<tr><th>Family</th><th>Exposed reverse</th><th>Exposed ready</th><th>Exposed single</th><th>Exposed per param</th><th>Buckets ready</th><th>Chosen ready</th><th>Chosen none</th></tr>
+<tr><td>uniform_layers</td><td>0.0038</td><td>0.0038</td><td>0.0736</td><td>0.0029</td><td>15.1</td><td>0.0000</td><td>0.0000</td></tr>
+<tr><td>skewed_ready</td><td>0.0609</td><td>0.0097</td><td>0.0756</td><td>0.0061</td><td>15.0</td><td>0.6000</td><td>0.4000</td></tr>
+<tr><td>many_small</td><td>0.0034</td><td>0.0034</td><td>0.0034</td><td>0.0036</td><td>1.0</td><td>0.0000</td><td>0.0000</td></tr>
+<tr><td>unused_branch</td><td>0.0176</td><td>0.0176</td><td>0.0750</td><td>0.0164</td><td>16.0</td><td>0.0000</td><td>1.0000</td></tr>
+<tr><td>large_embedding</td><td>0.0506</td><td>0.0506</td><td>0.1204</td><td>0.0506</td><td>15.5</td><td>0.0000</td><td>1.0000</td></tr>
+</table>
+<p>Read the skewed row first. When large early gradients are paired with small late ones, reverse registration buckets cannot launch until backward is nearly done and exposed communication reaches 0.0609 seconds, close to the single bucket figure, while ready order grouping cuts it to 0.0097, and ready order was the chosen policy in 0.6000 of those scenarios. The uniform row is the control: reverse registration already matches ready order there and the two policies tie at 0.0038, so the rebuild only pays when the approximation is wrong. Many small parameters show the other end of the trade, where 120 per parameter collectives expose 0.0036 seconds, slightly more than one bucket at 0.0034 once latency is charged, and the bucket count bound excludes them anyway. The unused branch and large embedding rows chose nothing in every scenario: detection unblocks the step but marks unused parameters ready at the end of backward, so the unused branch still exposed 0.0176 seconds, and no layout starts the embedding collective before its gradient exists, so it exposed 0.0506 seconds under every policy. Both need a model or schedule change rather than a bucket rule, and the contract saying so is the point.</p>
+<p>A second seeded pass injects one named fault at a time into clean recorded bucket launches. Clean records failed at 0.0000, and duplicate launch, duplicate sequence, launched blocked bucket, missing launch, order mismatch, premature launch, sequence gap, unknown bucket, unknown rank, and wrong bytes each failed at 1.0000 and named the expected kind at 1.0000: 10 of 10 fault kinds caught in every scenario. The full suite at this release is 1,014 tests, 36 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This is accounting over declared parameter sizes and gradient ready times, not a training measurement: the ready times are inputs, not a real backward pass, and a parameter never declared cannot be caught. Unused parameters are marked ready at one declared time when detection is on, which is a simplification of graph traversal timing. Communication is one serialized stream with a ring allreduce byte term and a fixed latency, with no topology, hierarchical allreduce, compression, or contention, and synchronization suppression during accumulation and sharded optimizer state are out of scope. Nothing ran on a GPU or a collective library, and fault injection is synthetic corruption of the record, not an observation from a cluster; detection means the audit named the finding in a trace that recorded the fault. What the contracts do settle is narrower and checkable: given these declared parameters and ready times, this bucket layout exposes this much communication past the end of backward, or no layout passes and the bound that failed is named.</p>
+<p>Neighbouring notes cover <a href="gradient-accumulation-loss-scale-contracts-short-microbatch-agent-loop-runtime.html">the gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0</a>, the previous release in this repo, and <a href="expert-parallel-all-to-all-contracts-never-combined-agent-loop-runtime.html">the expert parallel all to all routing contracts in agent-loop-runtime 0.27.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
