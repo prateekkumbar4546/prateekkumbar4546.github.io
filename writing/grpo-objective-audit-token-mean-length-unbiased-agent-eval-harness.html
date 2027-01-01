@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The token mean claimed length unbiased and longer completions carried more weight: GRPO objective audit in agent-eval-harness 0.35.0</title>
+<meta name="description" content="agent-eval-harness 0.35.0 extends the GRPO audit from group relative advantages to the objective arithmetic around them: the clipped surrogate is recomputed at the declared token or sequence ratio level, the KL term at the declared k1, k2, or k3 estimator, and the aggregate loss at the declared token mean, sequence mean, group mean, or constant denominator aggregation, with reward bounds and clipping, the entropy coefficient sign and term, policy staleness, and an importance ratio cap checked the same way. In the seeded example of 32 constructed prompts, clean objective records read sound, a surrogate loss 0.5 past the clipped value reads unsound at largest error 0.5000, a sequence mean aggregate of 0.0321 under a token mean claim recomputing to 0.0376 reads unsound, a token mean over varying lengths claimed length unbiased reads unsound, and a negative entropy coefficient reads unsound with 256 recorded entropy terms disagreeing. The seeded fault benchmark catches 203 of 203, and a seeded sweep of 12 objective fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,115 tests, 11 of them new. The records are constructed, nothing ran a model, a sampler, or a trainer, and the audit checks recorded groups, not the trainer, so rewards wrong the same way for every completion in a group and log probabilities recorded against the wrong completion pass if the arithmetic is consistent.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/grpo-objective-audit-token-mean-length-unbiased-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The token mean claimed length unbiased and longer completions carried more weight: GRPO objective audit in agent-eval-harness 0.35.0">
+<meta property="og:description" content="agent-eval-harness 0.35.0 extends the GRPO audit from group relative advantages to the objective arithmetic around them: the clipped surrogate is recomputed at the declared token or sequence ratio level, the KL term at the declared k1, k2, or k3 estimator, and the aggregate loss at the declared token mean, sequence mean, group mean, or constant denominator aggregation, with reward bounds and clipping, the entropy coefficient sign and term, policy staleness, and an importance ratio cap checked the same way. In the seeded example of 32 constructed prompts, clean objective records read sound, a surrogate loss 0.5 past the clipped value reads unsound at largest error 0.5000, a sequence mean aggregate of 0.0321 under a token mean claim recomputing to 0.0376 reads unsound, a token mean over varying lengths claimed length unbiased reads unsound, and a negative entropy coefficient reads unsound with 256 recorded entropy terms disagreeing. The seeded fault benchmark catches 203 of 203, and a seeded sweep of 12 objective fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,115 tests, 11 of them new. The records are constructed, nothing ran a model, a sampler, or a trainer, and the audit checks recorded groups, not the trainer, so rewards wrong the same way for every completion in a group and log probabilities recorded against the wrong completion pass if the arithmetic is consistent.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/grpo-objective-audit-token-mean-length-unbiased-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The token mean claimed length unbiased and longer completions carried more weight: GRPO objective audit in agent-eval-harness 0.35.0">
+<meta name="twitter:description" content="agent-eval-harness 0.35.0 extends the GRPO audit from group relative advantages to the objective arithmetic around them: the clipped surrogate is recomputed at the declared token or sequence ratio level, the KL term at the declared k1, k2, or k3 estimator, and the aggregate loss at the declared token mean, sequence mean, group mean, or constant denominator aggregation, with reward bounds and clipping, the entropy coefficient sign and term, policy staleness, and an importance ratio cap checked the same way. In the seeded example of 32 constructed prompts, clean objective records read sound, a surrogate loss 0.5 past the clipped value reads unsound at largest error 0.5000, a sequence mean aggregate of 0.0321 under a token mean claim recomputing to 0.0376 reads unsound, a token mean over varying lengths claimed length unbiased reads unsound, and a negative entropy coefficient reads unsound with 256 recorded entropy terms disagreeing. The seeded fault benchmark catches 203 of 203, and a seeded sweep of 12 objective fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,115 tests, 11 of them new. The records are constructed, nothing ran a model, a sampler, or a trainer, and the audit checks recorded groups, not the trainer, so rewards wrong the same way for every completion in a group and log probabilities recorded against the wrong completion pass if the arithmetic is consistent.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The token mean claimed length unbiased and longer completions carried more weight: GRPO objective audit in agent-eval-harness 0.35.0", "description": "agent-eval-harness 0.35.0 extends the GRPO audit from group relative advantages to the objective arithmetic around them: the clipped surrogate is recomputed at the declared token or sequence ratio level, the KL term at the declared k1, k2, or k3 estimator, and the aggregate loss at the declared token mean, sequence mean, group mean, or constant denominator aggregation, with reward bounds and clipping, the entropy coefficient sign and term, policy staleness, and an importance ratio cap checked the same way. In the seeded example of 32 constructed prompts, clean objective records read sound, a surrogate loss 0.5 past the clipped value reads unsound at largest error 0.5000, a sequence mean aggregate of 0.0321 under a token mean claim recomputing to 0.0376 reads unsound, a token mean over varying lengths claimed length unbiased reads unsound, and a negative entropy coefficient reads unsound with 256 recorded entropy terms disagreeing. The seeded fault benchmark catches 203 of 203, and a seeded sweep of 12 objective fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,115 tests, 11 of them new. The records are constructed, nothing ran a model, a sampler, or a trainer, and the audit checks recorded groups, not the trainer, so rewards wrong the same way for every completion in a group and log probabilities recorded against the wrong completion pass if the arithmetic is consistent.", "url": "https://prateekkumbar4546.github.io/writing/grpo-objective-audit-token-mean-length-unbiased-agent-eval-harness.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["GRPO", "post-training", "Dr. GRPO", "loss aggregation", "KL estimator", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The token mean claimed length unbiased and longer completions carried more weight: GRPO objective audit in agent-eval-harness 0.35.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.35.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the objective arithmetic around a group relative advantage, where each choice still trains after it stops matching the recipe the run declares.</p>
+<p>The GRPO audit in this repo already recomputed the group relative advantages from the recorded rewards. That settles whether the advantage signal is the declared one, and it settles nothing about what the trainer then does with it. The clipped surrogate can clip each token ratio or one sequence ratio per completion, and recording one level under a claim of the other still trains, on a different trust region. The KL term is an estimator with a sign convention, and a first order estimate recorded under a third order claim understates how far the policy moved from the reference. Loss aggregation decides how much a long completion counts: a token mean over varying lengths gives longer completions more weight, so calling that aggregation length unbiased is a claim the arithmetic contradicts. Reward clipping, the entropy bonus sign, and completions sampled from a stale policy version each change the signal the same quiet way. None of these bugs raises.</p>
+<p>Version 0.35.0 extends <code>GRPOCompletion</code> with optional objective records: the prompt id recorded for the completion, per token policy, behaviour, and reference log probabilities, per token losses, the recorded surrogate loss, the raw reward before shaping, entropy and its recorded loss term, and policy and behaviour versions. It adds the helpers <code>grpo_kl_estimate</code>, <code>grpo_surrogate_loss</code>, and <code>aggregate_grpo_loss</code>. The mechanism is recomputation under the declared recipe: <code>audit_grpo</code> recomputes the clipped surrogate at the declared <code>ratio_level</code>, token level or sequence level as the exponential of the mean log ratio, the declared <code>kl_estimator</code> among <code>k1</code>, <code>k2</code>, and <code>k3</code> with <code>k2</code> and <code>k3</code> required non-negative, and the declared <code>loss_aggregation</code> among <code>token_mean</code>, <code>sequence_mean</code>, <code>group_mean</code>, and <code>constant_denominator</code> in the Dr. GRPO style, from per token losses recorded directly or derived from the token level surrogate. A token mean over varying lengths with <code>claim_length_unbiased</code> is flagged. Declared reward bounds, reward clipping from the raw reward, the entropy coefficient sign and term, <code>max_policy_staleness</code>, and <code>importance_ratio_cap</code> are checked the same way, and a group of one or a completion recorded under another prompt id is a fault.</p>
+<p>Verdicts follow the evidence, as in the earlier audits in this repo. Missing objective records, per token losses, raw rewards, versions, or ratios read <code>unknown</code> where the claim needs them, because a claim that cannot be recomputed has not been checked. A proven fault reads <code>unsound</code> at any sample size; the floors only gate a clean verdict, so a small sample can convict but cannot acquit.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=src python3 examples/grpo_audit.py</code>, adds constructed objective records on the same 32 prompts with 8 completions each that the advantage audit uses. Nothing ran a model, a sampler, or a trainer, so the numbers describe the audit on recorded groups, not a training run. The objective cases read as follows.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean objective records</td><td><code>sound</code>, 32 informative groups, 0 degenerate, 0 advantage mismatches, degenerate fraction 0.0000</td></tr>
+<tr><td>Surrogate loss past the clipped value</td><td><code>unsound</code>, 1 recorded surrogate loss disagreeing with the token level clipped surrogate recomputed from the recorded log probabilities, largest error 0.5000</td></tr>
+<tr><td>Sequence mean aggregate recorded, token mean claimed</td><td><code>unsound</code>, recorded aggregate loss 0.0321 disagreeing with the token mean aggregation recomputed from the per token losses at 0.0376</td></tr>
+<tr><td>Token mean claimed length unbiased</td><td><code>unsound</code>, token mean aggregation over varying completion lengths claimed length unbiased, but longer completions carry more weight under a token mean</td></tr>
+<tr><td>Negative entropy coefficient</td><td><code>unsound</code>, the declared entropy bonus penalises entropy instead of rewarding it, 256 recorded entropy terms disagreeing with the negative declared coefficient times the recorded entropy</td></tr>
+</table>
+<p>The aggregation case is the one worth dwelling on, because both numbers are plausible losses. The recorded aggregate, 0.0321, is a correct sequence mean; it is only wrong under the token mean claim, where the same per token losses recompute to 0.0376. A dashboard watching the loss curve cannot tell the two apart, and the difference is exactly the length weighting the recipe was supposed to settle: under a token mean a long completion moves the gradient more than a short one, and under a sequence mean it does not. The length unbiased case makes the same point as a claim rather than a number. The seeded fault benchmark grows to 203 faults in this release, covering GRPO surrogate, KL estimator, aggregation, length bias claim, entropy sign, staleness, ratio cap, prompt mismatch, and singleton group faults plus a clean objective false positive guard, and reads 203 of 203 caught. A seeded sweep in the tests runs 12 objective fault families across 10 seeds each and detects 120 of 120, with 10 clean record sets and 0 false positives. The full suite at this release is 1,115 tests, 11 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The records in the example are constructed, and the audit checks recorded groups, not the trainer, not the sampler, and not the reward. Rewards wrong the same way for every completion in a group pass here, because a group relative baseline cancels a shared error, and so do advantages applied to the wrong tokens and log probabilities recorded against the wrong completion, as long as the arithmetic is consistent. The sequence ratio convention is the mean log ratio form, not the summed form some trainers use, so a run recording the summed form needs that convention declared rather than audited against this one. Aggregation is checked only where per token losses or token log probabilities were recorded; without them the verdict is <code>unknown</code>, not a pass. Nothing here ran a model, a sampler, or a GPU, and one audited set of groups says nothing about whether the clip range, the KL coefficient, or the aggregation was well chosen, or whether GRPO was the right call for the task. What the audit does settle is narrower and checkable: given these recorded groups and this declared recipe, the recorded surrogate, KL term, aggregate loss, reward shaping, and entropy term are the numbers that recipe produces, or the verdict names where they are not.</p>
+<p>Neighbouring notes cover <a href="ppo-audit-clipping-dropped-agent-eval-harness.html">the PPO audit in agent-eval-harness 0.34.0</a>, the previous release in this repo, and <a href="grpo-advantage-audit-mean-only-under-std-claim-agent-eval-harness.html">the GRPO group-relative advantage audit in agent-eval-harness 0.31.0</a>, which this release extends.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
