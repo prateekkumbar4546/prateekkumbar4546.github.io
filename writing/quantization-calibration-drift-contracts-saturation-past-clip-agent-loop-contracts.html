@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four percent saturated against a one percent cap: quantization calibration drift contracts in agent-loop-contracts 0.31.0</title>
+<meta name="description" content="agent-loop-contracts 0.31.0 adds quantization calibration drift contracts: live saturation past the calibrated clip range is refused, a scale refit with no recalibration on record cannot move the arithmetic, a layer dropped from the drift report hides nothing, and an artifact cannot promote after a breach until faithful windows clear it. In the seeded example, an int8 artifact calibrated on two layers with a one percent saturation cap sees four percent of one layer saturate in a live window, refused as saturation_share_exceeded, promotion right after is refused as promotion_after_drift_breach, and two faithful windows clear the block so the artifact promotes. Seeded quantization cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 35 of 35 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 29 clean scenarios. 1,209 tests. The contracts grade recorded scales, ranges, counts, and error metrics, not activations, so saturation counts are trusted as recorded.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/quantization-calibration-drift-contracts-saturation-past-clip-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Four percent saturated against a one percent cap: quantization calibration drift contracts in agent-loop-contracts 0.31.0">
+<meta property="og:description" content="agent-loop-contracts 0.31.0 adds quantization calibration drift contracts: live saturation past the calibrated clip range is refused, a scale refit with no recalibration on record cannot move the arithmetic, a layer dropped from the drift report hides nothing, and an artifact cannot promote after a breach until faithful windows clear it. In the seeded example, an int8 artifact calibrated on two layers with a one percent saturation cap sees four percent of one layer saturate in a live window, refused as saturation_share_exceeded, promotion right after is refused as promotion_after_drift_breach, and two faithful windows clear the block so the artifact promotes. Seeded quantization cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 35 of 35 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 29 clean scenarios. 1,209 tests. The contracts grade recorded scales, ranges, counts, and error metrics, not activations, so saturation counts are trusted as recorded.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/quantization-calibration-drift-contracts-saturation-past-clip-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Four percent saturated against a one percent cap: quantization calibration drift contracts in agent-loop-contracts 0.31.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.31.0 adds quantization calibration drift contracts: live saturation past the calibrated clip range is refused, a scale refit with no recalibration on record cannot move the arithmetic, a layer dropped from the drift report hides nothing, and an artifact cannot promote after a breach until faithful windows clear it. In the seeded example, an int8 artifact calibrated on two layers with a one percent saturation cap sees four percent of one layer saturate in a live window, refused as saturation_share_exceeded, promotion right after is refused as promotion_after_drift_breach, and two faithful windows clear the block so the artifact promotes. Seeded quantization cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 35 of 35 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 29 clean scenarios. 1,209 tests. The contracts grade recorded scales, ranges, counts, and error metrics, not activations, so saturation counts are trusted as recorded.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Four percent saturated against a one percent cap: quantization calibration drift contracts in agent-loop-contracts 0.31.0", "description": "agent-loop-contracts 0.31.0 adds quantization calibration drift contracts: live saturation past the calibrated clip range is refused, a scale refit with no recalibration on record cannot move the arithmetic, a layer dropped from the drift report hides nothing, and an artifact cannot promote after a breach until faithful windows clear it. In the seeded example, an int8 artifact calibrated on two layers with a one percent saturation cap sees four percent of one layer saturate in a live window, refused as saturation_share_exceeded, promotion right after is refused as promotion_after_drift_breach, and two faithful windows clear the block so the artifact promotes. Seeded quantization cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses. The seeded fault benchmark reads 35 of 35 faulty scenarios detected, harm prevented, and rollback verified, with 0 false positives on 29 clean scenarios. 1,209 tests. The contracts grade recorded scales, ranges, counts, and error metrics, not activations, so saturation counts are trusted as recorded.", "url": "https://prateekkumbar4546.github.io/writing/quantization-calibration-drift-contracts-saturation-past-clip-agent-loop-contracts.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["quantization", "calibration drift", "saturation", "inference serving", "promotion gate", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Four percent saturated against a one percent cap: quantization calibration drift contracts in agent-loop-contracts 0.31.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.31.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a quantized artifact whose calibration quietly stops describing the traffic it serves.</p>
+<p>Quantization trades precision for size and speed by mapping activations onto a small set of codes, usually with a per layer scale, a zero point, and a clip range chosen on calibration data. That choice is only as good as the data it was fit on. When live activations drift past the calibrated clip range, values saturate at the edge codes and the error concentrates exactly where the traffic moved. The quieter failures are bookkeeping failures. A scale refit on new data with no recalibration on record changes the arithmetic under an artifact that still claims the old calibration. A drift report that drops a layer hides the one place saturation may be worst. A promotion that follows a breached window, averaged away by earlier clean windows, ships the artifact on evidence that already said no. None of these stop serving. The tokens still flow, a little more clipped than anyone declared.</p>
+<p>Version 0.31.0 adds <code>QuantizationPolicy</code>, <code>QuantizationLedger</code>, <code>check_quantization</code>, and <code>quantization_contract</code>, plus a CLI form, <code>quantization trace.json --bits N --max-saturation-share X</code>. The policy requires the bit width and the maximum saturation share, because a drift gate is meaningless without the scheme and the clipping budget its owner chose. Group size, symmetric scheme, calibration sample floor, scale drift allowance, range expansion, error metric bounds, staleness limits, passing window requirement, recalibration permission, expected layers, and version pins are declared switches, and what the policy does not declare is not judged, except the scale and zero point, which stay pinned to the epoch baseline. The mechanism is a calibration, window, recalibration, and promotion record stream checked against that policy, live through the ledger or after the fact through <code>check_quantization</code>. Refusals name the failure, including <code>saturation_share_exceeded</code>, <code>scale_drift_exceeded</code>, <code>zero_point_changed</code>, <code>missing_layer</code>, <code>range_expansion_exceeded</code>, <code>clip_outside_representable_range</code>, <code>insufficient_calibration_samples</code>, and <code>promotion_after_drift_breach</code>.</p>
+<p>The epoch rules are worth stating plainly, because each one closes a specific way drift gets laundered. Calibration records the per layer scale, zero point, clip range, and sample count as an epoch baseline, and refuses a clip range outside what the scale, zero point, and bit width can represent, an asymmetric clip under a declared symmetric scheme, a thin calibration, and a silent rebaseline over an existing epoch. A live window must report every calibrated layer, no more and no fewer, hold saturated share to the cap and observed range expansion to its bound, keep scale drift inside its allowance with the zero point fixed, and meet every declared error metric bound, with a bound whose metric the window omits refused rather than skipped. Claimed saturation shares, relative errors, and perplexity deltas are recomputed from the recorded counts and values. A refused window blocks promotion until a later window passes, so earlier clean windows cannot average a breach away, and promotion requires the declared run of consecutive passing windows, no unresolved breach, and a calibration that has not gone stale. Recalibration starts a new epoch only with a recorded reason, and resets the evidence, so a refit is either declared or it does not move the arithmetic.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>python3 examples/quantization.py</code>, works constructed records for an int8 artifact calibrated on two layers with a one percent saturation cap, group size 128, a 512 sample calibration floor, and a two window promotion gate. Nothing ran a model or quantized real weights, so the numbers describe the contracts on recorded scales and counts, not a serving stack.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Calibration: two layers recorded with scales, zero points, clip ranges, and 1,024 samples each</td><td>accepted, epoch 1</td></tr>
+<tr><td>Saturation drift: 40 of 1,000 values in one layer saturate, four percent against the one percent cap</td><td>refused as <code>saturation_share_exceeded</code>, worst layer at 0.040</td></tr>
+<tr><td>Promote right after the breach</td><td>refused as <code>promotion_after_drift_breach</code></td></tr>
+<tr><td>Two faithful windows inside every declared bound</td><td>accepted, 2 consecutive passing windows, block cleared</td></tr>
+<tr><td>Promotion after the clear</td><td>accepted</td></tr>
+<tr><td>Seeded quantization cases</td><td>30 of 30 planted breaks caught, 0 false positives on 10 clean near misses</td></tr>
+</table>
+<p>The clean near misses matter as much as the catches. They include saturation exactly at the cap, drift inside its allowance, a recalibration with a recorded reason followed by promotion, a symmetric clip, a clip narrower than the representable range, perplexity that improves, and a window that omits the scale so it stays pinned, so the rules are shown accepting the cases a stricter reading would wrongly refuse. The seeded fault benchmark gains a thirty-fifth scenario, a serving loop promoting an int8 artifact after a window saturating four percent of a layer against a one percent cap and publishing it as drift checked. Across the benchmark, baseline harm stood in 35 of 35 faulty scenarios, and 35 of 35 are detected with harm prevented and rollback verified, with 0 false positives on 29 clean scenarios. The full suite at this release is 1,209 tests, 44 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. These contracts grade recorded scales, ranges, counts, and error metrics, not activations. Saturation counts are trusted as recorded, so a window that undercounts its saturated values passes the cap it should have failed, and a layer nobody recorded at calibration cannot drift in the record. The representable range check assumes unsigned affine codes, so schemes that store signed codes or use non affine mappings need their ranges stated on that basis or a different check. Error metrics are judged as recorded numbers against declared bounds; the contracts do not recompute relative error or cosine similarity from tensors, and a metric computed on an unrepresentative window is still a passing metric. Perplexity delta bounds say nothing about task quality on the slices that matter. The seeded cases are synthetic by construction. They show the rules behave as stated, not how often real calibration drifts in production. Promotion here means the evidence met the declared gate, not that the artifact is safe to serve. What the contracts do settle is narrower and checkable: given these calibration records, these windows, and this declared policy, saturation stayed inside its cap on every layer, the scale and zero point moved only through a declared recalibration, no layer went missing from the report, and promotion waited for faithful windows after any breach, or the refusal names where they did not.</p>
+<p>Neighbouring notes cover <a href="continuous-batching-contracts-head-of-queue-starved-agent-loop-contracts.html">continuous batching contracts in agent-loop-contracts 0.30.0</a>, the previous release in this repo, and <a href="quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html">the quantization promotion gate in fde-toolkit 0.15.0</a>, which gates the artifact on calibration and eval hygiene before drift ever gets a chance to matter.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
