@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The gather finished after the compute that needed it: fully sharded data parallel contracts in agent-loop-runtime 0.30.0</title>
+<meta name="description" content="agent-loop-runtime 0.30.0 adds fully sharded data parallel contracts that replay four layouts over the same declared units: no shard, shard gradients and optimizer state, full shard, and hybrid shard. In the example, replicated peak is 3172.7 MB, shard grad op 820.7 MB, full shard 516.7 MB and hybrid 900.7 MB, and only full shard passes the declared contract. Prefetch depth trades memory for exposed time: on compute light units, depth 0 exposes 0.1022 seconds at 500.7 MB, depth 1 exposes 0.0667 seconds at 516.7 MB, and no reshard exposes 0.0337 seconds at 868.7 MB. The seeded eval (seed 42, 10 scenarios per family) finds uniform layers at 515.9 MB full shard peak, compute light and large embedding families choosing none, and fault injection catching 12 of 12 fault kinds with clean records at 0 failed. 1,049 tests. Limits: declared unit sizes and compute times, no real model or GPU, one serialized communication stream with no topology or contention, and no allocator model.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/fsdp-sharding-contracts-gather-late-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The gather finished after the compute that needed it: fully sharded data parallel contracts in agent-loop-runtime 0.30.0">
+<meta property="og:description" content="agent-loop-runtime 0.30.0 adds fully sharded data parallel contracts that replay four layouts over the same declared units: no shard, shard gradients and optimizer state, full shard, and hybrid shard. In the example, replicated peak is 3172.7 MB, shard grad op 820.7 MB, full shard 516.7 MB and hybrid 900.7 MB, and only full shard passes the declared contract. Prefetch depth trades memory for exposed time: on compute light units, depth 0 exposes 0.1022 seconds at 500.7 MB, depth 1 exposes 0.0667 seconds at 516.7 MB, and no reshard exposes 0.0337 seconds at 868.7 MB. The seeded eval (seed 42, 10 scenarios per family) finds uniform layers at 515.9 MB full shard peak, compute light and large embedding families choosing none, and fault injection catching 12 of 12 fault kinds with clean records at 0 failed. 1,049 tests. Limits: declared unit sizes and compute times, no real model or GPU, one serialized communication stream with no topology or contention, and no allocator model.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/fsdp-sharding-contracts-gather-late-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The gather finished after the compute that needed it: fully sharded data parallel contracts in agent-loop-runtime 0.30.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.30.0 adds fully sharded data parallel contracts that replay four layouts over the same declared units: no shard, shard gradients and optimizer state, full shard, and hybrid shard. In the example, replicated peak is 3172.7 MB, shard grad op 820.7 MB, full shard 516.7 MB and hybrid 900.7 MB, and only full shard passes the declared contract. Prefetch depth trades memory for exposed time: on compute light units, depth 0 exposes 0.1022 seconds at 500.7 MB, depth 1 exposes 0.0667 seconds at 516.7 MB, and no reshard exposes 0.0337 seconds at 868.7 MB. The seeded eval (seed 42, 10 scenarios per family) finds uniform layers at 515.9 MB full shard peak, compute light and large embedding families choosing none, and fault injection catching 12 of 12 fault kinds with clean records at 0 failed. 1,049 tests. Limits: declared unit sizes and compute times, no real model or GPU, one serialized communication stream with no topology or contention, and no allocator model.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The gather finished after the compute that needed it: fully sharded data parallel contracts in agent-loop-runtime 0.30.0", "description": "agent-loop-runtime 0.30.0 adds fully sharded data parallel contracts that replay four layouts over the same declared units: no shard, shard gradients and optimizer state, full shard, and hybrid shard. In the example, replicated peak is 3172.7 MB, shard grad op 820.7 MB, full shard 516.7 MB and hybrid 900.7 MB, and only full shard passes the declared contract. Prefetch depth trades memory for exposed time: on compute light units, depth 0 exposes 0.1022 seconds at 500.7 MB, depth 1 exposes 0.0667 seconds at 516.7 MB, and no reshard exposes 0.0337 seconds at 868.7 MB. The seeded eval (seed 42, 10 scenarios per family) finds uniform layers at 515.9 MB full shard peak, compute light and large embedding families choosing none, and fault injection catching 12 of 12 fault kinds with clean records at 0 failed. 1,049 tests. Limits: declared unit sizes and compute times, no real model or GPU, one serialized communication stream with no topology or contention, and no allocator model.", "url": "https://prateekkumbar4546.github.io/writing/fsdp-sharding-contracts-gather-late-agent-loop-runtime.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["FSDP", "ZeRO sharding", "all-gather", "reduce-scatter", "hybrid sharding", "training memory"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The gather finished after the compute that needed it: fully sharded data parallel contracts in agent-loop-runtime 0.30.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.30.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about sharding tradeoffs that are usually discovered as an out of memory error or a step time regression after the run starts.</p>
+<p>Replicating parameters, gradients, and optimizer state on every rank costs no parameter communication, and it is usually the largest resident term in training. Sharding gradients and optimizer state removes two of those three terms and replaces a gradient allreduce with a reduce-scatter. Sharding parameters as well removes the last replicated term, but every unit must then be all-gathered before its forward compute, and again before backward when the gathered copy is freed after forward. That is where the trade moves: a gather that finishes after the compute that needs it is exposed step time, and a prefetched gather is resident memory, so prefetch depth moves cost between the clock and the memory peak. Hybrid sharding shards inside a group and replicates across groups, which caps the saving at the group size and adds a replica allreduce after the reduce-scatter.</p>
+<p>Version 0.30.0 makes that trade checkable before a run. Callers declare units in forward order with element count, forward and backward compute times, bytes per element for parameters, gradients, and optimizer state, saved activation bytes, and whether the unit trains, plus world size, hybrid group size, bandwidth, per collective latency, prefetch depth, and the reshard after forward setting. Four layouts replay the same units: <code>no_shard</code>, <code>shard_grad_op</code>, <code>full_shard</code>, and <code>hybrid_shard</code>. Shard sizes round up and padding is reported, frozen units carry no gradient or optimizer shard, and each plan reports persistent bytes split by shard kind, transient gathered buffer peak under the declared prefetch depth and reshard setting, saved activation peak, total peak per rank, memory saved against the replicated plan, moved bytes, collective count, and a serialized communication schedule beside the compute stream with step time, exposed communication, and overlap.</p>
+<p>Contracts bound peak bytes, exposed time, step time, moved bytes, and overlap fraction, name every broken bound, and reject an empty contract. Policy choice picks the passing layout with the lowest step time and returns none when nothing passes, which matters: a layout that fits memory but exposes too much communication is not a recommendation. The audit side grades recorded collective completions against the declared units and a stated layout: one completion per expected collective per rank with the declared moved byte count, no gather completing after the compute that needs it starts, no gradient communication completing before its backward compute ends, no hybrid replica allreduce completing before the reduce-scatter that produced its shard, no backward gather under a no reshard setting, gap free sequence numbers, and collective order agreement across ranks. Thin evidence reads unknown rather than clean.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>python3 examples/run_fsdp_shard_example.py</code>, replays one declared model under all four layouts. Nothing ran a model or a GPU, so the numbers describe the accounting on declared units, not a training run.</p>
+<table>
+<tr><th>Layout</th><th>Peak per rank</th><th>Step</th><th>Exposed</th><th>Contract</th></tr>
+<tr><td>No shard</td><td>3172.7 MB</td><td>0.2908s</td><td>0.0028s</td><td>fails</td></tr>
+<tr><td>Shard grad op</td><td>820.7 MB</td><td>0.2894s</td><td>0.0014s</td><td>fails</td></tr>
+<tr><td>Full shard</td><td>516.7 MB</td><td>0.2923s</td><td>0.0043s</td><td>passes, chosen</td></tr>
+<tr><td>Hybrid shard</td><td>900.7 MB</td><td>0.2921s</td><td>0.0041s</td><td>fails</td></tr>
+</table>
+<p>Full sharding cuts the peak to about a sixth of replicated, and it is the only layout that passes, even though shard grad op has the fastest step. That ordering is the point of a contract over a leaderboard: the fastest layout that does not fit is not available. The prefetch sweep on compute light units shows the other side. At prefetch depth 0 the peak is 500.7 MB with 0.1022 seconds exposed. Depth 1 raises the peak to 516.7 MB and cuts exposed time to 0.0667 seconds. Depth 3 raises the peak again to 548.7 MB and buys nothing further, still 0.0667 seconds, because the gathers are already as early as the serialized stream allows. Keeping gathered parameters through backward, the no reshard setting, exposes only 0.0337 seconds but holds 868.7 MB. Memory and exposed time are one budget spent two ways, and the plan reports both sides of every setting. In the audit part of the example, clean records pass and one gather completing late on rank 0 fails by name, with the completion time and the compute start it missed.</p>
+<p>The seeded eval, <code>python3 eval/run_fsdp_shard_eval.py</code> with seed 42 and 10 scenarios per family, replays five families. Uniform layers peak at 515.9 MB under full sharding and choose full shard in every scenario. Compute light layers expose 0.0665 seconds under full sharding and choose none in every scenario, because nothing passes the contract. Many small units and parameter heavy units choose shard grad op and hybrid shard respectively, and a large embedding family peaks at 1037.8 MB under full sharding and also chooses none. Fault injection over recorded collectives catches 12 of 12 fault kinds, including late gather, premature gradient communication, hybrid ordering, duplicate and missing events, sequence gaps, and wrong moved bytes, with clean records at 0 failed. The full suite at this release is 1,049 tests.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. Unit sizes and compute times are declared, not measured from a real model, and there is no GPU, tensor, or collective library underneath. Communication is one serialized stream with no topology, contention, or link sharing, so exposed time is a lower bound style estimate under the declared bandwidth and latency, not a prediction for a specific cluster. The gathered buffer model has no allocator reuse or fragmentation, and there is no activation checkpointing, offloaded optimizer state, or synchronization suppression during accumulation. A plan that passes here can still run out of memory on hardware for reasons this accounting does not model, and a recorded trace that passes the audit can still come from a run whose math was wrong. What the contracts do settle is narrower and checkable: given these declared units and this contract, which layouts fit, what each one costs in peak memory, moved bytes, and exposed time, where prefetch stops helping, and whether recorded collectives completed in an order the declared layout allows, or the verdict names where they did not.</p>
+<p>Neighbouring notes cover <a href="data-parallel-gradient-bucket-contracts-late-gradient-agent-loop-runtime.html">the data parallel gradient bucket contracts in agent-loop-runtime 0.29.0</a>, the previous release in this repo, and <a href="gradient-accumulation-loss-scale-contracts-short-microbatch-agent-loop-runtime.html">the gradient accumulation and loss scale contracts in agent-loop-runtime 0.28.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
