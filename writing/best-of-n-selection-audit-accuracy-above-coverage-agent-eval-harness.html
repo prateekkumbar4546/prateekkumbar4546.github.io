@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The selected accuracy was claimed above coverage and the budget priced one candidate: best of n selection audit in agent-eval-harness 0.37.0</title>
+<meta name="description" content="agent-eval-harness 0.37.0 adds a best of n selection audit over recorded candidate sets: selection is recomputed as the verifier argmax under a declared tie rule, and selected accuracy, pass@k coverage, oracle regret, the single sample baseline, verifier to outcome rank correlation, duplicate waste, and total cost for all n candidates are recomputed and checked against what was recorded and claimed. In the example of 40 constructed prompts with 8 candidates each, clean sets read sound at selected accuracy 0.8500 against coverage 1.0000, mean regret 0.1500, and rank correlation 0.5984, at total cost 3.8400. Keeping the second best candidate reads unsound at 40 selection mismatches, regret recorded with the sign flipped reads unsound at 40 recorded mismatches with largest error 2.5000, a budget claimed at single candidate cost 0.4800 fails against the recomputed 3.8400, half the candidates as exact duplicates read unsound at duplicate fraction 0.5000 against a claimed 0.1 bound, and a verifier ranking against quality reads unsound at correlation -0.8165 with mean regret 1.0000. Selected accuracy claimed above coverage, a negative mean regret claim, and a rank correlation claimed at 1.4 are refused as impossible. The seeded fault benchmark catches 221 of 221, and a seeded sweep of 12 best of n fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean candidate sets. 1,199 tests, 43 of them new. The records are constructed, nothing ran a model or a verifier, and verifier scores and true outcomes are taken as given, so the audit checks recorded sets, not the sampler, and coverage and regret are bounded by the candidates that were recorded.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/best-of-n-selection-audit-accuracy-above-coverage-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The selected accuracy was claimed above coverage and the budget priced one candidate: best of n selection audit in agent-eval-harness 0.37.0">
+<meta property="og:description" content="agent-eval-harness 0.37.0 adds a best of n selection audit over recorded candidate sets: selection is recomputed as the verifier argmax under a declared tie rule, and selected accuracy, pass@k coverage, oracle regret, the single sample baseline, verifier to outcome rank correlation, duplicate waste, and total cost for all n candidates are recomputed and checked against what was recorded and claimed. In the example of 40 constructed prompts with 8 candidates each, clean sets read sound at selected accuracy 0.8500 against coverage 1.0000, mean regret 0.1500, and rank correlation 0.5984, at total cost 3.8400. Keeping the second best candidate reads unsound at 40 selection mismatches, regret recorded with the sign flipped reads unsound at 40 recorded mismatches with largest error 2.5000, a budget claimed at single candidate cost 0.4800 fails against the recomputed 3.8400, half the candidates as exact duplicates read unsound at duplicate fraction 0.5000 against a claimed 0.1 bound, and a verifier ranking against quality reads unsound at correlation -0.8165 with mean regret 1.0000. Selected accuracy claimed above coverage, a negative mean regret claim, and a rank correlation claimed at 1.4 are refused as impossible. The seeded fault benchmark catches 221 of 221, and a seeded sweep of 12 best of n fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean candidate sets. 1,199 tests, 43 of them new. The records are constructed, nothing ran a model or a verifier, and verifier scores and true outcomes are taken as given, so the audit checks recorded sets, not the sampler, and coverage and regret are bounded by the candidates that were recorded.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/best-of-n-selection-audit-accuracy-above-coverage-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The selected accuracy was claimed above coverage and the budget priced one candidate: best of n selection audit in agent-eval-harness 0.37.0">
+<meta name="twitter:description" content="agent-eval-harness 0.37.0 adds a best of n selection audit over recorded candidate sets: selection is recomputed as the verifier argmax under a declared tie rule, and selected accuracy, pass@k coverage, oracle regret, the single sample baseline, verifier to outcome rank correlation, duplicate waste, and total cost for all n candidates are recomputed and checked against what was recorded and claimed. In the example of 40 constructed prompts with 8 candidates each, clean sets read sound at selected accuracy 0.8500 against coverage 1.0000, mean regret 0.1500, and rank correlation 0.5984, at total cost 3.8400. Keeping the second best candidate reads unsound at 40 selection mismatches, regret recorded with the sign flipped reads unsound at 40 recorded mismatches with largest error 2.5000, a budget claimed at single candidate cost 0.4800 fails against the recomputed 3.8400, half the candidates as exact duplicates read unsound at duplicate fraction 0.5000 against a claimed 0.1 bound, and a verifier ranking against quality reads unsound at correlation -0.8165 with mean regret 1.0000. Selected accuracy claimed above coverage, a negative mean regret claim, and a rank correlation claimed at 1.4 are refused as impossible. The seeded fault benchmark catches 221 of 221, and a seeded sweep of 12 best of n fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean candidate sets. 1,199 tests, 43 of them new. The records are constructed, nothing ran a model or a verifier, and verifier scores and true outcomes are taken as given, so the audit checks recorded sets, not the sampler, and coverage and regret are bounded by the candidates that were recorded.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The selected accuracy was claimed above coverage and the budget priced one candidate: best of n selection audit in agent-eval-harness 0.37.0", "description": "agent-eval-harness 0.37.0 adds a best of n selection audit over recorded candidate sets: selection is recomputed as the verifier argmax under a declared tie rule, and selected accuracy, pass@k coverage, oracle regret, the single sample baseline, verifier to outcome rank correlation, duplicate waste, and total cost for all n candidates are recomputed and checked against what was recorded and claimed. In the example of 40 constructed prompts with 8 candidates each, clean sets read sound at selected accuracy 0.8500 against coverage 1.0000, mean regret 0.1500, and rank correlation 0.5984, at total cost 3.8400. Keeping the second best candidate reads unsound at 40 selection mismatches, regret recorded with the sign flipped reads unsound at 40 recorded mismatches with largest error 2.5000, a budget claimed at single candidate cost 0.4800 fails against the recomputed 3.8400, half the candidates as exact duplicates read unsound at duplicate fraction 0.5000 against a claimed 0.1 bound, and a verifier ranking against quality reads unsound at correlation -0.8165 with mean regret 1.0000. Selected accuracy claimed above coverage, a negative mean regret claim, and a rank correlation claimed at 1.4 are refused as impossible. The seeded fault benchmark catches 221 of 221, and a seeded sweep of 12 best of n fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean candidate sets. 1,199 tests, 43 of them new. The records are constructed, nothing ran a model or a verifier, and verifier scores and true outcomes are taken as given, so the audit checks recorded sets, not the sampler, and coverage and regret are bounded by the candidates that were recorded.", "url": "https://prateekkumbar4546.github.io/writing/best-of-n-selection-audit-accuracy-above-coverage-agent-eval-harness.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["best of n", "verifier", "selection", "oracle regret", "pass@k coverage", "rank correlation", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The selected accuracy was claimed above coverage and the budget priced one candidate: best of n selection audit in agent-eval-harness 0.37.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.37.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the recorded candidate sets behind best of n selection, where the kept candidate, the regret, and the budget can each stop matching the procedure that was declared.</p>
+<p>Sampling n candidates and keeping the one a verifier scores highest is the cheapest accuracy on offer, which is exactly why its bookkeeping deserves suspicion. The kept candidate may not be the argmax of the logged scores, or ties may have been broken by a rule nobody declared, and the result still looks like a selection. Selected accuracy cannot exceed pass@k coverage over the same sets, because a kept candidate that passes is one of the candidates coverage counts, so a claim above coverage is not optimistic, it is impossible. Oracle regret recorded with the sign flipped turns verifier misses into verifier wins. And a budget priced at one candidate next to best of n accuracy prices a procedure nobody ran, since the other n minus 1 candidates were generated and scored too. None of these faults raises.</p>
+<p>The quieter problem is what a headline number hides. Coverage says whether a passing candidate existed in the set at all. Selected accuracy says whether the verifier kept one. The gap between them is the verifier's fault, not the sampler's, and reporting only selected accuracy merges the two into one number that can move for either reason. Regret makes the same point per prompt: the best recorded outcome minus the kept outcome is what selection left behind, and it is bounded by the best candidate sampled, so it never credits or blames the verifier for candidates that were not in the set. Duplicate candidates shrink the set that was actually searched, so best of 8 with half the candidates exact duplicates is closer to best of 4 at best of 8 prices.</p>
+<p>Version 0.37.0 adds <code>BestOfNPrompt</code>, carrying a prompt id, its candidates, and the id selection kept, and <code>BestOfNCandidate</code>, carrying the verifier score, optionally the held out true outcome, exact and near duplicate content keys, and generation and verifier costs. The prompt may carry recorded regret, selected and oracle outcomes, selected score, and total cost. The mechanism is recomputation under the declared recipe: <code>audit_best_of_n</code> recomputes selection as the argmax under the declared <code>tie_rule</code>, <code>first</code>, <code>last</code>, <code>lowest_id</code>, or <code>highest_id</code>, and recomputes oracle regret, selected accuracy at the pass threshold, pass@k coverage and the coverage gap, the single sample baseline with selection and oracle gains, mean per prompt Spearman rank correlation between verifier score and true outcome, duplicate and near duplicate waste with effective candidates per prompt, and total cost from recorded candidate costs or declared unit costs. Helpers <code>argmax_candidate</code>, <code>oracle_regret</code>, <code>pass_at_k_coverage</code>, <code>rank_correlation</code>, <code>selection_percentile</code>, and <code>prompts_needed_for_fault_tolerance</code> carry the pieces.</p>
+<p>A selected id naming no candidate, a candidate id repeated inside one prompt, one candidate id carrying different scores or outcomes across prompts, a set size other than the declared n, recorded values disagreeing with the recomputed ones, and outcomes or regret outside their possible range are faults. Claimed selected accuracy above claimed or recorded coverage, a negative claimed mean regret, and a claimed rank correlation outside [-1, 1] read <code>unsound</code> as impossible claims, before any statistics. No tie rule declared, too few prompts, single candidate sets, missing true outcomes, recorded values missing while required, and cost or duplicate bounds claimed without the inputs to recompute them read <code>unknown</code>, because a claim that cannot be recomputed has not been checked. A proven fault reads <code>unsound</code> at any sample size; the floors only gate a clean verdict, so a small sample can convict but cannot acquit.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=src python3 examples/best_of_n_audit.py</code>, works 40 constructed prompts of 8 candidates with verifier scores tracking latent quality plus noise and true outcomes graded against that quality. Nothing ran a model or a verifier, so the numbers describe the audit on recorded sets, not a sampling run. The cases read as follows.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean sets</td><td><code>sound</code>, 40 prompts of 8 candidates, selected accuracy 0.8500, coverage 1.0000, mean regret 0.1500, rank correlation 0.5984, total cost 3.8400</td></tr>
+<tr><td>Second best candidate kept instead of the argmax</td><td><code>unsound</code>, 40 selection mismatches</td></tr>
+<tr><td>Recorded regret with the sign flipped</td><td><code>unsound</code>, 40 recorded mismatches, largest error 2.5000</td></tr>
+<tr><td>Selected accuracy claimed at 1.0 above claimed coverage 0.5</td><td><code>unsound</code>, impossible claim refused</td></tr>
+<tr><td>Negative mean regret claimed</td><td><code>unsound</code>, impossible claim refused</td></tr>
+<tr><td>Rank correlation claimed at 1.4</td><td><code>unsound</code>, outside [-1, 1], impossible claim refused</td></tr>
+<tr><td>Budget claimed at single candidate cost</td><td><code>unsound</code>, claimed 0.4800 against recomputed total cost 3.8400 for all 8 candidates per prompt</td></tr>
+<tr><td>Half the candidates exact duplicates, bound 0.1 claimed</td><td><code>unsound</code>, duplicate fraction 0.5000 against the claimed bound</td></tr>
+<tr><td>Verifier ranking against quality, correlation bound 0.3 claimed</td><td><code>unsound</code>, rank correlation -0.8165, mean regret 1.0000</td></tr>
+<tr><td>Declared n of 16 against sets of 8</td><td><code>unsound</code>, set size other than declared n</td></tr>
+<tr><td>Eight prompts only</td><td><code>unknown</code>, below the floor for a clean verdict</td></tr>
+<tr><td>No tie rule declared</td><td><code>unknown</code>, selection cannot be recomputed without the declared rule</td></tr>
+<tr><td>True outcomes not graded</td><td><code>unknown</code>, regret and rank correlation have nothing to grade against</td></tr>
+</table>
+<p>The clean case is the one worth dwelling on, because coverage and selected accuracy disagree and both are honest. Every prompt had a passing candidate somewhere in its 8, so coverage is 1.0000, and the verifier still kept a failing candidate on 6 of 40 prompts, so selected accuracy is 0.8500 and mean regret is 0.1500. A report carrying only the 0.8500 cannot say whether the sampler never produced a passing candidate or the verifier walked past one, and those call for opposite fixes: sample more or sample better in the first case, fix the verifier in the second. The rank correlation of 0.5984 says the verifier ranks better than chance and well short of the outcome ordering, which is the same story in one number. The budget case makes the cost version of the point: 0.4800 is the price of one candidate per prompt, 3.8400 is the price of the procedure that produced the accuracy, and quoting the first next to the second understates cost eightfold. The seeded fault benchmark grows to 221 faults in this release, covering wrong selection, regret sign, accuracy above coverage, correlation outside the unit interval, single candidate budget, duplicate waste, thin prompts, and undeclared tie rule faults plus a clean false positive guard, and reads 221 of 221 caught. A seeded sweep in the tests runs 12 best of n fault families across 10 seeds each and detects 120 of 120, with 10 clean candidate sets and 0 false positives. The full suite at this release is 1,199 tests, 43 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The records in the example are constructed, nothing ran a model or a verifier, and verifier scores and true outcomes are taken as given. The audit checks recorded sets, not the sampler: candidates generated but not recorded, a verifier that scored different text than the candidate kept, and outcomes graded by the same flawed checker behind the verifier scores all pass as long as the arithmetic is consistent. Coverage is over the recorded n only, so it says nothing about what a larger sample would have contained, and regret is bounded by the best candidate sampled, so a verifier can read regret zero on sets where every candidate was poor. Duplicate keys are only as honest as the dedup pass behind them, and a rank correlation on these prompts describes this prompt mix, not the verifier on prompts unlike these. What the audit does settle is narrower and checkable: given these recorded sets and this declared tie rule and n, the kept candidate is the argmax the recipe names, the recorded regret, outcomes, and cost are the numbers that recipe produces, selected accuracy sits at or below coverage, and the budget prices all n candidates, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="reward-model-audit-half-temperature-agent-eval-harness.html">the reward model audit in agent-eval-harness 0.36.0</a>, the previous release in this repo, whose scalar is what best of n selection argmaxes, <a href="agent-eval-pass-at-k-pass-pow-k-capability-reliability.html">pass@k and pass^k as capability against reliability</a>, and <a href="grpo-objective-audit-token-mean-length-unbiased-agent-eval-harness.html">the GRPO objective audit in agent-eval-harness 0.35.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
