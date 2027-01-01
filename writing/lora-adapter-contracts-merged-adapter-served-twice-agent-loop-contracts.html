@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The adapter merged into the base and stayed in the stack: LoRA adapter contracts in agent-loop-contracts 0.32.0</title>
+<meta name="description" content="agent-loop-contracts 0.32.0 adds LoRA adapter contracts: an adapter trained on one base cannot be served on another, trainable parameters and scaling recompute from the declared modules, rank, and alpha, a claimed delta norm above the factor bound of scaling times the A norm times the B norm is refused as impossible, a merged adapter still in the serving stack is refused as a double counted delta, and stacked adapters are held to combined rank, serving weight, and triangle bound delta norm caps. In the seeded example a rank 8 adapter on q_proj and v_proj declares 16,384 trainable parameters at share 0.016120 against a 0.02 cap with scaling 2.0, serves beside the base at combined rank 8 with delta bound 0.2828, and is refused by name when served again after merging. The seeded cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark catches 36 of 36 with 0 false positives on 30 clean scenarios. 1,242 tests, 33 of them new. The records are synthetic, nothing ran a model or a trainer, and the contracts grade recorded shapes, ranks, norms, checksums, and scores, not weights, so an adapter whose matrices are garbage passes if its record is internally consistent.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/lora-adapter-contracts-merged-adapter-served-twice-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The adapter merged into the base and stayed in the stack: LoRA adapter contracts in agent-loop-contracts 0.32.0">
+<meta property="og:description" content="agent-loop-contracts 0.32.0 adds LoRA adapter contracts: an adapter trained on one base cannot be served on another, trainable parameters and scaling recompute from the declared modules, rank, and alpha, a claimed delta norm above the factor bound of scaling times the A norm times the B norm is refused as impossible, a merged adapter still in the serving stack is refused as a double counted delta, and stacked adapters are held to combined rank, serving weight, and triangle bound delta norm caps. In the seeded example a rank 8 adapter on q_proj and v_proj declares 16,384 trainable parameters at share 0.016120 against a 0.02 cap with scaling 2.0, serves beside the base at combined rank 8 with delta bound 0.2828, and is refused by name when served again after merging. The seeded cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark catches 36 of 36 with 0 false positives on 30 clean scenarios. 1,242 tests, 33 of them new. The records are synthetic, nothing ran a model or a trainer, and the contracts grade recorded shapes, ranks, norms, checksums, and scores, not weights, so an adapter whose matrices are garbage passes if its record is internally consistent.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/lora-adapter-contracts-merged-adapter-served-twice-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The adapter merged into the base and stayed in the stack: LoRA adapter contracts in agent-loop-contracts 0.32.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.32.0 adds LoRA adapter contracts: an adapter trained on one base cannot be served on another, trainable parameters and scaling recompute from the declared modules, rank, and alpha, a claimed delta norm above the factor bound of scaling times the A norm times the B norm is refused as impossible, a merged adapter still in the serving stack is refused as a double counted delta, and stacked adapters are held to combined rank, serving weight, and triangle bound delta norm caps. In the seeded example a rank 8 adapter on q_proj and v_proj declares 16,384 trainable parameters at share 0.016120 against a 0.02 cap with scaling 2.0, serves beside the base at combined rank 8 with delta bound 0.2828, and is refused by name when served again after merging. The seeded cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark catches 36 of 36 with 0 false positives on 30 clean scenarios. 1,242 tests, 33 of them new. The records are synthetic, nothing ran a model or a trainer, and the contracts grade recorded shapes, ranks, norms, checksums, and scores, not weights, so an adapter whose matrices are garbage passes if its record is internally consistent.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The adapter merged into the base and stayed in the stack: LoRA adapter contracts in agent-loop-contracts 0.32.0", "description": "agent-loop-contracts 0.32.0 adds LoRA adapter contracts: an adapter trained on one base cannot be served on another, trainable parameters and scaling recompute from the declared modules, rank, and alpha, a claimed delta norm above the factor bound of scaling times the A norm times the B norm is refused as impossible, a merged adapter still in the serving stack is refused as a double counted delta, and stacked adapters are held to combined rank, serving weight, and triangle bound delta norm caps. In the seeded example a rank 8 adapter on q_proj and v_proj declares 16,384 trainable parameters at share 0.016120 against a 0.02 cap with scaling 2.0, serves beside the base at combined rank 8 with delta bound 0.2828, and is refused by name when served again after merging. The seeded cases catch 30 of 30 planted breaks with 0 false positives on 10 clean near misses, and the seeded fault benchmark catches 36 of 36 with 0 false positives on 30 clean scenarios. 1,242 tests, 33 of them new. The records are synthetic, nothing ran a model or a trainer, and the contracts grade recorded shapes, ranks, norms, checksums, and scores, not weights, so an adapter whose matrices are garbage passes if its record is internally consistent.", "url": "https://prateekkumbar4546.github.io/writing/lora-adapter-contracts-merged-adapter-served-twice-agent-loop-contracts.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["LoRA", "adapter", "fine-tuning", "post-training", "merge", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The adapter merged into the base and stayed in the stack: LoRA adapter contracts in agent-loop-contracts 0.32.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.32.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a fine-tuning artifact whose delta can be applied twice while every shape check passes.</p>
+<p>A low rank adapter is a small set of matrices trained against a frozen base model, then either served beside the base or merged into it, and the failures are quiet because the shapes keep matching. An adapter trained against one base checkpoint gets served on another with the same dimensions, so every matrix loads and the arithmetic is still wrong. The scaling factor is recomputed from alpha and rank at load time, so a config that quietly changes either one rescales the update the model actually receives. A merged adapter stays in the serving stack, so its delta is applied twice, once folded into the weights and once again at inference. Two adapters that were each evaluated alone get stacked on the same modules, and their combined rank and delta norm were never checked against anything. And the trainable parameter share in the run summary is whatever the training script claimed, not what the declared modules add up to. None of these raises an error. The model serves, and the update it applies is not the update that was trained and evaluated.</p>
+<p>Version 0.32.0 adds <code>AdapterPolicy</code>, <code>AdapterLedger</code>, <code>check_adapter</code>, <code>adapter_contract</code>, and the CLI command <code>adapter trace.json --base-model V --max-trainable-share X</code>. The mechanism is a declare, training, evaluation, merge, and serve record stream checked against a declared policy. The policy requires the base model and the maximum trainable share, because an adapter gate is meaningless without the base it was trained against and the parameter budget its owner chose. Base checksum and parameter count, rank, alpha, scaling mode (alpha over rank, alpha over square root of rank, or alpha alone), expected modules, delta norm caps, grad norm cap, evaluation regression bound, passing evaluation requirement, eval set pin, stack size, combined rank cap, serving weight cap, and merge permission are declared switches, and what the policy does not declare is not judged, except the base model, which every record must name, and the arithmetic, which always recomputes.</p>
+<p>Declaration records the target modules with their shapes, rank, and alpha. Trainable parameters recompute as rank times in plus out features per module, the trainable share recomputes as trainable over base plus trainable, and the scaling recomputes from alpha and rank under the declared mode. A claimed delta norm must fit under the factor bound, scaling times the A norm times the B norm, because no product of those two matrices can have a larger Frobenius norm, so a claim above the bound is refused as impossible rather than merely large. Training records must name the same frozen base checksum, cumulative steps and the grad norm cap are held, and new training resets earlier evaluation evidence because the weights moved. Evaluation records carry the adapter score and the base score on the same pinned set, the delta recomputes, and a regression past the declared bound blocks merge and serve until a later evaluation passes. Merge requires the declared run of consecutive passing evaluations and an artifact with exactly the base parameter count, and a second merge is refused. Serving a merged adapter again is refused as a double counted delta. Serving several adapters at once is a stack: the count, the combined rank on any one module, each serving weight, and the combined delta norm under the triangle bound are held to declared caps, and a claimed combined norm above the triangle bound is refused as impossible. The <code>audit_</code> variants run the same checks without mutating anything, including the evaluation block, so a merge can be previewed before it is recorded.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=. python3 examples/adapter.py</code>, declares a rank 8 adapter with alpha 16 on <code>q_proj</code> and <code>v_proj</code>, each 512 by 512, against a pinned base of 1,000,000 parameters with a trainable share cap of 0.02, a per module delta norm cap of 0.25, a total delta norm cap of 0.5, an evaluation regression bound of 0.01, and two consecutive passing evaluations required. Nothing ran a model or a trainer, so the numbers describe the contracts on constructed records, not a training run.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Declare rank 8, alpha 16, on q_proj and v_proj</td><td>allowed, 16,384 trainable parameters, share 0.016120 against the 0.02 cap, scaling 2.0</td></tr>
+<tr><td>Train 100 steps, then evaluate twice at 0.82 against a base score of 0.80</td><td>allowed, 2 consecutive passing evaluations, delta 0.02 recomputed each time</td></tr>
+<tr><td>Merge audit into an artifact of 1,000,000 parameters</td><td>allowed, exactly the base parameter count, and the audit mutates nothing</td></tr>
+<tr><td>Serve the adapter beside the base instead of merging</td><td>allowed, combined rank 8, delta bound 0.2828</td></tr>
+<tr><td>Merge, then serve the same adapter again</td><td>refused as <code>merged_adapter_served_again</code>, the double counted delta</td></tr>
+<tr><td>Seeded planted breaks</td><td>30 of 30 caught, 0 false positives on 10 clean near misses</td></tr>
+<tr><td>Seeded fault benchmark, with the merged and served scenario added</td><td>36 of 36 faulty scenarios detected and harm prevented, 0 false positives on 30 clean scenarios</td></tr>
+</table>
+<p>The double counted delta is the case worth dwelling on, because it survives every shape check: the merged artifact has exactly the base parameter count, the adapter matrices still fit the modules they were trained for, and serving both applies the same update twice with no error anywhere. The ledger refuses it by name because merge and serve are states in one record stream, not separate events in separate systems. The factor bound catches a different class of lie: a claimed delta norm of 0.3 on a module whose scaling, A norm, and B norm multiply to 0.24 is not a large adapter, it is an impossible record, and it is refused before any cap is consulted. The 30 planted breaks cover serving on the wrong base, a base checksum change during training, alpha and rank mismatches, a trainable share past the cap, claimed trainable parameters and scaling that do not recompute, a delta norm above the factor bound and one above the cap, missing, unexpected, and duplicate modules, a grad norm past its cap, claimed steps that do not add up, a merge attempted while an evaluation regression blocks it, a claimed evaluation delta that does not recompute, too few passing evaluations, the merged adapter served again, a duplicate merge, claimed merged parameters that are not the base count, a stack past its size, combined rank, and serving weight caps, a duplicate adapter in the stack, a combined norm above the triangle bound, training after merge, an unknown adapter, and an evaluation on the wrong set. The 10 clean near misses include a share exactly at the cap, a regression exactly at the bound, a serving weight exactly at the cap, square root of rank scaling, two adapters stacked inside their caps, retraining that resets evaluation evidence and then re-evaluates, and a minimal policy that declares only the required fields. The full suite at this release is 1,242 tests, 33 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. These contracts grade recorded shapes, ranks, norms, checksums, and scores, not weights: an adapter whose matrices are garbage passes if the record is internally consistent, and a checksum only proves the record named the same string, not that the string was ever computed from the artifact being served. The factor bound is an upper bound, so a claimed delta norm under it can still be wrong. The stack bound is the triangle inequality, loose when adapters partly cancel, so a stack inside the bound can still interfere in ways the record does not show, and two adapters that were each evaluated alone are not thereby evaluated together. Evaluation scores are compared against a declared regression bound, not judged for significance, so a passing run of evaluations can be noise that cleared a bound. What the policy does not declare is not judged, so a policy with no delta norm cap, no eval set pin, and no stack caps checks the base, the share, and the arithmetic, and nothing else. Nothing here ran a model, a trainer, or a GPU, and the seeded cases are synthetic by construction: they show the rules behave as stated, not how often real serving stacks double count a delta. Merge and serve mean the recorded evidence met the declared gate, not that the artifact is safe to ship. What the contracts do settle is narrower and checkable: given these records and this declared policy, the adapter was trained and served against the base it names, its trainable share and scaling are the numbers its modules, rank, and alpha produce, no claimed norm exceeds what its factors allow, a merged adapter is not also served, and any stack stays inside its declared combined bounds, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="quantization-calibration-drift-contracts-saturation-past-clip-agent-loop-contracts.html">the quantization calibration drift contracts in agent-loop-contracts 0.31.0</a>, the previous release in this repo, <a href="adapter-promotion-gate-loaded-on-wrong-base-fde-toolkit.html">the adapter promotion gate in fde-toolkit 0.16.0</a>, which decides whether an adapter may be promoted at all, and <a href="lora-adapter-merge-contracts-adapter-still-active-holds.html">the LoRA adapter merge contracts in holds 0.25.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
