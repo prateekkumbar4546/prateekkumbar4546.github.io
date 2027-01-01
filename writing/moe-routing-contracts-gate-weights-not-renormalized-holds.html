@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The gate weights were raw probabilities and the experts still combined: mixture of experts routing contracts in holds 0.28.0</title>
+<meta name="description" content="holds 0.28.0 adds mixture of experts routing contracts: a routed batch is verified against stated model and tokenizer revisions, expert count, top k, and capacity factor, with assignments required to be the top k experts by router probability in descending order, gate weights required to renormalize the selected probabilities to sum to 1, capacity per expert recomputed from the capacity factor, admission in token order until each expert buffer fills with dropped assignments stating no slot, and expert loads, admitted and dropped counts, and the auxiliary load balancing loss recomputed from the assignments. In the worked example of eight tokens routing to their top two of four experts at a capacity factor of 1.0, capacity is 4 per expert, admitted loads are 4, 4, 4, and 2, 14 of 16 assignments are admitted and 2 dropped, and the auxiliary loss recomputes to 1.0309. In a seeded eval of 300 synthetic batches, clean routing passes 300 of 300 and a perturbed gate weight, a wrong expert, a drifting expert load, an overstated capacity, a wrong auxiliary loss, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 75 of 75. 702 tests, 49 of them new. The records are synthetic and declared, nothing ran a model or a GPU, and the contracts grade the stated routing record, not the router, so router probabilities the model never produced pass if the record is internally consistent.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/moe-routing-contracts-gate-weights-not-renormalized-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The gate weights were raw probabilities and the experts still combined: mixture of experts routing contracts in holds 0.28.0">
+<meta property="og:description" content="holds 0.28.0 adds mixture of experts routing contracts: a routed batch is verified against stated model and tokenizer revisions, expert count, top k, and capacity factor, with assignments required to be the top k experts by router probability in descending order, gate weights required to renormalize the selected probabilities to sum to 1, capacity per expert recomputed from the capacity factor, admission in token order until each expert buffer fills with dropped assignments stating no slot, and expert loads, admitted and dropped counts, and the auxiliary load balancing loss recomputed from the assignments. In the worked example of eight tokens routing to their top two of four experts at a capacity factor of 1.0, capacity is 4 per expert, admitted loads are 4, 4, 4, and 2, 14 of 16 assignments are admitted and 2 dropped, and the auxiliary loss recomputes to 1.0309. In a seeded eval of 300 synthetic batches, clean routing passes 300 of 300 and a perturbed gate weight, a wrong expert, a drifting expert load, an overstated capacity, a wrong auxiliary loss, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 75 of 75. 702 tests, 49 of them new. The records are synthetic and declared, nothing ran a model or a GPU, and the contracts grade the stated routing record, not the router, so router probabilities the model never produced pass if the record is internally consistent.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/moe-routing-contracts-gate-weights-not-renormalized-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The gate weights were raw probabilities and the experts still combined: mixture of experts routing contracts in holds 0.28.0">
+<meta name="twitter:description" content="holds 0.28.0 adds mixture of experts routing contracts: a routed batch is verified against stated model and tokenizer revisions, expert count, top k, and capacity factor, with assignments required to be the top k experts by router probability in descending order, gate weights required to renormalize the selected probabilities to sum to 1, capacity per expert recomputed from the capacity factor, admission in token order until each expert buffer fills with dropped assignments stating no slot, and expert loads, admitted and dropped counts, and the auxiliary load balancing loss recomputed from the assignments. In the worked example of eight tokens routing to their top two of four experts at a capacity factor of 1.0, capacity is 4 per expert, admitted loads are 4, 4, 4, and 2, 14 of 16 assignments are admitted and 2 dropped, and the auxiliary loss recomputes to 1.0309. In a seeded eval of 300 synthetic batches, clean routing passes 300 of 300 and a perturbed gate weight, a wrong expert, a drifting expert load, an overstated capacity, a wrong auxiliary loss, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 75 of 75. 702 tests, 49 of them new. The records are synthetic and declared, nothing ran a model or a GPU, and the contracts grade the stated routing record, not the router, so router probabilities the model never produced pass if the record is internally consistent.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The gate weights were raw probabilities and the experts still combined: mixture of experts routing contracts in holds 0.28.0", "description": "holds 0.28.0 adds mixture of experts routing contracts: a routed batch is verified against stated model and tokenizer revisions, expert count, top k, and capacity factor, with assignments required to be the top k experts by router probability in descending order, gate weights required to renormalize the selected probabilities to sum to 1, capacity per expert recomputed from the capacity factor, admission in token order until each expert buffer fills with dropped assignments stating no slot, and expert loads, admitted and dropped counts, and the auxiliary load balancing loss recomputed from the assignments. In the worked example of eight tokens routing to their top two of four experts at a capacity factor of 1.0, capacity is 4 per expert, admitted loads are 4, 4, 4, and 2, 14 of 16 assignments are admitted and 2 dropped, and the auxiliary loss recomputes to 1.0309. In a seeded eval of 300 synthetic batches, clean routing passes 300 of 300 and a perturbed gate weight, a wrong expert, a drifting expert load, an overstated capacity, a wrong auxiliary loss, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 75 of 75. 702 tests, 49 of them new. The records are synthetic and declared, nothing ran a model or a GPU, and the contracts grade the stated routing record, not the router, so router probabilities the model never produced pass if the record is internally consistent.", "url": "https://prateekkumbar4546.github.io/writing/moe-routing-contracts-gate-weights-not-renormalized-holds.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["mixture of experts", "MoE routing", "top-k routing", "capacity factor", "load balancing", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The gate weights were raw probabilities and the experts still combined: mixture of experts routing contracts in holds 0.28.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.28.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a router that can send tokens to the wrong experts, weight them wrong, and drop them past capacity while every summary number still looks plausible.</p>
+<p>A mixture of experts layer routes each token to a few of many experts, and the declared routing policy has four moving parts. Top-k selection says the token goes to the k experts the router scored highest, in descending order. Gate renormalisation says the weights used to combine expert outputs are the selected router probabilities rescaled to sum to 1, not the raw probabilities, which sum to whatever mass the top k happened to hold. The capacity factor caps how many assignments each expert buffer admits, as a multiple of the perfectly balanced load, and admission runs in token order until a buffer fills, after which further assignments to that expert are dropped and the token bypasses it. The auxiliary load balancing loss, the number of experts times the sum over experts of assigned fraction times mean router probability, is the number training watches to keep routing from collapsing onto a few experts. Each part can break quietly. Raw probabilities used as weights still combine expert outputs, just scaled down by the missing mass, token by token. Routing to the second and third experts instead of the first and second still produces fluent output from experts that were never chosen. Admitting past capacity, or dropping while a buffer still had room, changes which tokens get expert computation at all. An auxiliary loss recomputed from the wrong fractions still falls during training. None of these raises, and the loss curve does not announce which policy actually ran.</p>
+<p>Version 0.28.0 adds <code>verify_moe_routing</code>, <code>moe_routing_ok</code>, <code>moe_routing_stats</code>, <code>moe_routing_contract</code>, and <code>check_moe_routing</code> in <code>holds.frames</code>. A routed batch is verified against stated model and tokenizer revisions, expert count, top k, and capacity factor. Assignments must be the top k experts by router probability, in descending order, with a tie at the boundary allowed either way, so routing outside the top k fails naming the token, the worst selected expert, and the best unselected one. Gate weights must renormalize the selected router probabilities to sum to 1 within a stated tolerance, default 1e-6, so raw router probabilities stated as weights fail naming the expected weight. Capacity per expert must recompute as the capacity factor times the assignments per expert at perfect balance, rounded up and at least 1. Admission runs in token order, then assignment order, until each expert buffer fills, each admitted assignment stating its slot and a dropped assignment stating none, so admitting past capacity, dropping while an expert still had room, and a slot that does not match the order of admission all fail. The admitted load per expert, the admitted and dropped counts, and the auxiliary load balancing loss must recompute from the assignments. Every violation found is named, not just the first. A dropless policy, expert choice routing, or unrenormalized gate weights are different policies and need a different contract, which is a feature: the contract states one policy exactly instead of blessing any routing that looks reasonable.</p>
+<p>Verdicts follow the evidence. Thin evidence returns <code>unknown</code> with the missing evidence named, never a pass: no revision, expert count, top k, capacity factor or capacity, tokens, expert loads, admitted or dropped counts, or auxiliary loss, a token without its id, router probabilities, or assignments, or an assignment without its expert, weight, admitted flag, or slot. Malformed records fail outright: router probabilities of the wrong length, outside 0 to 1, or not summing to 1, a bool where a probability belongs, a duplicated token id, an expert outside the stated range, or the same expert assigned twice to one token. <code>moe_routing_stats</code> reports token, expert, and assignment counts, capacity per expert, admitted and dropped counts and drop rate, admitted loads and assigned counts per expert, largest and mean load, load imbalance, buffer utilization, and the recomputed auxiliary loss, without a verdict, for the cases where the numbers matter more than the pass.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/dataframe_contracts.py</code> routes eight tokens to their top two of four experts at a capacity factor of 1.0, so each expert buffer holds four assignments: the capacity factor times the 16 assignments over 4 experts at perfect balance. The first two experts are each chosen by five tokens, so the last assignment to each is dropped under admission in token order, while the other two experts admit everything routed to them. Nothing ran a model or a GPU, so the numbers describe the contract on a declared record, not a serving run.</p>
+<table>
+<tr><th>Token</th><th>Router probabilities</th><th>Assignments (expert, gate weight, slot)</th></tr>
+<tr><td>tok-0</td><td>0.55, 0.25, 0.12, 0.08</td><td>expert 0 at 0.6875, slot 0; expert 1 at 0.3125, slot 0</td></tr>
+<tr><td>tok-1</td><td>0.50, 0.30, 0.10, 0.10</td><td>expert 0 at 0.6250, slot 1; expert 1 at 0.3750, slot 1</td></tr>
+<tr><td>tok-2</td><td>0.45, 0.20, 0.25, 0.10</td><td>expert 0 at 0.6429, slot 2; expert 2 at 0.3571, slot 0</td></tr>
+<tr><td>tok-3</td><td>0.60, 0.15, 0.15, 0.10</td><td>expert 0 at 0.8000, slot 3; expert 1 at 0.2000, slot 2</td></tr>
+<tr><td>tok-4</td><td>0.40, 0.35, 0.15, 0.10</td><td>expert 0 at 0.5333, dropped; expert 1 at 0.4667, slot 3</td></tr>
+<tr><td>tok-5</td><td>0.10, 0.20, 0.50, 0.20</td><td>expert 2 at 0.7143, slot 1; expert 1 at 0.2857, dropped</td></tr>
+<tr><td>tok-6</td><td>0.10, 0.10, 0.30, 0.50</td><td>expert 3 at 0.6250, slot 0; expert 2 at 0.3750, slot 2</td></tr>
+<tr><td>tok-7</td><td>0.05, 0.15, 0.25, 0.55</td><td>expert 3 at 0.6875, slot 1; expert 2 at 0.3125, slot 3</td></tr>
+</table>
+<p>The batch passes. Assigned counts per expert are 5, 5, 4, and 2, admitted loads are 4, 4, 4, and 2, so 14 of 16 assignments are admitted and 2 dropped, a drop rate of 0.125, buffer utilization 0.875, and load imbalance 1.1429 against the mean admitted load of 3.5. The auxiliary loss recomputes to 1.0309, close to the 1.0 a perfectly balanced router would read, which is exactly why the summary alone cannot be trusted: this batch dropped two assignments and still reads balanced. Two details in the table carry the policy. tok-4 keeps expert 1 and loses expert 0, its highest scored expert, because admission is in token order and expert 0 filled first; a capacity policy that reordered by gate weight would keep a different assignment, and the contract would say so. tok-5 ties experts 1 and 3 at 0.20 for the second slot, and either choice passes, because a tie at the boundary is not a routing error.</p>
+<h2>The seeded eval</h2>
+<p>The tests carry a seeded random eval: 300 synthetic batches with random router probabilities over 4 or 8 experts, top 1 or 2, capacity factors of 0.75, 1.0, and 1.25, and 4 to 24 tokens per batch, routed by the example router. Clean batches pass 300 of 300, so the contract raises no false positives on routing that follows the stated policy, including boundary ties and capacity drops. Six seeded faults are then applied to each batch in turn, and each is detected in 300 of 300 cases: a gate weight perturbed by 0.01, the last assignment moved to the least likely unselected expert, an expert load drifted by one, capacity overstated by one, the auxiliary loss moved by 0.05, and a model revision mismatch. The seeded-bug benchmark grows by three MoE routing faults in this release, admitting past expert capacity, gate weights not renormalized, and routing outside the top k, 8 cases each, and reads 75 of 75 caught. The full suite at this release is 702 tests, 49 of them new, with 4 SMT tests skipping when z3-solver is absent.</p>
+<p>The perturbed weight case is the one worth dwelling on, because it is the smallest fault in the set. A gate weight off by 0.01 changes no expert choice, no load, and no drop, and a dashboard watching loads and auxiliary loss would see nothing move. It still changes how much of each expert output reaches the residual stream, for every token, in the same direction, which is the kind of quiet scale error that survives a training run and gets attributed to the data. Recomputing the weight from the stated probabilities is the only check that sees it, and it costs nothing next to the forward pass that produced the probabilities.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers, and they are not small. The records are synthetic and declared: the probabilities in the example and the eval were constructed, no real model produced them, and nothing ran on a GPU. The contract grades the stated routing record against the stated policy. Whether the stated router probabilities are the ones the model actually produced, whether the expert outputs were really combined with the stated weights, and whether a dropped token really bypassed its expert are outside what these numbers can settle, and the report note says so. Router probabilities fabricated after the fact pass if the record built on them is internally consistent. The contract also states one policy: token choice routing with renormalized weights and capacity drops in token order. Dropless routing, expert choice routing, shared experts, and unrenormalized weights each need their own contract before they can be graded, and a batch routed under one of those policies will fail here for the right reason, that it is not the declared policy, which still leaves the declared policy to be chosen honestly. What the contract does settle is narrower and checkable: given this record and this stated policy, the assignments are the top k, the weights are the renormalized selected mass, admission and drops follow capacity in token order, and the loads, counts, and auxiliary loss are the numbers those assignments produce, or the verdict names where they do not.</p>
+<p>Neighbouring notes cover <a href="prefix-cache-contracts-shared-prefix-stored-twice-holds.html">prefix (KV) cache contracts in holds 0.27.0</a>, the previous release in this repo, and <a href="speculative-decoding-contracts-rejected-draft-emitted-holds.html">speculative decoding contracts in holds 0.26.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
