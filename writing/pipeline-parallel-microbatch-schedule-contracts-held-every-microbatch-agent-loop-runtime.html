@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The schedule claimed 1F1B and held every microbatch: pipeline parallel microbatch schedule contracts in agent-loop-runtime 0.26.0</title>
+<meta name="description" content="agent-loop-runtime 0.26.0 adds pipeline parallel microbatch schedule contracts: GPipe and 1F1B schedules are replayed from declared stage, microbatch, forward and backward seconds, and activation bytes, contracts bound bubble fraction, peak in flight microbatches, total peak activation bytes, and makespan, policy choice picks the passing schedule with the lowest total peak activation bytes or none, and a trace audit grades a recorded timeline against dependencies, stage overlap, declared durations, the 1F1B in flight cap, and GPipe order. In the seeded eval (seed 42, 10 scenarios per family) uniform families shared a makespan under both schedules while 1F1B cut peak in flight from 63.8000 to 8.0000 with many microbatches, few microbatches on eight stages chose none at bubble 0.6407 against a 0.30 bound, and a straggler family chose none with 1F1B at 110.0000 seconds against GPipe at 105.0000 under the greedy planner. Seeded fault injection named the expected kind for all 11 fault kinds in every scenario, with clean traces passing. 892 tests, 49 of them new. The planner uses declared seconds only, with no communication, launch, or optimizer cost, a greedy list scheduler rather than an optimal search, and no interleaved or zero bubble variants.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/pipeline-parallel-microbatch-schedule-contracts-held-every-microbatch-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The schedule claimed 1F1B and held every microbatch: pipeline parallel microbatch schedule contracts in agent-loop-runtime 0.26.0">
+<meta property="og:description" content="agent-loop-runtime 0.26.0 adds pipeline parallel microbatch schedule contracts: GPipe and 1F1B schedules are replayed from declared stage, microbatch, forward and backward seconds, and activation bytes, contracts bound bubble fraction, peak in flight microbatches, total peak activation bytes, and makespan, policy choice picks the passing schedule with the lowest total peak activation bytes or none, and a trace audit grades a recorded timeline against dependencies, stage overlap, declared durations, the 1F1B in flight cap, and GPipe order. In the seeded eval (seed 42, 10 scenarios per family) uniform families shared a makespan under both schedules while 1F1B cut peak in flight from 63.8000 to 8.0000 with many microbatches, few microbatches on eight stages chose none at bubble 0.6407 against a 0.30 bound, and a straggler family chose none with 1F1B at 110.0000 seconds against GPipe at 105.0000 under the greedy planner. Seeded fault injection named the expected kind for all 11 fault kinds in every scenario, with clean traces passing. 892 tests, 49 of them new. The planner uses declared seconds only, with no communication, launch, or optimizer cost, a greedy list scheduler rather than an optimal search, and no interleaved or zero bubble variants.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/pipeline-parallel-microbatch-schedule-contracts-held-every-microbatch-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The schedule claimed 1F1B and held every microbatch: pipeline parallel microbatch schedule contracts in agent-loop-runtime 0.26.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.26.0 adds pipeline parallel microbatch schedule contracts: GPipe and 1F1B schedules are replayed from declared stage, microbatch, forward and backward seconds, and activation bytes, contracts bound bubble fraction, peak in flight microbatches, total peak activation bytes, and makespan, policy choice picks the passing schedule with the lowest total peak activation bytes or none, and a trace audit grades a recorded timeline against dependencies, stage overlap, declared durations, the 1F1B in flight cap, and GPipe order. In the seeded eval (seed 42, 10 scenarios per family) uniform families shared a makespan under both schedules while 1F1B cut peak in flight from 63.8000 to 8.0000 with many microbatches, few microbatches on eight stages chose none at bubble 0.6407 against a 0.30 bound, and a straggler family chose none with 1F1B at 110.0000 seconds against GPipe at 105.0000 under the greedy planner. Seeded fault injection named the expected kind for all 11 fault kinds in every scenario, with clean traces passing. 892 tests, 49 of them new. The planner uses declared seconds only, with no communication, launch, or optimizer cost, a greedy list scheduler rather than an optimal search, and no interleaved or zero bubble variants.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The schedule claimed 1F1B and held every microbatch: pipeline parallel microbatch schedule contracts in agent-loop-runtime 0.26.0", "description": "agent-loop-runtime 0.26.0 adds pipeline parallel microbatch schedule contracts: GPipe and 1F1B schedules are replayed from declared stage, microbatch, forward and backward seconds, and activation bytes, contracts bound bubble fraction, peak in flight microbatches, total peak activation bytes, and makespan, policy choice picks the passing schedule with the lowest total peak activation bytes or none, and a trace audit grades a recorded timeline against dependencies, stage overlap, declared durations, the 1F1B in flight cap, and GPipe order. In the seeded eval (seed 42, 10 scenarios per family) uniform families shared a makespan under both schedules while 1F1B cut peak in flight from 63.8000 to 8.0000 with many microbatches, few microbatches on eight stages chose none at bubble 0.6407 against a 0.30 bound, and a straggler family chose none with 1F1B at 110.0000 seconds against GPipe at 105.0000 under the greedy planner. Seeded fault injection named the expected kind for all 11 fault kinds in every scenario, with clean traces passing. 892 tests, 49 of them new. The planner uses declared seconds only, with no communication, launch, or optimizer cost, a greedy list scheduler rather than an optimal search, and no interleaved or zero bubble variants.", "url": "https://prateekkumbar4546.github.io/writing/pipeline-parallel-microbatch-schedule-contracts-held-every-microbatch-agent-loop-runtime.html", "datePublished": "2026-12-31", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["pipeline parallelism", "GPipe", "1F1B", "microbatch scheduling", "distributed training", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The schedule claimed 1F1B and held every microbatch: pipeline parallel microbatch schedule contracts in agent-loop-runtime 0.26.0</h1>
+    <p class="meta">December 31, 2026. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.26.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a training schedule whose memory claim can quietly stop being true while the step still completes.</p>
+<p>Pipeline parallelism splits a model into stages on different devices and streams microbatches through them. The two classic schedules trade memory against strictness. GPipe runs every forward pass on a stage before any backward pass, so the stage holds the activations of every microbatch until the backward sweep frees them. 1F1B interleaves one forward and one backward once the pipeline is warm, capping how many microbatches a stage holds in flight, so activations free sooner and the memory peak drops. The failure modes are quiet. A scheduler that breaks the in flight cap restores the GPipe memory peak while the run still reports a 1F1B schedule, and the first symptom is an out of memory error at a batch size that was supposed to fit. A backward that starts before its gradient arrives from the next stage computes with whatever the gradient buffer already holds. Two tasks booked on one stage at the same time mean the recorded timeline cannot have happened as written, so every number derived from it is suspect.</p>
+<p>Version 0.26.0 adds <code>PipelineRequest</code>, <code>PipelinePlanner</code>, <code>PipelinePlan</code>, <code>PipelineContract</code>, <code>PipelineReport</code>, <code>PipelinePolicyChoice</code>, <code>ScheduledTask</code>, <code>PipelineEvent</code>, <code>PipelineFinding</code>, <code>PipelineAudit</code>, and <code>audit_pipeline_trace</code> in <code>pipeline_schedule.py</code>. It is pure Python accounting and audit, with no model, devices, or communication. Callers declare the number of stages and microbatches, forward and backward seconds per stage, and activation bytes per microbatch. The planner replays both schedules under the dependency rules and one task per stage at a time: GPipe as forward first, with no backward before the last forward on a stage, and 1F1B as backward first under an in flight cap of stages minus stage index. Each plan reports makespan, bubble fraction, idle seconds, and peak in flight microbatches and activation bytes per stage. A contract bounds bubble fraction, peak in flight, total peak activation bytes, and makespan, names every broken bound, and rejects an empty contract, so a contract that claims nothing cannot pass by vacuity. Policy choice picks the passing schedule with the lowest total peak activation bytes and returns none when nothing passes, rather than quietly returning the least bad option.</p>
+<p>The trace audit grades a recorded timeline after the fact. It checks exactly one forward and one backward per stage and microbatch, declared durations, no overlap on a stage, forward and backward dependencies in time, the 1F1B in flight cap, and GPipe order. Thin evidence reads <code>unknown</code> rather than passing. In the worked example, four stages and eight microbatches give both schedules a makespan of 33.0 seconds and a bubble of 0.2727, but GPipe peaks at 8 microbatches in flight on every stage for a total peak activation of 2,147,483,648 bytes, while 1F1B peaks at 4, 3, 2, and 1 for 671,088,640 bytes, so the picker chooses 1F1B. Grading that GPipe trace as 1F1B fails on all four stages, each holding 8 microbatches in flight against caps of 4, 3, 2, and 1.</p>
+<h2>The seeded eval</h2>
+<p>The seeded eval, <code>python3 eval/run_pipeline_schedule_eval.py</code> at seed 42 with 10 scenarios per family, replays declared timings only. Nothing trained a model, so the numbers describe the planner and the audit on declared schedules, not a training run.</p>
+<table>
+<tr><th>Family</th><th>Stages</th><th>Makespan GPipe</th><th>Makespan 1F1B</th><th>Bubble</th><th>Peak in flight GPipe</th><th>Peak in flight 1F1B</th><th>Chosen</th></tr>
+<tr><td>balanced_small</td><td>4</td><td>34.2000</td><td>34.2000</td><td>0.2681</td><td>8.4000</td><td>4.0000</td><td>1F1B in 0.8000, none in 0.2000</td></tr>
+<tr><td>many_microbatches</td><td>8</td><td>212.4000</td><td>212.4000</td><td>0.0989</td><td>63.8000</td><td>8.0000</td><td>1F1B in 1.0000</td></tr>
+<tr><td>few_microbatches</td><td>8</td><td>33.0000</td><td>33.0000</td><td>0.6407</td><td>4.0000</td><td>4.0000</td><td>none in 1.0000</td></tr>
+<tr><td>backward_heavy</td><td>4</td><td>77.6000</td><td>77.6000</td><td>0.1552</td><td>16.4000</td><td>4.0000</td><td>1F1B in 1.0000</td></tr>
+<tr><td>straggler_stage</td><td>4</td><td>105.0000</td><td>110.0000</td><td>0.4290 GPipe, 0.4548 1F1B</td><td>16.0000</td><td>4.0000</td><td>none in 1.0000</td></tr>
+</table>
+<p>Three results are worth reading plainly. First, on the uniform families the two schedules share a makespan exactly, so 1F1B buys its memory reduction for free in declared time: peak in flight falls from 63.8000 to 8.0000 with many microbatches on eight stages, and the picker chooses 1F1B whenever the contract passes. Second, few microbatches on eight stages chose none in every scenario, at a bubble of 0.6407 against a 0.30 bound. With too little work to fill the pipeline, neither schedule can meet the bound, and the honest answer is none rather than a schedule that fails on arrival. Third, the straggler family also chose none, with 1F1B at 110.0000 seconds against GPipe at 105.0000 under the greedy planner. That gap is a property of this planner on these declared timings, not a claim about 1F1B in general, and it is reported as measured. Seeded fault injection failed every injected fault in every scenario and named the expected kind each time, across 11 fault kinds covering stage overlap, forward and backward dependency, duplicate and missing task, unknown stage and microbatch, duration mismatch, invalid interval, in flight cap, and GPipe order, with clean traces passing. The full suite at this release is 892 tests, 49 of them new.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The planner uses declared task seconds only, with no communication, kernel launch, or optimizer step cost, so a real pipeline with expensive point to point transfers will not match these makespans. Activation memory is one declared figure per microbatch per stage, with no activation checkpointing, offloading, or fragmentation, so the byte totals are accounting under that declaration, not a memory profiler. The scheduler is a greedy list scheduler rather than an optimal schedule search, which is why the straggler result above should be read as this planner's answer, not the best possible schedule. There are no interleaved or zero bubble variants, so schedules that split stages into virtual chunks are outside what this checks. The trace audit grades the recorded timeline it is given, so a task omitted from the recording entirely cannot be caught beyond the missing task check against the declared stages and microbatches. What the contracts do settle is narrower and checkable: given these declared stages, microbatches, and timings, GPipe and 1F1B produce these makespans, bubbles, and activation peaks, a stated contract passes or names its broken bounds, the picker returns the cheapest passing schedule or none, and a recorded trace either respects dependencies, stage exclusivity, durations, and the in flight cap, or the audit names where it does not.</p>
+<p>Neighbouring notes cover <a href="kv-cache-tiered-offloading-contracts-served-from-cpu-agent-loop-runtime.html">the KV cache tiered offloading contracts in agent-loop-runtime 0.25.0</a>, the previous release in this repo, and <a href="tensor-parallel-kv-shard-contracts-four-heads-eight-ranks-agent-loop-runtime.html">the tensor parallel KV shard consistency contracts in agent-loop-runtime 0.24.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
