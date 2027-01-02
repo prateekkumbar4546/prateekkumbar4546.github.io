@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latency improved because dropped tokens did less work: the mixture of experts routing promotion gate in fde-toolkit 0.21.0</title>
+<meta name="description" content="fde-toolkit 0.21.0 adds a mixture of experts routing promotion gate that decides whether a routing configuration may replace the incumbent routing on the same sparse model. Top k must sit below the expert count with the active expert fraction under a ceiling, router weights must be normalized above top k one, group limited routing must divide the expert count, and a load balancing method must be declared with its coefficient or bias update rate inside bounds. The capacity factor sits in a band floored at one, so capacity never plans to drop tokens at perfectly balanced load, and declared expert capacity, total and active parameter counts, active expert fraction, and dispatch plus combine payload must recompute from the declared architecture. Serving surfaces are checked for scoring and top k support, an expert parallel degree dividing the expert count, and per device resident bytes inside device memory. Paired batch records pinned to both versions must account for every assignment, with accepted counts plus dropped assignments equal to tokens times top k, no expert past capacity, and no dropped assignments while no expert is full. Dropped fraction, load imbalance in aggregate and in the worst batch, normalized assignment entropy, and dead expert fraction must clear their bounds, declared routing numbers must recompute from the records, and quality overall and per slice, latency ratio, output token ratio, and error rate delta are judged by interval, so latency bought by dropping tokens does not promote. In the synthetic example, top k 2 of 32 experts at capacity factor 1.25 over 60 paired batch records promotes with no dropped assignments, load imbalance 1.0004, and a latency ratio of 0.95. In the seeded eval at seed 42, 45 synthetic families at 20 scenarios each gave 900 of 900 verdicts as expected, with 160 clean and near miss scenarios promoting and no false positives among them, and 560 measured violation scenarios rejecting. The full suite is 1,034 tests, 63 of them new. Every number here is synthetic: no model was served and no token was routed.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/moe-routing-promotion-gate-dropped-tokens-latency-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Latency improved because dropped tokens did less work: the mixture of experts routing promotion gate in fde-toolkit 0.21.0">
+<meta property="og:description" content="fde-toolkit 0.21.0 adds a mixture of experts routing promotion gate that decides whether a routing configuration may replace the incumbent routing on the same sparse model. Top k must sit below the expert count with the active expert fraction under a ceiling, router weights must be normalized above top k one, group limited routing must divide the expert count, and a load balancing method must be declared with its coefficient or bias update rate inside bounds. The capacity factor sits in a band floored at one, so capacity never plans to drop tokens at perfectly balanced load, and declared expert capacity, total and active parameter counts, active expert fraction, and dispatch plus combine payload must recompute from the declared architecture. Serving surfaces are checked for scoring and top k support, an expert parallel degree dividing the expert count, and per device resident bytes inside device memory. Paired batch records pinned to both versions must account for every assignment, with accepted counts plus dropped assignments equal to tokens times top k, no expert past capacity, and no dropped assignments while no expert is full. Dropped fraction, load imbalance in aggregate and in the worst batch, normalized assignment entropy, and dead expert fraction must clear their bounds, declared routing numbers must recompute from the records, and quality overall and per slice, latency ratio, output token ratio, and error rate delta are judged by interval, so latency bought by dropping tokens does not promote. In the synthetic example, top k 2 of 32 experts at capacity factor 1.25 over 60 paired batch records promotes with no dropped assignments, load imbalance 1.0004, and a latency ratio of 0.95. In the seeded eval at seed 42, 45 synthetic families at 20 scenarios each gave 900 of 900 verdicts as expected, with 160 clean and near miss scenarios promoting and no false positives among them, and 560 measured violation scenarios rejecting. The full suite is 1,034 tests, 63 of them new. Every number here is synthetic: no model was served and no token was routed.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/moe-routing-promotion-gate-dropped-tokens-latency-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Latency improved because dropped tokens did less work: the mixture of experts routing promotion gate in fde-toolkit 0.21.0">
+<meta name="twitter:description" content="fde-toolkit 0.21.0 adds a mixture of experts routing promotion gate that decides whether a routing configuration may replace the incumbent routing on the same sparse model. Top k must sit below the expert count with the active expert fraction under a ceiling, router weights must be normalized above top k one, group limited routing must divide the expert count, and a load balancing method must be declared with its coefficient or bias update rate inside bounds. The capacity factor sits in a band floored at one, so capacity never plans to drop tokens at perfectly balanced load, and declared expert capacity, total and active parameter counts, active expert fraction, and dispatch plus combine payload must recompute from the declared architecture. Serving surfaces are checked for scoring and top k support, an expert parallel degree dividing the expert count, and per device resident bytes inside device memory. Paired batch records pinned to both versions must account for every assignment, with accepted counts plus dropped assignments equal to tokens times top k, no expert past capacity, and no dropped assignments while no expert is full. Dropped fraction, load imbalance in aggregate and in the worst batch, normalized assignment entropy, and dead expert fraction must clear their bounds, declared routing numbers must recompute from the records, and quality overall and per slice, latency ratio, output token ratio, and error rate delta are judged by interval, so latency bought by dropping tokens does not promote. In the synthetic example, top k 2 of 32 experts at capacity factor 1.25 over 60 paired batch records promotes with no dropped assignments, load imbalance 1.0004, and a latency ratio of 0.95. In the seeded eval at seed 42, 45 synthetic families at 20 scenarios each gave 900 of 900 verdicts as expected, with 160 clean and near miss scenarios promoting and no false positives among them, and 560 measured violation scenarios rejecting. The full suite is 1,034 tests, 63 of them new. Every number here is synthetic: no model was served and no token was routed.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Latency improved because dropped tokens did less work: the mixture of experts routing promotion gate in fde-toolkit 0.21.0", "description": "fde-toolkit 0.21.0 adds a mixture of experts routing promotion gate that decides whether a routing configuration may replace the incumbent routing on the same sparse model. Top k must sit below the expert count with the active expert fraction under a ceiling, router weights must be normalized above top k one, group limited routing must divide the expert count, and a load balancing method must be declared with its coefficient or bias update rate inside bounds. The capacity factor sits in a band floored at one, so capacity never plans to drop tokens at perfectly balanced load, and declared expert capacity, total and active parameter counts, active expert fraction, and dispatch plus combine payload must recompute from the declared architecture. Serving surfaces are checked for scoring and top k support, an expert parallel degree dividing the expert count, and per device resident bytes inside device memory. Paired batch records pinned to both versions must account for every assignment, with accepted counts plus dropped assignments equal to tokens times top k, no expert past capacity, and no dropped assignments while no expert is full. Dropped fraction, load imbalance in aggregate and in the worst batch, normalized assignment entropy, and dead expert fraction must clear their bounds, declared routing numbers must recompute from the records, and quality overall and per slice, latency ratio, output token ratio, and error rate delta are judged by interval, so latency bought by dropping tokens does not promote. In the synthetic example, top k 2 of 32 experts at capacity factor 1.25 over 60 paired batch records promotes with no dropped assignments, load imbalance 1.0004, and a latency ratio of 0.95. In the seeded eval at seed 42, 45 synthetic families at 20 scenarios each gave 900 of 900 verdicts as expected, with 160 clean and near miss scenarios promoting and no false positives among them, and 560 measured violation scenarios rejecting. The full suite is 1,034 tests, 63 of them new. Every number here is synthetic: no model was served and no token was routed.", "url": "https://prateekkumbar4546.github.io/writing/moe-routing-promotion-gate-dropped-tokens-latency-fde-toolkit.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["mixture of experts", "MoE routing", "expert capacity", "load balancing", "promotion gate"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Latency improved because dropped tokens did less work: the mixture of experts routing promotion gate in fde-toolkit 0.21.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.21.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a routing change that can look like a latency win while quietly doing less work. One hot expert saturates its capacity and tokens past the cap are dropped, so answers lose the expert computation they were routed to while latency improves because dropped tokens do less work. A few experts can take nearly every token while the rest sit resident in memory and unused. The declared expert capacity may not match the capacity factor arithmetic, so the drop rate in production is not the one the launch note priced. Router weights left unnormalized above top k one let the expert contribution scale drift, and an expert parallel degree that does not divide the expert count makes the placement the memory estimate assumed unbuildable. None of these raise an error at load time. The model serves, and quality leaks in a way averages hide.</p>
+<p>Version 0.21.0 adds a mixture of experts routing promotion gate. It takes candidate and incumbent identity, the serving surfaces that will run the configuration, paired batch records of the same measured batches under both configurations with candidate expert assignment counts, dropped assignments, and quality, latency, output length, and success per side, and a stated evaluation time, and returns promote, hold, or reject. Candidate and incumbent must agree on model name, version, and digest, tokenizer digest, environment, and architecture: expert count, shared expert count, parameters per expert, and hidden size. Their configuration digests and versions must differ. A disagreement rejects, because routing for a different sparse model is not a routing change.</p>
+<p>Routing shape is checked before any record is read. Top k must sit below the expert count, so a candidate selecting every expert rejects as a dense model paying sparse bookkeeping, and the active expert fraction must clear a ceiling, 0.25 by default. The scoring function must be known, softmax or sigmoid, and router weights must be normalized when top k is above one. Group limited routing must name a group count dividing the expert count and a groups per token count inside it. A load balancing method must be declared: an auxiliary loss coefficient inside bounds, 0.0001 to 0.1 by default, or an aux free bias update rate of at most 0.01 by default. No balancing rejects.</p>
+<h2>Capacity arithmetic and placement have to recompute</h2>
+<p>The capacity factor must sit inside a band floored at one, so capacity never plans to drop tokens at perfectly balanced load, and capped at 2.5 by default, with the implied padding fraction under its ceiling. The declared expert capacity at the declared reference batch size must equal the ceiling of capacity factor times top k times reference tokens over expert count. Declared total expert parameters, active parameters per token, active expert fraction, and dispatch plus combine payload bytes per token must likewise match the declared architecture. The payload figure is two ways times top k times hidden size times bytes per parameter, an upper bound that assumes every assignment crosses a device boundary, and it must clear its ceiling.</p>
+<p>Every declared serving surface must agree with the candidate on environment, model digest, and tokenizer digest, must support the candidate scoring function and top k, and must place experts at an expert parallel degree dividing the expert count. Per device expert bytes, counting shared experts as replicated on every device, plus resident non expert bytes must fit device memory inside a headroom fraction, 0.95 by default. A candidate configuration already resident on a surface rejects. Required surfaces can be named, duplicate surface names hold, and omitting the surface list holds.</p>
+<h2>Every assignment has to be accounted for</h2>
+<p>Only paired batch records pinned to the candidate and incumbent versions in the candidate environment count, with configuration digests checked when present. A digest disagreement rejects, and records of another version or environment are reported and hold. Duplicate case ids hold. Each record must account for every assignment: accepted expert counts plus dropped assignments must equal tokens times top k, no expert may accept past the capacity the declared factor implies for that batch size, and dropped assignments with no expert at capacity reject as unexplained under a uniform per expert cap.</p>
+<p>Routing quality is judged from the records, and the declared numbers must recompute from them within a tolerance: dropped assignment fraction against a 0.01 ceiling by default, load imbalance ratio in aggregate against 1.5 and in the worst batch against 1.75, normalized assignment entropy against a 0.95 floor, and dead expert fraction against a 0.05 ceiling. Paired outcomes are judged by interval: quality overall and per slice against non-inferiority margins, latency ratio and optional p95 latency, output token ratio inside a band, and error rate delta, so latency bought by dropping tokens or a collapsing slice does not promote. The measurement must sit inside a maximum age and the recorded rollback configuration must be the incumbent. Missing, duplicated, malformed, or undersized evidence fails closed to hold, and a measured reject still reports next to holds.</p>
+<h2>The synthetic example and the seeded eval</h2>
+<p>The synthetic example config routes top k 2 of 32 experts at capacity factor 1.25 over 60 paired batch records, 20 each for general, code, and math slices. Re-running it gives a promote verdict: declared expert capacity 320 matching the arithmetic, no dropped assignments out of 491,520 attempted, load imbalance 1.0004 in aggregate and 1.0234 in the worst batch, normalized entropy 1.0000, no dead experts, a quality delta of +0.011, a latency ratio of 0.95, and p95 latency 1,007 ms against 1,060 ms for the incumbent. Every number in that example is invented. It exercises the decision rule, nothing more.</p>
+<p>The seeded eval at seed 42 measures the decision rule on 45 synthetic families at 20 scenarios each, 900 scenarios in all:</p>
+<table>
+<thead><tr><th>Family kind</th><th>Families</th><th>Scenarios</th><th>Verdict as expected</th></tr></thead>
+<tbody>
+<tr><td>Clean and near miss (capacity factor just past one, sigmoid scoring, valid auxiliary loss, bias update rate at its ceiling, every group selected per token, one expert per device, declared numbers within tolerance)</td><td>8</td><td>160</td><td>160 promote, 0 false positives</td></tr>
+<tr><td>Measured violations (model or expert count mismatch, top k selecting every expert, unnormalized weights, groups or expert parallel degree not dividing the expert count, no load balancing, capacity factor below one or past its ceiling, declared capacity, parameter, or payload mismatch, surface support and memory failures, candidate already resident, unaccounted or unexplained dropped assignments, expert past capacity, high dropped fraction, dead or hot experts, slice collapse, latency regression, digest mismatch, rollback not the incumbent)</td><td>28</td><td>560</td><td>560 reject</td></tr>
+<tr><td>Thin or missing evidence (unknown scoring, missing surfaces, thin, unpinned, or duplicated records, missing required slice, stale measurement, missing declared numbers)</td><td>8</td><td>160</td><td>160 hold</td></tr>
+<tr><td>Undeclared slice, documented limit</td><td>1</td><td>20</td><td>20 promote</td></tr>
+</tbody>
+</table>
+<p>That is 900 of 900 verdicts as expected, including a precedence family where no load balancing rejects even when a declared number is also missing. The full suite is 1,034 tests, 63 of them new for this gate, and all of them pass. A <code>routing-gate</code> CLI subcommand reads a JSON config and exits 0 for promote, 2 for hold, and 3 for reject, so the gate can sit in a deployment pipeline next to the other promotion gates in this toolkit.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This is a decision rule over declared records, tested on synthetic families: no model was served, no router ran, and no token was routed, so the counts describe the rule, not real routing quality on any workload. The gate cannot prove the assignment counts came from the declared router, that every layer routes like the aggregate counts, or that the measured batches cover production traffic. Capacity is checked as a uniform per expert cap. The undeclared slice family promotes in the eval for exactly that reason, and it is documented as a limit rather than hidden. A routing configuration that passes here has earned a promotion decision on this evidence. It has not earned trust on traffic the evidence never saw.</p>
+<p>Neighbouring notes cover <a href="confidence-calibration-promotion-gate-fitted-on-eval-cases-fde-toolkit.html">the confidence calibration promotion gate in fde-toolkit 0.20.0</a>, the previous release in this repo, and <a href="moe-routing-contracts-dropped-token-agent-loop-contracts.html">mixture of experts routing contracts in agent-loop-contracts</a>, where dropped tokens first appeared as a contract check.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
