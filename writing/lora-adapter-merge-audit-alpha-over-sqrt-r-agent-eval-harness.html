@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The merge used alpha over sqrt(r) while the config claimed alpha over r: LoRA adapter merge audit in agent-eval-harness 0.41.0</title>
+<meta name="description" content="agent-eval-harness 0.41.0 adds a LoRA adapter merge audit that recomputes each targeted module as base plus scale times B times A under the declared scaling mode, alpha over r, alpha over sqrt(r), or unit, from caller supplied probe records. rsLoRA scaling under an alpha over r claim, alpha dropped entirely, a merge run twice on an already merged checkpoint, an adapter dropped on one target module, modules outside the target set that moved, A and B swapped in the record, and a delta whose probe rank exceeds the declared adapter rank all read unsound, priced by mismatched modules, mismatched probe elements, and largest error. In the worked example, 6 targeted modules at rank 4 and alpha 8 read sound at mean absolute delta 0.00247155, relative delta norm 0.0559896, largest delta rank 4, and 3,200 trainable parameters, while rsLoRA scaling under the alpha over r claim mismatches all 6 modules and 480 probe elements with largest error 0.00664334. The seeded fault benchmark catches 260 of 260 planted faults, a seeded sweep detects 120 of 120 LoRA fault cases across 12 families and 10 seeds each with 0 false positives on 10 clean record sets, and the full suite is 1,389 tests, 54 of them new. Declared records only: no checkpoint was loaded, no model ran, and no device was touched, so base values recorded from the wrong module and faults in unrecorded probe rows or columns pass as long as the recorded arithmetic is consistent.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/lora-adapter-merge-audit-alpha-over-sqrt-r-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The merge used alpha over sqrt(r) while the config claimed alpha over r: LoRA adapter merge audit in agent-eval-harness 0.41.0">
+<meta property="og:description" content="agent-eval-harness 0.41.0 adds a LoRA adapter merge audit that recomputes each targeted module as base plus scale times B times A under the declared scaling mode, alpha over r, alpha over sqrt(r), or unit, from caller supplied probe records. rsLoRA scaling under an alpha over r claim, alpha dropped entirely, a merge run twice on an already merged checkpoint, an adapter dropped on one target module, modules outside the target set that moved, A and B swapped in the record, and a delta whose probe rank exceeds the declared adapter rank all read unsound, priced by mismatched modules, mismatched probe elements, and largest error. In the worked example, 6 targeted modules at rank 4 and alpha 8 read sound at mean absolute delta 0.00247155, relative delta norm 0.0559896, largest delta rank 4, and 3,200 trainable parameters, while rsLoRA scaling under the alpha over r claim mismatches all 6 modules and 480 probe elements with largest error 0.00664334. The seeded fault benchmark catches 260 of 260 planted faults, a seeded sweep detects 120 of 120 LoRA fault cases across 12 families and 10 seeds each with 0 false positives on 10 clean record sets, and the full suite is 1,389 tests, 54 of them new. Declared records only: no checkpoint was loaded, no model ran, and no device was touched, so base values recorded from the wrong module and faults in unrecorded probe rows or columns pass as long as the recorded arithmetic is consistent.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/lora-adapter-merge-audit-alpha-over-sqrt-r-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The merge used alpha over sqrt(r) while the config claimed alpha over r: LoRA adapter merge audit in agent-eval-harness 0.41.0">
+<meta name="twitter:description" content="agent-eval-harness 0.41.0 adds a LoRA adapter merge audit that recomputes each targeted module as base plus scale times B times A under the declared scaling mode, alpha over r, alpha over sqrt(r), or unit, from caller supplied probe records. rsLoRA scaling under an alpha over r claim, alpha dropped entirely, a merge run twice on an already merged checkpoint, an adapter dropped on one target module, modules outside the target set that moved, A and B swapped in the record, and a delta whose probe rank exceeds the declared adapter rank all read unsound, priced by mismatched modules, mismatched probe elements, and largest error. In the worked example, 6 targeted modules at rank 4 and alpha 8 read sound at mean absolute delta 0.00247155, relative delta norm 0.0559896, largest delta rank 4, and 3,200 trainable parameters, while rsLoRA scaling under the alpha over r claim mismatches all 6 modules and 480 probe elements with largest error 0.00664334. The seeded fault benchmark catches 260 of 260 planted faults, a seeded sweep detects 120 of 120 LoRA fault cases across 12 families and 10 seeds each with 0 false positives on 10 clean record sets, and the full suite is 1,389 tests, 54 of them new. Declared records only: no checkpoint was loaded, no model ran, and no device was touched, so base values recorded from the wrong module and faults in unrecorded probe rows or columns pass as long as the recorded arithmetic is consistent.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The merge used alpha over sqrt(r) while the config claimed alpha over r: LoRA adapter merge audit in agent-eval-harness 0.41.0", "description": "agent-eval-harness 0.41.0 adds a LoRA adapter merge audit that recomputes each targeted module as base plus scale times B times A under the declared scaling mode, alpha over r, alpha over sqrt(r), or unit, from caller supplied probe records. rsLoRA scaling under an alpha over r claim, alpha dropped entirely, a merge run twice on an already merged checkpoint, an adapter dropped on one target module, modules outside the target set that moved, A and B swapped in the record, and a delta whose probe rank exceeds the declared adapter rank all read unsound, priced by mismatched modules, mismatched probe elements, and largest error. In the worked example, 6 targeted modules at rank 4 and alpha 8 read sound at mean absolute delta 0.00247155, relative delta norm 0.0559896, largest delta rank 4, and 3,200 trainable parameters, while rsLoRA scaling under the alpha over r claim mismatches all 6 modules and 480 probe elements with largest error 0.00664334. The seeded fault benchmark catches 260 of 260 planted faults, a seeded sweep detects 120 of 120 LoRA fault cases across 12 families and 10 seeds each with 0 false positives on 10 clean record sets, and the full suite is 1,389 tests, 54 of them new. Declared records only: no checkpoint was loaded, no model ran, and no device was touched, so base values recorded from the wrong module and faults in unrecorded probe rows or columns pass as long as the recorded arithmetic is consistent.", "url": "https://prateekkumbar4546.github.io/writing/lora-adapter-merge-audit-alpha-over-sqrt-r-agent-eval-harness.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["LoRA", "adapter merge", "fine-tuning", "post-training", "scaling", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The merge used alpha over sqrt(r) while the config claimed alpha over r: LoRA adapter merge audit in agent-eval-harness 0.41.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.41.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a merged checkpoint that loads, runs, and is not the model its config describes. A LoRA merge usually rests on one config line, rank and alpha and target modules, but the arithmetic behind that line fails quietly. The scaling factor is where most of it hides: alpha over r and the rsLoRA alpha over sqrt(r) differ by a factor of sqrt(r), alpha dropped entirely leaves the adapter at unit scale, and a merge run twice on an already merged checkpoint adds the adapter twice while the config still reads merged once.</p>
+<p>Version 0.41.0 adds a LoRA adapter merge audit. It judges the claim from caller supplied probe records rather than from the config. Each module in the manifest carries a name, its full row and column counts, and whether it sits in the declared target set. Each merge record carries base and merged probe blocks, the adapter matrices A and B over the matching probe rows and columns, and optionally the alpha the merge actually used.</p>
+<h2>How the recomputation works</h2>
+<p>The audit recomputes every targeted module as <code>base + scale * B @ A</code> under the declared scaling mode, <code>alpha_over_r</code>, <code>alpha_over_sqrt_r</code>, or <code>unit</code>, and prices any disagreement by mismatched modules, mismatched probe elements, and largest error. A recorded alpha against a declared one, a module outside the target set that moved or carries an adapter, a targeted module with no adapter, a manifest module with no record, a repeated or stray record, probe and adapter shapes that disagree, an adapter rank against the declared rank, and a claimed trainable parameter or targeted module count that does not recompute from the manifest are all faults.</p>
+<p>The recorded delta is also rank checked on its own. For a rank r adapter, <code>merged - base</code> has probe rank at most r, computed by Gaussian elimination with a pivot floor that respects the value tolerance. A full fine tuning delta, or a drifted base sitting under a LoRA claim, is priced by the rank it actually shows rather than by how close its values look. Mean and largest absolute delta and the relative delta norm are gated when bounds are claimed, so a merge that is arithmetically consistent but far larger than the recipe allows still fails. Helpers expose the pieces on their own: <code>lora_scaling</code>, <code>adapter_parameter_count</code>, <code>expected_merged</code>, <code>delta_matrix</code>, <code>matrix_rank</code>, and <code>modules_needed_for_floor</code>.</p>
+<p>Thin evidence reads <code>unknown</code>, never a pass. Recipe fields left undeclared read unknown only where they could change the recomputation, so at rank one the alpha mode stops mattering, and an alpha recorded on every targeted module needs no declared alpha. Too few targeted modules, a thin probe block, and a delta that is zero on every targeted module also read unknown. A proven fault reads <code>unsound</code> at any sample size, because one module merged at the wrong scale is wrong however few modules were recorded.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/lora_audit.py</code> builds a manifest of 6 targeted modules at rank 4 and alpha 8 under alpha over r scaling, with a norm gain and a bias outside the target set. The clean records read <code>sound</code> at mean absolute delta 0.00247155, relative delta norm 0.0559896, largest delta rank 4, and 3,200 trainable parameters. rsLoRA scaling under the alpha over r claim reads unsound at 6 mismatched modules and 480 mismatched probe elements with largest error 0.00664334. Alpha dropped mismatches the same 480 elements with largest error 0.00332167, and a double merge mismatches 480 elements too. The adapter dropped on v_proj mismatches 1 module and 80 elements, the norm gain and bias moved mismatch 2 modules and 16 elements, A and B swapped fails on shape accounting before any value comparison, and a full rank delta shows probe rank 8 under the rank 4 claim. Three targeted modules and an undeclared recipe each read unknown.</p>
+<p>The seeded fault benchmark catches 260 of 260 planted faults across the whole harness, and a seeded sweep in the tests detects 120 of 120 LoRA fault cases, 12 fault families across 10 seeds each, with 0 false positives on 10 clean record sets. The full suite is 1,389 tests, 54 of them new for this audit, and all of them pass. I re-ran the example, the seeded benchmark, and the full suite before writing these numbers down.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are declared records only: the records are constructed, nothing loaded a checkpoint, ran a model, or touched a device, and the seeded faults are synthetic cases planted to grade the checker, not failures observed in a fine tuning stack. The audit checks recorded probe values, not the checkpoint itself. Base values recorded from the wrong module, a scaling misreported the same way in every record, and faults touching unrecorded probe rows or columns all pass as long as the recorded arithmetic is consistent. Only the three named scaling modes are recomputed, so DoRA magnitude vectors and merges that dequantise a quantised base first have to be declared as what they are rather than borrowed under a plain LoRA claim. The rank bound only bites where the probe block is larger than the rank in both dimensions, and the tolerance has to sit below the size of the delta to see a wrong scaling at all.</p>
+<p>Neighbouring notes cover <a href="adam-adamw-step-audit-coupled-decay-bias-correction-agent-eval-harness.html">the Adam and AdamW step audit in agent-eval-harness 0.40.0</a>, the previous release in this repo, and <a href="lora-adapter-contracts-merged-adapter-served-twice-agent-loop-contracts.html">the LoRA adapter contracts in agent-loop-contracts 0.32.0</a>, which grade the serving side of the same adapter this release grades at merge time.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
