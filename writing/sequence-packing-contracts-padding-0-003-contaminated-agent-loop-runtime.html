@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cheapest packer wasted 0.3 percent on padding and contaminated 71.5 percent of tokens: sequence packing contracts in agent-loop-runtime 0.34.0</title>
+<meta name="description" content="agent-loop-runtime 0.34.0 adds sequence packing contracts that replay one declared set of documents under six policies: one per sequence, next fit, first fit, best fit, first fit decreasing, and concatenate split. Padding alone cannot grade a packer, because the cheapest policy by padding is usually the one that splits the most documents and lets the most tokens attend across a document boundary under a plain causal mask. In the worked example, 300 documents of 20 to 180 tokens in 512 token sequences, first fit decreasing packs into 58 sequences at padding 0.013 with no split documents, while concatenate split also uses 58 sequences at padding 0.013 but splits 57 documents and reaches a contaminated fraction of 0.890. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from one per sequence at padding 0.800 under a zero contamination contract to concatenate split at padding 0.003 with 147 split documents and a contaminated fraction of 0.715 under a near zero padding cap. Fault injection graded 200 of 200 trials as expected across 19 named fault kinds plus clean records, with every injected fault named by its expected kind, and 60 of 60 clean near misses produced no false positives. The full suite is 1,206 tests, 42 of them new. Declared records only: no tokenizer, model, or attention kernel ran, so the audit checks recorded segments and flags, not the mask a run actually built.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/sequence-packing-contracts-padding-0-003-contaminated-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The cheapest packer wasted 0.3 percent on padding and contaminated 71.5 percent of tokens: sequence packing contracts in agent-loop-runtime 0.34.0">
+<meta property="og:description" content="agent-loop-runtime 0.34.0 adds sequence packing contracts that replay one declared set of documents under six policies: one per sequence, next fit, first fit, best fit, first fit decreasing, and concatenate split. Padding alone cannot grade a packer, because the cheapest policy by padding is usually the one that splits the most documents and lets the most tokens attend across a document boundary under a plain causal mask. In the worked example, 300 documents of 20 to 180 tokens in 512 token sequences, first fit decreasing packs into 58 sequences at padding 0.013 with no split documents, while concatenate split also uses 58 sequences at padding 0.013 but splits 57 documents and reaches a contaminated fraction of 0.890. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from one per sequence at padding 0.800 under a zero contamination contract to concatenate split at padding 0.003 with 147 split documents and a contaminated fraction of 0.715 under a near zero padding cap. Fault injection graded 200 of 200 trials as expected across 19 named fault kinds plus clean records, with every injected fault named by its expected kind, and 60 of 60 clean near misses produced no false positives. The full suite is 1,206 tests, 42 of them new. Declared records only: no tokenizer, model, or attention kernel ran, so the audit checks recorded segments and flags, not the mask a run actually built.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/sequence-packing-contracts-padding-0-003-contaminated-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The cheapest packer wasted 0.3 percent on padding and contaminated 71.5 percent of tokens: sequence packing contracts in agent-loop-runtime 0.34.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.34.0 adds sequence packing contracts that replay one declared set of documents under six policies: one per sequence, next fit, first fit, best fit, first fit decreasing, and concatenate split. Padding alone cannot grade a packer, because the cheapest policy by padding is usually the one that splits the most documents and lets the most tokens attend across a document boundary under a plain causal mask. In the worked example, 300 documents of 20 to 180 tokens in 512 token sequences, first fit decreasing packs into 58 sequences at padding 0.013 with no split documents, while concatenate split also uses 58 sequences at padding 0.013 but splits 57 documents and reaches a contaminated fraction of 0.890. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from one per sequence at padding 0.800 under a zero contamination contract to concatenate split at padding 0.003 with 147 split documents and a contaminated fraction of 0.715 under a near zero padding cap. Fault injection graded 200 of 200 trials as expected across 19 named fault kinds plus clean records, with every injected fault named by its expected kind, and 60 of 60 clean near misses produced no false positives. The full suite is 1,206 tests, 42 of them new. Declared records only: no tokenizer, model, or attention kernel ran, so the audit checks recorded segments and flags, not the mask a run actually built.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The cheapest packer wasted 0.3 percent on padding and contaminated 71.5 percent of tokens: sequence packing contracts in agent-loop-runtime 0.34.0", "description": "agent-loop-runtime 0.34.0 adds sequence packing contracts that replay one declared set of documents under six policies: one per sequence, next fit, first fit, best fit, first fit decreasing, and concatenate split. Padding alone cannot grade a packer, because the cheapest policy by padding is usually the one that splits the most documents and lets the most tokens attend across a document boundary under a plain causal mask. In the worked example, 300 documents of 20 to 180 tokens in 512 token sequences, first fit decreasing packs into 58 sequences at padding 0.013 with no split documents, while concatenate split also uses 58 sequences at padding 0.013 but splits 57 documents and reaches a contaminated fraction of 0.890. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from one per sequence at padding 0.800 under a zero contamination contract to concatenate split at padding 0.003 with 147 split documents and a contaminated fraction of 0.715 under a near zero padding cap. Fault injection graded 200 of 200 trials as expected across 19 named fault kinds plus clean records, with every injected fault named by its expected kind, and 60 of 60 clean near misses produced no false positives. The full suite is 1,206 tests, 42 of them new. Declared records only: no tokenizer, model, or attention kernel ran, so the audit checks recorded segments and flags, not the mask a run actually built.", "url": "https://prateekkumbar4546.github.io/writing/sequence-packing-contracts-padding-0-003-contaminated-agent-loop-runtime.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["sequence packing", "document contamination", "position ids", "padding", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The cheapest packer wasted 0.3 percent on padding and contaminated 71.5 percent of tokens: sequence packing contracts in agent-loop-runtime 0.34.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.34.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a training claim that hides in a packing flag. Packing decides what a training step actually contains, and the common mistakes are silent: training still runs, loss still moves, and the model trains on a different token stream from the one that was declared. Two documents in one sequence are only independent if attention is masked across the boundary and position ids restart there. A packer that concatenates documents under a plain causal mask trains every later document as a continuation of the one before it, and one that resets the mask but not the positions hands the second document rotary offsets from the middle of a sequence it never started.</p>
+<p>Version 0.34.0 adds sequence packing contracts in pure Python, with no tokenizer, model, or attention kernel. The caller declares documents by id and token length, the sequence length, separator tokens after each completed document, and whether documents may split across sequences. Six policies replay the same declaration: one per sequence, next fit, first fit, best fit, first fit decreasing, and concatenate split. A separator sits inside the sequence that ends a document and never follows a split continuation. A document too long for one sequence is split into full sequence chunks when splitting is allowed and rejected at declaration time when it is not, so truncation stays a caller decision instead of a packer side effect.</p>
+<p>Plans report sequences against the capacity lower bound, padding fraction and utilization, split documents, tokens sitting after a different document that would attend across the boundary under a plain causal mask, whether reading and placement order match the declared order, peak open sequences, mean open sequences examined per placement, and the packed sequences with segment offsets. A contract bounds padding, utilization, sequences, excess over the lower bound, split documents, contaminated fraction, peak open sequences, and mean probes. It can require declared reading or placement order, it names every broken bound, and it rejects an empty contract. Policy choice keeps the passing policies and picks the one closest to a declared padding target, or the earliest candidate when no target is declared. That spread of bounds matters because the cheapest packer by padding is usually the one that splits the most documents and contaminates the most tokens, so padding alone cannot grade a policy.</p>
+<h2>The worked example</h2>
+<p>The worked example packs 300 documents of 20 to 180 tokens into 512 token sequences with one separator token after each completed document. The contract allows no split documents, caps padding at 0.25, and targets zero padding. Re-running the example gives:</p>
+<table>
+<thead><tr><th>Policy</th><th>Sequences</th><th>Padding</th><th>Split documents</th><th>Contaminated fraction</th><th>Passes</th></tr></thead>
+<tbody>
+<tr><td>one per sequence</td><td>300</td><td>0.809</td><td>0</td><td>0.000</td><td>no</td></tr>
+<tr><td>next fit</td><td>65</td><td>0.119</td><td>0</td><td>0.737</td><td>yes</td></tr>
+<tr><td>first fit</td><td>59</td><td>0.030</td><td>0</td><td>0.763</td><td>yes</td></tr>
+<tr><td>best fit</td><td>59</td><td>0.030</td><td>0</td><td>0.763</td><td>yes</td></tr>
+<tr><td>first fit decreasing</td><td>58</td><td>0.013</td><td>0</td><td>0.752</td><td>yes</td></tr>
+<tr><td>concatenate split</td><td>58</td><td>0.013</td><td>57</td><td>0.890</td><td>no</td></tr>
+</tbody>
+</table>
+<p>First fit decreasing and concatenate split tie on sequences and padding, and the split count is what separates them: 57 documents cut across sequences against none. First fit decreasing is chosen. The audit then grades clean recorded sequences from first fit as pass, and the same records with position ids that do not restart at document boundaries as fail, naming <code>position_not_reset</code> per sequence: sequence 0 holds 9 documents and position ids do not restart at document boundaries. The contaminated fractions above are not a verdict on their own. They count what would attend across a boundary under a plain causal mask, which is exactly the exposure a boundary mask and restarted positions are supposed to remove, so the audit checks those recorded flags where they matter.</p>
+<p>The audit grades recorded packed sequences for every document token covered exactly once when completeness is required, segments tiling their sequence with separators only where a document ends, no overflow, claimed padding matching the tiling, and multi document sequences recording restarted position ids and isolated attention while padded sequences record masked padding labels. A document absent entirely, covered only to a prefix, gapped in the middle, overlapped and trained twice, reaching past its own end, missing or carrying a spurious separator, split where splitting was not allowed, and each silent flag failure get their own finding kind. Flags that cannot matter do not fail a record: a single document sequence need not reset positions or isolate attention, and a full sequence has no padding labels to mask. A required flag left unrecorded where it matters reads <code>unknown</code>, as does thin or partial evidence.</p>
+<h2>Evidence</h2>
+<p>In the seeded eval at seed 42, with 10 scenarios per family, each family chose its intended policy in every scenario. Short documents under a zero contamination contract chose one per sequence at padding 0.800 across 300 sequences, which is the price of isolation without mask support. A streaming contract chose next fit at padding 0.122 with one mean probe. A probe budget chose first fit at padding 0.059 and 30.0 mean probes. Medium documents chose best fit at padding 0.080, and the same style of mix packed offline longest first chose first fit decreasing at padding 0.020. A near zero padding cap chose concatenate split at padding 0.003 across 149 sequences, with 147 split documents and a contaminated fraction of 0.715. Fault injection graded 200 of 200 trials as expected: 190 injected faults across 19 named fault kinds, each failing with its expected kind, plus 10 clean record sets passing. Sixty clean near misses next to those faults, including flags that cannot matter, an exact fit full sequence, a separator only on the final segment of a split document, zero separator packing, and partial evidence reading unknown, graded 60 of 60 as expected with no false positives. The full suite is 1,206 tests, 42 of them new for this contract, and all of them pass.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This grades declared records, not a training run: documents are declared lengths, not text, and no tokenizer, model, or attention kernel ran. One sequence length and one separator rule cover the whole declaration, so variable length batches, per document separator rules, and curriculum order changes between steps are outside the model. Probe counts describe the stated open sequence search, not an indexed implementation, so they compare policies under that search rather than predicting packer runtime. The contaminated fraction is computed against a plain causal mask; a run with a correct boundary mask is not contaminated in practice, which is why the audit asks for the recorded isolation and position flags instead of failing every multi document sequence. And a run that recorded isolated attention and restarted positions while building a plain causal mask cannot be caught from these records. Read the numbers as a policy gate and an audit check, not a training measurement.</p>
+<p>Neighbouring notes cover <a href="learning-rate-schedule-contracts-decay-measured-from-step-one-agent-loop-runtime.html">the learning rate schedule contracts in agent-loop-runtime 0.33.0</a>, the previous release in this repo, and <a href="sequence-packing-isolation-audit-documents-bled-agent-eval-harness.html">the sequence packing isolation audit in agent-eval-harness 0.29.0</a>, which grades the same boundary problem from the eval side.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
