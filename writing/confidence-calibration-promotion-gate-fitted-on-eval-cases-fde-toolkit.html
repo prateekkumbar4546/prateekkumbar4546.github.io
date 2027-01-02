@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The calibration was fitted on the eval cases and the error measured memorization: the confidence calibration promotion gate in fde-toolkit 0.20.0</title>
+<meta name="description" content="fde-toolkit 0.20.0 adds a confidence calibration promotion gate that decides whether a recalibration may replace the incumbent calibration on the same model. The fit dataset and fit record ids must be disjoint from the eval cases, so a mapping fitted on the cases it is judged on rejects instead of posting a small calibration error that measures memorization. Declared expected calibration error, Brier score, mean confidence, and accuracy must recompute from the paired records at the declared bin count, and the bin count itself sits inside a band so the error cannot be shrunk by bin choice alone. Expected calibration error is judged by a deterministic paired bootstrap interval against a ceiling, with maximum bin gap, signed gap, per slice error, Brier and log loss skill against the base rate, confidence AUC and spread, selective coverage, and high confidence error rate each clearing a bound, so a near constant confidence near the base rate cannot promote while ranking nothing. Improvement over the incumbent is paired, on intervals for the calibration error and Brier differences. In the synthetic example, a temperature of 1.35 over 600 paired records promotes at expected calibration error 0.005 against 0.080 for the uncalibrated incumbent. In the seeded eval at seed 42, 37 synthetic families at 20 scenarios each gave 740 of 740 verdicts as expected, with 120 clean and near miss scenarios promoting and no false positives among them. The full suite is 971 tests, 54 of them new. Every number here is synthetic: no model was served and no answer was scored.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/confidence-calibration-promotion-gate-fitted-on-eval-cases-fde-toolkit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The calibration was fitted on the eval cases and the error measured memorization: the confidence calibration promotion gate in fde-toolkit 0.20.0">
+<meta property="og:description" content="fde-toolkit 0.20.0 adds a confidence calibration promotion gate that decides whether a recalibration may replace the incumbent calibration on the same model. The fit dataset and fit record ids must be disjoint from the eval cases, so a mapping fitted on the cases it is judged on rejects instead of posting a small calibration error that measures memorization. Declared expected calibration error, Brier score, mean confidence, and accuracy must recompute from the paired records at the declared bin count, and the bin count itself sits inside a band so the error cannot be shrunk by bin choice alone. Expected calibration error is judged by a deterministic paired bootstrap interval against a ceiling, with maximum bin gap, signed gap, per slice error, Brier and log loss skill against the base rate, confidence AUC and spread, selective coverage, and high confidence error rate each clearing a bound, so a near constant confidence near the base rate cannot promote while ranking nothing. Improvement over the incumbent is paired, on intervals for the calibration error and Brier differences. In the synthetic example, a temperature of 1.35 over 600 paired records promotes at expected calibration error 0.005 against 0.080 for the uncalibrated incumbent. In the seeded eval at seed 42, 37 synthetic families at 20 scenarios each gave 740 of 740 verdicts as expected, with 120 clean and near miss scenarios promoting and no false positives among them. The full suite is 971 tests, 54 of them new. Every number here is synthetic: no model was served and no answer was scored.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/confidence-calibration-promotion-gate-fitted-on-eval-cases-fde-toolkit.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The calibration was fitted on the eval cases and the error measured memorization: the confidence calibration promotion gate in fde-toolkit 0.20.0">
+<meta name="twitter:description" content="fde-toolkit 0.20.0 adds a confidence calibration promotion gate that decides whether a recalibration may replace the incumbent calibration on the same model. The fit dataset and fit record ids must be disjoint from the eval cases, so a mapping fitted on the cases it is judged on rejects instead of posting a small calibration error that measures memorization. Declared expected calibration error, Brier score, mean confidence, and accuracy must recompute from the paired records at the declared bin count, and the bin count itself sits inside a band so the error cannot be shrunk by bin choice alone. Expected calibration error is judged by a deterministic paired bootstrap interval against a ceiling, with maximum bin gap, signed gap, per slice error, Brier and log loss skill against the base rate, confidence AUC and spread, selective coverage, and high confidence error rate each clearing a bound, so a near constant confidence near the base rate cannot promote while ranking nothing. Improvement over the incumbent is paired, on intervals for the calibration error and Brier differences. In the synthetic example, a temperature of 1.35 over 600 paired records promotes at expected calibration error 0.005 against 0.080 for the uncalibrated incumbent. In the seeded eval at seed 42, 37 synthetic families at 20 scenarios each gave 740 of 740 verdicts as expected, with 120 clean and near miss scenarios promoting and no false positives among them. The full suite is 971 tests, 54 of them new. Every number here is synthetic: no model was served and no answer was scored.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The calibration was fitted on the eval cases and the error measured memorization: the confidence calibration promotion gate in fde-toolkit 0.20.0", "description": "fde-toolkit 0.20.0 adds a confidence calibration promotion gate that decides whether a recalibration may replace the incumbent calibration on the same model. The fit dataset and fit record ids must be disjoint from the eval cases, so a mapping fitted on the cases it is judged on rejects instead of posting a small calibration error that measures memorization. Declared expected calibration error, Brier score, mean confidence, and accuracy must recompute from the paired records at the declared bin count, and the bin count itself sits inside a band so the error cannot be shrunk by bin choice alone. Expected calibration error is judged by a deterministic paired bootstrap interval against a ceiling, with maximum bin gap, signed gap, per slice error, Brier and log loss skill against the base rate, confidence AUC and spread, selective coverage, and high confidence error rate each clearing a bound, so a near constant confidence near the base rate cannot promote while ranking nothing. Improvement over the incumbent is paired, on intervals for the calibration error and Brier differences. In the synthetic example, a temperature of 1.35 over 600 paired records promotes at expected calibration error 0.005 against 0.080 for the uncalibrated incumbent. In the seeded eval at seed 42, 37 synthetic families at 20 scenarios each gave 740 of 740 verdicts as expected, with 120 clean and near miss scenarios promoting and no false positives among them. The full suite is 971 tests, 54 of them new. Every number here is synthetic: no model was served and no answer was scored.", "url": "https://prateekkumbar4546.github.io/writing/confidence-calibration-promotion-gate-fitted-on-eval-cases-fde-toolkit.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["confidence calibration", "expected calibration error", "temperature scaling", "promotion gate", "paired bootstrap"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The calibration was fitted on the eval cases and the error measured memorization: the confidence calibration promotion gate in fde-toolkit 0.20.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/fde-toolkit">fde-toolkit</a> 0.20.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a number deployments threshold on without asking where it came from: the confidence attached to an answer. Auto approval, abstention, and routing to a human all read that number as if it were a probability. A recalibration can quietly break that reading. Fitted on the eval cases themselves, it posts a small calibration error that measures memorization. Copied from an older run, or computed at a bin count nobody declared, the headline error does not recompute from the records in front of you. And a constant confidence near the base rate can post a small error while ranking nothing at all.</p>
+<p>Version 0.20.0 adds a confidence calibration promotion gate. It takes candidate and incumbent identity, the serving surfaces that will run the mapping, paired records of the same cases under both mappings with a confidence per side and a correctness flag, and a stated evaluation time, and returns promote, hold, or reject. Candidate and incumbent must agree on model name, version, and digest, tokenizer digest, and environment, with different configuration digests and different versions. A disagreement rejects, because a recalibration of a different model is not a recalibration.</p>
+<p>Mapping shape is checked before any record is read. The method must be named and known: temperature, Platt, isotonic, or binned. Temperature must sit inside bounds, 0.10 to 10 by default, and must not be exactly one, since a temperature of one is the identity mapping wearing a new version number. A Platt slope must be positive and not the identity. Isotonic and binned edges must increase strictly inside [0, 1] with mapped values non-decreasing inside [0, 1]. The declared bin count for expected calibration error must sit inside a band, 5 to 20 by default, where the error cannot be shrunk by bin choice alone.</p>
+<p>Fit provenance must be disjoint from the evidence. The fit dataset digest must differ from the eval dataset digest, declared fit record ids must not overlap eval case ids, the fit sample must clear a minimum of 500 by default, and the fit must predate the measurement. Fitting on the eval cases rejects. That is the check the title names: without it, the cleanest calibration report in the building can be the one that memorized the test.</p>
+<h2>What the records have to support</h2>
+<p>Every declared serving surface must agree with the candidate on environment, model digest, and tokenizer digest, must list the candidate method as supported, and must accept the declared bin count. A candidate mapping already resident on a surface rejects. Only paired records pinned to the candidate and incumbent versions in the candidate environment count, with configuration digests checked when present. Duplicate case ids hold, and confidences outside [0, 1] reject.</p>
+<p>Declared expected calibration error, Brier score, mean confidence, and accuracy must recompute from the candidate records at the declared bin count within a tolerance, 0.002 by default. A headline number the records do not support rejects, whatever its value. The error itself is judged by a deterministic paired bootstrap interval, 400 resamples at a fixed seed by default, against a ceiling of 0.05: an interval entirely past it rejects, one straddling it holds for more records rather than guessing.</p>
+<p>The average is not allowed to carry the verdict. Maximum bin gap, signed gap, per slice calibration error and signed gap, Brier skill and log loss skill against the base rate, confidence AUC, confidence spread and the largest single value share, selective coverage and covered accuracy at a stated threshold, high confidence error rate, and bin accuracy monotonicity must each clear their bound. One slice can stay badly overconfident while the average looks fine, and high confidence answers can get less reliable while the average gap improves. Both are named checks, not footnotes. Improvement over the incumbent is paired as well: the bootstrap interval on the calibration error difference must clear a minimum improvement, 0.005 by default, and the interval on the Brier difference must sit at or below its maximum. Straddling intervals hold. Measurement and fit recency, and a rollback configuration equal to the incumbent, close the gate.</p>
+<h2>The synthetic example and the seeded eval</h2>
+<p>The synthetic example config is temperature scaling at 1.35 over 600 paired records. Re-running it gives a promote verdict: candidate expected calibration error 0.0050 against 0.080 for the uncalibrated incumbent, a paired difference of -0.0750, confidence AUC 0.7455, Brier skill 0.1277 against the base rate, and every declared number recomputing from the records. Every number in that example is invented and no answer was scored. It exercises the decision rule, nothing more.</p>
+<p>The seeded eval at seed 42 measures the decision rule on 37 synthetic families at 20 scenarios each, 740 scenarios in all:</p>
+<table>
+<thead><tr><th>Family kind</th><th>Families</th><th>Scenarios</th><th>Verdict as expected</th></tr></thead>
+<tbody>
+<tr><td>Clean and near miss (valid temperature, Platt, and isotonic mappings, fit at the minimum, declared numbers within tolerance)</td><td>6</td><td>120</td><td>120 promote, 0 false positives</td></tr>
+<tr><td>Measured violations (fit on the eval dataset, fit record overlap, declared error mismatch, constant or inverted confidence, one overconfident slice, no improvement, high confidence errors, abstention, identity mappings, digest and surface mismatches, rollback not the incumbent)</td><td>21</td><td>420</td><td>420 reject</td></tr>
+<tr><td>Thin or missing evidence (unknown method, thin fit, missing surfaces, thin or unpinned records, duplicate cases, missing required slice, stale measurement, missing declared numbers)</td><td>9</td><td>180</td><td>180 hold</td></tr>
+<tr><td>Undeclared slice, documented limit</td><td>1</td><td>20</td><td>20 promote</td></tr>
+</tbody>
+</table>
+<p>That is 740 of 740 verdicts as expected. The full suite is 971 tests, 54 of them new for this gate, and all of them pass. A <code>calibration-gate</code> CLI subcommand reads a JSON config and exits 0 for promote, 2 for hold, and 3 for reject, so the gate can sit in a deployment pipeline next to the other promotion gates in this toolkit.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This is a decision rule over declared records, tested on synthetic families: no model was served, no answer was scored, and the counts describe the rule, not real calibration quality on any workload. The gate cannot prove the correctness labels are right, that the fit ids supplied are the whole fit set rather than the declared part of it, or that the eval slices cover production traffic. The undeclared slice family promotes in the eval for exactly that reason, and it is documented as a limit rather than hidden. Expected calibration error compares only at the same bin count, which is why the bin count is declared, banded, and checked against what each surface accepts. A mapping that passes here has earned a promotion decision on this evidence. It has not earned trust on traffic the evidence never saw.</p>
+<p>Neighbouring notes cover <a href="continuous-batching-scheduler-promotion-gate-budget-below-sequence-cap-fde-toolkit.html">the continuous batching scheduler promotion gate in fde-toolkit 0.19.0</a>, the previous release in this repo, and <a href="quantization-promotion-gate-calibration-on-eval-set-fde-toolkit.html">the quantization promotion gate in fde-toolkit 0.15.0</a>, where calibration provenance first appeared as a check.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/fde-toolkit">github.com/prateekkumbar4546/fde-toolkit</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
