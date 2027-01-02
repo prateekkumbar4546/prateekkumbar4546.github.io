@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every rank kept the full summed sequence and called it reduce-scatter: tensor parallel sequence parallel contracts in agent-loop-contracts 0.38.0</title>
+<meta name="description" content="agent-loop-contracts 0.38.0 adds tensor parallel sequence parallel contracts that grade a recorded reduce-scatter and all-gather stream against a declared rank count, sequence length, hidden dimension, and element size. A reduce-scatter must leave each rank the sum over ranks of its own sequence shard, so a claimed shard matching the full all-reduce result replicated on every rank, the local partial alone, a sum missing one rank or counting one rank twice, the mean instead of the sum, another rank&#x27;s slice, or the previous block&#x27;s shard is refused under that specific name instead of a generic mismatch. An all-gather must rebuild the sequence by concatenating the shards in rank order, and a reversed or rotated rank order, a duplicated shard standing in for a missing one, or one shard replicated across the whole sequence is named the same way. Contributor completeness, claimed shard sums and token counts, and ring byte claims checked against the all-reduce and unsharded figures are verified, each collective runs exactly once per block in order, and a finish record must claim the block, collective, and byte totals the stream actually reached with no block left open. In the worked example, four ranks each hold a partial for an eight token sequence with hidden dimension two, claiming the full summed sequence on every rank is refused as all_reduce_instead_of_reduce_scatter, the correct two token shards are accepted at 24 bytes per rank, the all-gather rebuilds all eight tokens in rank order, and the finish record claiming one block, two collectives, and 48 bytes total is accepted. Seeded cases catch 48 of 48 planted breaks, each by its expected name, with 0 false positives on 12 clean near misses. The full suite is 1,533 tests, 46 of them new. Declared records only: no model, collective, or GPU ran, and the seeded faults are synthetic, so whether the recorded partials came from the right layer or projection, and whether any rank actually held the shard it claimed, are outside what these numbers can settle.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/tensor-parallel-contracts-reduce-scatter-all-reduce-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Every rank kept the full summed sequence and called it reduce-scatter: tensor parallel sequence parallel contracts in agent-loop-contracts 0.38.0">
+<meta property="og:description" content="agent-loop-contracts 0.38.0 adds tensor parallel sequence parallel contracts that grade a recorded reduce-scatter and all-gather stream against a declared rank count, sequence length, hidden dimension, and element size. A reduce-scatter must leave each rank the sum over ranks of its own sequence shard, so a claimed shard matching the full all-reduce result replicated on every rank, the local partial alone, a sum missing one rank or counting one rank twice, the mean instead of the sum, another rank&#x27;s slice, or the previous block&#x27;s shard is refused under that specific name instead of a generic mismatch. An all-gather must rebuild the sequence by concatenating the shards in rank order, and a reversed or rotated rank order, a duplicated shard standing in for a missing one, or one shard replicated across the whole sequence is named the same way. Contributor completeness, claimed shard sums and token counts, and ring byte claims checked against the all-reduce and unsharded figures are verified, each collective runs exactly once per block in order, and a finish record must claim the block, collective, and byte totals the stream actually reached with no block left open. In the worked example, four ranks each hold a partial for an eight token sequence with hidden dimension two, claiming the full summed sequence on every rank is refused as all_reduce_instead_of_reduce_scatter, the correct two token shards are accepted at 24 bytes per rank, the all-gather rebuilds all eight tokens in rank order, and the finish record claiming one block, two collectives, and 48 bytes total is accepted. Seeded cases catch 48 of 48 planted breaks, each by its expected name, with 0 false positives on 12 clean near misses. The full suite is 1,533 tests, 46 of them new. Declared records only: no model, collective, or GPU ran, and the seeded faults are synthetic, so whether the recorded partials came from the right layer or projection, and whether any rank actually held the shard it claimed, are outside what these numbers can settle.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/tensor-parallel-contracts-reduce-scatter-all-reduce-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every rank kept the full summed sequence and called it reduce-scatter: tensor parallel sequence parallel contracts in agent-loop-contracts 0.38.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.38.0 adds tensor parallel sequence parallel contracts that grade a recorded reduce-scatter and all-gather stream against a declared rank count, sequence length, hidden dimension, and element size. A reduce-scatter must leave each rank the sum over ranks of its own sequence shard, so a claimed shard matching the full all-reduce result replicated on every rank, the local partial alone, a sum missing one rank or counting one rank twice, the mean instead of the sum, another rank&#x27;s slice, or the previous block&#x27;s shard is refused under that specific name instead of a generic mismatch. An all-gather must rebuild the sequence by concatenating the shards in rank order, and a reversed or rotated rank order, a duplicated shard standing in for a missing one, or one shard replicated across the whole sequence is named the same way. Contributor completeness, claimed shard sums and token counts, and ring byte claims checked against the all-reduce and unsharded figures are verified, each collective runs exactly once per block in order, and a finish record must claim the block, collective, and byte totals the stream actually reached with no block left open. In the worked example, four ranks each hold a partial for an eight token sequence with hidden dimension two, claiming the full summed sequence on every rank is refused as all_reduce_instead_of_reduce_scatter, the correct two token shards are accepted at 24 bytes per rank, the all-gather rebuilds all eight tokens in rank order, and the finish record claiming one block, two collectives, and 48 bytes total is accepted. Seeded cases catch 48 of 48 planted breaks, each by its expected name, with 0 false positives on 12 clean near misses. The full suite is 1,533 tests, 46 of them new. Declared records only: no model, collective, or GPU ran, and the seeded faults are synthetic, so whether the recorded partials came from the right layer or projection, and whether any rank actually held the shard it claimed, are outside what these numbers can settle.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Every rank kept the full summed sequence and called it reduce-scatter: tensor parallel sequence parallel contracts in agent-loop-contracts 0.38.0", "description": "agent-loop-contracts 0.38.0 adds tensor parallel sequence parallel contracts that grade a recorded reduce-scatter and all-gather stream against a declared rank count, sequence length, hidden dimension, and element size. A reduce-scatter must leave each rank the sum over ranks of its own sequence shard, so a claimed shard matching the full all-reduce result replicated on every rank, the local partial alone, a sum missing one rank or counting one rank twice, the mean instead of the sum, another rank's slice, or the previous block's shard is refused under that specific name instead of a generic mismatch. An all-gather must rebuild the sequence by concatenating the shards in rank order, and a reversed or rotated rank order, a duplicated shard standing in for a missing one, or one shard replicated across the whole sequence is named the same way. Contributor completeness, claimed shard sums and token counts, and ring byte claims checked against the all-reduce and unsharded figures are verified, each collective runs exactly once per block in order, and a finish record must claim the block, collective, and byte totals the stream actually reached with no block left open. In the worked example, four ranks each hold a partial for an eight token sequence with hidden dimension two, claiming the full summed sequence on every rank is refused as all_reduce_instead_of_reduce_scatter, the correct two token shards are accepted at 24 bytes per rank, the all-gather rebuilds all eight tokens in rank order, and the finish record claiming one block, two collectives, and 48 bytes total is accepted. Seeded cases catch 48 of 48 planted breaks, each by its expected name, with 0 false positives on 12 clean near misses. The full suite is 1,533 tests, 46 of them new. Declared records only: no model, collective, or GPU ran, and the seeded faults are synthetic, so whether the recorded partials came from the right layer or projection, and whether any rank actually held the shard it claimed, are outside what these numbers can settle.", "url": "https://prateekkumbar4546.github.io/writing/tensor-parallel-contracts-reduce-scatter-all-reduce-agent-loop-contracts.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["tensor parallelism", "sequence parallelism", "reduce-scatter", "all-gather", "collectives", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Every rank kept the full summed sequence and called it reduce-scatter: tensor parallel sequence parallel contracts in agent-loop-contracts 0.38.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.38.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a distributed inference bug that never crashes: a sequence parallel block that runs an all-reduce where the design called for a reduce-scatter, so every rank ends up holding the full summed sequence instead of its own shard. The next layer then reads a sequence four times too long on each rank, or quietly truncates it, and the memory and bandwidth savings sequence parallelism exists for are gone while every value in the tensor still looks plausible.</p>
+<p>Version 0.38.0 adds tensor parallel sequence parallel contracts that grade a recorded collective stream against what was declared: the rank count, the sequence length, the hidden dimension, the element size, a sequence cap, whether the sequence length may be overridden per block, and whether claimed shards, claimed gathered sequences, and a complete contributor list are required. Each block records its run, step, and block identity, the per rank partials going into the reduce-scatter, which ranks contributed, and whatever the loop claims came out: the shard each rank holds, the shard token count and sum, and the bytes each rank moved. The all-gather records the shards going in and the rebuilt sequence claimed, and a finish record claims the block, collective, and byte totals for the run.</p>
+<p>The recomputation starts from the recorded partials. A reduce-scatter shard for a rank is the sum over all ranks of that rank's slice of the sequence, so with four ranks and eight tokens each rank keeps two tokens, summed across the four partials, and nothing else. An all-gather is the concatenation of those shards in rank order, which rebuilds the original eight tokens exactly when the shards are the ones the reduce-scatter produced. Byte claims recompute from the ring arithmetic: reduce-scatter and all-gather each move three quarters of the tensor per rank at four ranks, while an all-reduce moves twice that, so a byte claim that matches the all-reduce figure under a reduce-scatter claim is evidence the wrong collective ran, not a rounding difference.</p>
+<p>When a claimed shard does not match, the gate tries the specific mistakes before settling for a generic mismatch. A shard matching the full summed sequence is refused as <code>all_reduce_instead_of_reduce_scatter</code>, one matching the local partial alone, a sum missing one rank, a sum counting one rank twice, the mean instead of the sum, a neighbouring rank's slice, or the previous block's shard is named the same way, and contributor lists that are missing, duplicated, or name an unknown rank have their own names. The all-gather side names a reversed or rotated rank order, a duplicated shard standing in for a missing one, and one shard replicated across the whole sequence, with shard continuity between the two collectives held exactly when the policy declares an identity region between them. Ordering is enforced too: a block must reduce-scatter before it all-gathers, each collective runs exactly once per block, and the finish record must match the totals the stream actually reached with no block left open. The name matters because each mistake points at a different line of parallel code: the wrong collective selected, a rank dropped from the group, a mean reduction where the math wanted a sum, or shard indices computed from the wrong rank.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/tensor_parallel.py</code> has four ranks each holding a partial for an eight token sequence with hidden dimension two. Claiming the full summed sequence on every rank, which is what an all-reduce leaves behind, is refused as <code>all_reduce_instead_of_reduce_scatter</code>. The correct shards, two tokens per rank summed over the four partials, are accepted with 24 bytes per rank, the ring figure for one reduce-scatter at this geometry, against 48 bytes had an all-reduce run. The all-gather then rebuilds all eight tokens in rank order, and the finish record claiming one block, two collectives, and 48 bytes total is accepted.</p>
+<p>The seeded cases catch 48 of 48 planted breaks, each by its expected name, with 0 false positives on 12 clean near misses. The full suite is 1,533 tests, 46 of them new for this contract, and all of them pass. I re-ran the suite, the example, and the seeded cases before writing these numbers down.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are declared records only: no model, no collective, and no GPU ran, and the seeded faults are synthetic cases planted to grade the checker, not failures observed in a serving or training stack. The contract grades whether the recorded partials, claimed shards, gathered sequence, contributor list, and byte claims are mutually consistent with the declared geometry and collective order. Whether the recorded partials came from the right layer, head, or projection, whether each rank actually held the shard it claimed rather than a copy, whether the ranks were the devices the record implies, and whether the next layer consumed the shard it was handed are outside what these numbers can settle. A block missing from the record is invisible unless the finish totals expose it, and a stack that legitimately uses a different reduction order will see floating point differences this contract only tolerates within the declared claim tolerance, so the tolerance has to be set for the arithmetic actually in use.</p>
+<p>Neighbouring notes cover <a href="rope-contracts-local-index-rotation-agent-loop-contracts.html">the rotary position embedding contracts in agent-loop-contracts 0.37.0</a>, the previous release in this repo, and <a href="gradient-clipping-contracts-per-group-cap-agent-loop-contracts.html">the gradient clipping contracts in agent-loop-contracts 0.36.0</a>, which grade the training step the same way this release grades the collectives inside it.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
