@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shadow ran at decay 0.9 under a 0.99 warmup claim and 240 updates disagreed: EMA shadow audit in agent-eval-harness 0.39.0</title>
+<meta name="description" content="agent-eval-harness 0.39.0 adds an EMA shadow audit that recomputes the exponential moving average shadow update by update per tensor under the declared decay, schedule, and initialisation, instead of trusting the config line. The schedule is constant or warmup at min(decay, (1 + n) / (10 + n)) on the n-th applied update, the init is a copy of the online values or zero, and recorded decays and shadows that disagree with the recomputation are faults priced by mismatched updates and largest error. Cadence is checked against the declared update_every, so a wider step gap is a skipped update, a narrower gap is an update on a micro step the recipe did not declare, a repeated step is a double update, and a manifest tensor with no updates is a fault. Horizon 1 / (1 - decay), the weight still on the initialisation, and the final shadow to online gap are recomputed and gated when claimed or bounded, a recorded shadow outside the per element range spanned by the initialisation and the online values seen so far is a fault because a convex average cannot leave that range, debiased values must match the init kind factor (a zero init shadow divides by 1 - prod(d), a copy init shadow needs no correction and dividing it inflates it), and swap records must show evaluation on the claimed source with training restored to the online values. In the constructed example of 6 tensors over 40 steps at decay 0.99 warmup from a copy init, clean records read sound at horizon 100 updates, initialisation weight 3.99132e-09, and mean final gap 0.00817166; a shadow actually run at a constant 0.9 decay reads unsound at 240 mismatched updates with largest error 0.0178893, one skipped update reads unsound at 20 mismatched updates, and micro step updates under an every-two cadence, zero init debias on the copy init shadow, a horizon claimed at 1000 updates, evaluation on online values under an EMA claim, and a restore that left the shadow in place each read unsound, while three tensors and an undeclared recipe each read unknown. The seeded fault benchmark catches 240 of 240, and a seeded sweep of 12 EMA fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,284 tests in the full suite, 43 of them new for this audit. The records are constructed and no trainer ran, so the audit checks recorded probe values, not the training run: online values recorded from the wrong tensor, a shadow updated on tensors outside the manifest, and faults touching unrecorded probe elements pass as long as the recorded arithmetic is consistent, and the warmup schedule is the one named formula, so a different ramp must be declared as run rather than borrowed.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/ema-shadow-audit-wrong-decay-micro-step-cadence-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The shadow ran at decay 0.9 under a 0.99 warmup claim and 240 updates disagreed: EMA shadow audit in agent-eval-harness 0.39.0">
+<meta property="og:description" content="agent-eval-harness 0.39.0 adds an EMA shadow audit that recomputes the exponential moving average shadow update by update per tensor under the declared decay, schedule, and initialisation, instead of trusting the config line. The schedule is constant or warmup at min(decay, (1 + n) / (10 + n)) on the n-th applied update, the init is a copy of the online values or zero, and recorded decays and shadows that disagree with the recomputation are faults priced by mismatched updates and largest error. Cadence is checked against the declared update_every, so a wider step gap is a skipped update, a narrower gap is an update on a micro step the recipe did not declare, a repeated step is a double update, and a manifest tensor with no updates is a fault. Horizon 1 / (1 - decay), the weight still on the initialisation, and the final shadow to online gap are recomputed and gated when claimed or bounded, a recorded shadow outside the per element range spanned by the initialisation and the online values seen so far is a fault because a convex average cannot leave that range, debiased values must match the init kind factor (a zero init shadow divides by 1 - prod(d), a copy init shadow needs no correction and dividing it inflates it), and swap records must show evaluation on the claimed source with training restored to the online values. In the constructed example of 6 tensors over 40 steps at decay 0.99 warmup from a copy init, clean records read sound at horizon 100 updates, initialisation weight 3.99132e-09, and mean final gap 0.00817166; a shadow actually run at a constant 0.9 decay reads unsound at 240 mismatched updates with largest error 0.0178893, one skipped update reads unsound at 20 mismatched updates, and micro step updates under an every-two cadence, zero init debias on the copy init shadow, a horizon claimed at 1000 updates, evaluation on online values under an EMA claim, and a restore that left the shadow in place each read unsound, while three tensors and an undeclared recipe each read unknown. The seeded fault benchmark catches 240 of 240, and a seeded sweep of 12 EMA fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,284 tests in the full suite, 43 of them new for this audit. The records are constructed and no trainer ran, so the audit checks recorded probe values, not the training run: online values recorded from the wrong tensor, a shadow updated on tensors outside the manifest, and faults touching unrecorded probe elements pass as long as the recorded arithmetic is consistent, and the warmup schedule is the one named formula, so a different ramp must be declared as run rather than borrowed.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/ema-shadow-audit-wrong-decay-micro-step-cadence-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The shadow ran at decay 0.9 under a 0.99 warmup claim and 240 updates disagreed: EMA shadow audit in agent-eval-harness 0.39.0">
+<meta name="twitter:description" content="agent-eval-harness 0.39.0 adds an EMA shadow audit that recomputes the exponential moving average shadow update by update per tensor under the declared decay, schedule, and initialisation, instead of trusting the config line. The schedule is constant or warmup at min(decay, (1 + n) / (10 + n)) on the n-th applied update, the init is a copy of the online values or zero, and recorded decays and shadows that disagree with the recomputation are faults priced by mismatched updates and largest error. Cadence is checked against the declared update_every, so a wider step gap is a skipped update, a narrower gap is an update on a micro step the recipe did not declare, a repeated step is a double update, and a manifest tensor with no updates is a fault. Horizon 1 / (1 - decay), the weight still on the initialisation, and the final shadow to online gap are recomputed and gated when claimed or bounded, a recorded shadow outside the per element range spanned by the initialisation and the online values seen so far is a fault because a convex average cannot leave that range, debiased values must match the init kind factor (a zero init shadow divides by 1 - prod(d), a copy init shadow needs no correction and dividing it inflates it), and swap records must show evaluation on the claimed source with training restored to the online values. In the constructed example of 6 tensors over 40 steps at decay 0.99 warmup from a copy init, clean records read sound at horizon 100 updates, initialisation weight 3.99132e-09, and mean final gap 0.00817166; a shadow actually run at a constant 0.9 decay reads unsound at 240 mismatched updates with largest error 0.0178893, one skipped update reads unsound at 20 mismatched updates, and micro step updates under an every-two cadence, zero init debias on the copy init shadow, a horizon claimed at 1000 updates, evaluation on online values under an EMA claim, and a restore that left the shadow in place each read unsound, while three tensors and an undeclared recipe each read unknown. The seeded fault benchmark catches 240 of 240, and a seeded sweep of 12 EMA fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,284 tests in the full suite, 43 of them new for this audit. The records are constructed and no trainer ran, so the audit checks recorded probe values, not the training run: online values recorded from the wrong tensor, a shadow updated on tensors outside the manifest, and faults touching unrecorded probe elements pass as long as the recorded arithmetic is consistent, and the warmup schedule is the one named formula, so a different ramp must be declared as run rather than borrowed.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The shadow ran at decay 0.9 under a 0.99 warmup claim and 240 updates disagreed: EMA shadow audit in agent-eval-harness 0.39.0", "description": "agent-eval-harness 0.39.0 adds an EMA shadow audit that recomputes the exponential moving average shadow update by update per tensor under the declared decay, schedule, and initialisation, instead of trusting the config line. The schedule is constant or warmup at min(decay, (1 + n) / (10 + n)) on the n-th applied update, the init is a copy of the online values or zero, and recorded decays and shadows that disagree with the recomputation are faults priced by mismatched updates and largest error. Cadence is checked against the declared update_every, so a wider step gap is a skipped update, a narrower gap is an update on a micro step the recipe did not declare, a repeated step is a double update, and a manifest tensor with no updates is a fault. Horizon 1 / (1 - decay), the weight still on the initialisation, and the final shadow to online gap are recomputed and gated when claimed or bounded, a recorded shadow outside the per element range spanned by the initialisation and the online values seen so far is a fault because a convex average cannot leave that range, debiased values must match the init kind factor (a zero init shadow divides by 1 - prod(d), a copy init shadow needs no correction and dividing it inflates it), and swap records must show evaluation on the claimed source with training restored to the online values. In the constructed example of 6 tensors over 40 steps at decay 0.99 warmup from a copy init, clean records read sound at horizon 100 updates, initialisation weight 3.99132e-09, and mean final gap 0.00817166; a shadow actually run at a constant 0.9 decay reads unsound at 240 mismatched updates with largest error 0.0178893, one skipped update reads unsound at 20 mismatched updates, and micro step updates under an every-two cadence, zero init debias on the copy init shadow, a horizon claimed at 1000 updates, evaluation on online values under an EMA claim, and a restore that left the shadow in place each read unsound, while three tensors and an undeclared recipe each read unknown. The seeded fault benchmark catches 240 of 240, and a seeded sweep of 12 EMA fault families across 10 seeds each detects 120 of 120 with 0 false positives on 10 clean record sets. 1,284 tests in the full suite, 43 of them new for this audit. The records are constructed and no trainer ran, so the audit checks recorded probe values, not the training run: online values recorded from the wrong tensor, a shadow updated on tensors outside the manifest, and faults touching unrecorded probe elements pass as long as the recorded arithmetic is consistent, and the warmup schedule is the one named formula, so a different ramp must be declared as run rather than borrowed.", "url": "https://prateekkumbar4546.github.io/writing/ema-shadow-audit-wrong-decay-micro-step-cadence-agent-eval-harness.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["EMA", "exponential moving average", "shadow weights", "post-training", "audit"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The shadow ran at decay 0.9 under a 0.99 warmup claim and 240 updates disagreed: EMA shadow audit in agent-eval-harness 0.39.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.39.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the EMA decay in the config that the shadow weights never actually ran.</p>
+<p>An exponential moving average claim usually rests on a config line: decay 0.999, shadow weights swapped in for evaluation. The arithmetic behind that line fails quietly, and none of the failures raise. A decay applied per micro step under gradient accumulation averages over a far shorter horizon than the config says. A shadow updated before the optimiser step averages the previous weights and lags its own log. A constant decay where the recipe declared warmup changes the effective horizon early in training, when the shadow is most sensitive. A shadow initialised at zero and evaluated without debiasing is shrunk toward zero by the weight still on the initialisation, and the same debias applied to a shadow initialised as a copy of the weights inflates it instead. An eval swap that restores the shadow into the training weights corrupts the run, a swap that never happens while EMA numbers are reported corrupts the report, and a tensor left out of the shadow set is evaluated at its online values under an EMA headline.</p>
+<p>Version 0.39.0 adds <code>audit_ema</code>, which judges the claim from caller supplied probe records. Each <code>EmaTensor</code> carries a manifest name, element count, and optionally initial probe values; each <code>EmaUpdate</code> carries the optimiser step, tensor, online probe values after that step, the recorded shadow, and optionally the recorded decay and debiased shadow; each <code>EmaSwap</code> carries what evaluation ran on and what training resumed from. The shadow is recomputed update by update per tensor, <code>shadow = d * shadow + (1 - d) * online</code>, with the decay at each update recomputed from the declared schedule: <code>constant</code>, or <code>warmup</code> at <code>min(decay, (1 + n) / (10 + n))</code> on the n-th applied update, from a <code>copy</code> or <code>zero</code> init. Recorded decays and shadows that disagree are faults, priced by mismatched updates, mismatched elements, and largest error.</p>
+<p>The checks around the recomputation are where the quiet failures live. Cadence is checked against the declared <code>update_every</code>: a wider step gap is a skipped update, a narrower gap is an update on a step the recipe did not declare, a repeated step is a double update, and a manifest tensor with no updates is a fault. Debiasing recomputes from the applied decays: a zero init shadow divides by <code>1 - prod(d)</code>, a copy init shadow needs no correction, and dividing it by that factor is a fault. Horizon <code>1 / (1 - decay)</code>, the weight still on the initialisation, and the final shadow to online gap are recomputed and gated when claimed or bounded, and <code>ema_weights</code> exposes the weight each update and the initialisation carry in the final shadow. A recorded shadow outside the per element range spanned by the initialisation and the online values seen so far is a fault at any decay, because a convex average cannot leave that range. Swap records must show evaluation on the claimed source and training restored to the online values. Thin evidence reads <code>unknown</code>: too few tensors, too few updates per tensor, an undeclared decay, schedule, or init kind, or missing initial values for a copy init. A proven fault reads <code>unsound</code> at any sample size, so thin evidence never launders a disagreement that is already on the record.</p>
+<h2>The constructed example</h2>
+<p>The example, <code>examples/ema_audit.py</code>, works a constructed manifest of 6 tensors over 40 steps at decay 0.99 warmup from a copy init. I re-ran the example, the seeded fault benchmark, and the full test suite for this note rather than copying the release numbers. The clean case and its single change mutations read as follows.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean records, 6 tensors, 40 steps, decay 0.99 warmup, copy init</td><td>sound, horizon 100 updates, initialisation weight 3.99132e-09, mean final shadow to online gap 0.00817166, 0 mismatched updates</td></tr>
+<tr><td>Shadow actually run at a constant 0.9 decay</td><td>unsound, 240 mismatched updates, largest error 0.0178893</td></tr>
+<tr><td>One skipped update</td><td>unsound, 20 mismatched updates, largest error 0.00273474</td></tr>
+<tr><td>Micro step updates under a declared every-two cadence</td><td>unsound on cadence, with the shadow arithmetic itself consistent</td></tr>
+<tr><td>Zero init debias applied to the copy init shadow</td><td>unsound, the correction inflates a shadow that needed none</td></tr>
+<tr><td>Horizon claimed at 1000 updates</td><td>unsound, the declared decay recomputes to a horizon of 100 updates</td></tr>
+<tr><td>Evaluation run on online values under an EMA claim</td><td>unsound, 1 swap fault</td></tr>
+<tr><td>Restore that left the shadow in place for training</td><td>unsound, 1 swap fault</td></tr>
+<tr><td>Clean swap, evaluation on the shadow and training restored to online</td><td>sound</td></tr>
+<tr><td>Three tensors, and an undeclared recipe</td><td>unknown each, thin evidence is not a pass</td></tr>
+</table>
+<p>The seeded fault benchmark grows to 240 faults with the EMA families added: wrong decay, skipped update, micro step cadence, missing tensor, debias on copy init, horizon claim, and swap restore faults, thin manifest and undeclared recipe guards, plus a clean false positive guard. My re-run catches 240 of 240. A seeded sweep in the tests runs 12 EMA fault families across 10 seeds each and detects 120 of 120, with 10 clean record sets and 0 false positives. The full suite at this release is 1,284 tests, 43 of them for this audit, and both counts are from my re-run. All of this is constructed by design: it shows the audit rule behaves as stated on records where the fault is known, not how often real training runs misdeclare their decay.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The records are constructed, nothing ran a trainer, and online values, recorded shadows, and swap records are taken as given. The audit checks recorded probe values, not the training run: online values recorded from the wrong tensor, a shadow updated on tensors outside the manifest, and a fault touching probe elements the caller did not record all pass as long as the recorded arithmetic is consistent. The warmup schedule is the one formula named above, so a trainer using a different ramp must declare the schedule it actually ran rather than borrow this claim. What the audit does settle is narrower and checkable from the records alone: the recorded shadow is the average the declared decay, schedule, cadence, and init imply, the horizon and initialisation weight match that declaration, the debias matches the init kind, the shadow stayed inside the convex range of what it averaged, and evaluation and restore touched the sources the claim names, or the verdict names where they did not.</p>
+<p>Neighbouring notes cover <a href="checkpoint-shard-audit-stale-shard-gap-overlap-agent-eval-harness.html">the checkpoint shard audit in agent-eval-harness 0.38.0</a>, the previous release in this repo, <a href="best-of-n-selection-audit-accuracy-above-coverage-agent-eval-harness.html">the best of n selection audit in 0.37.0</a>, and <a href="reward-model-audit-half-temperature-agent-eval-harness.html">the reward model audit in 0.36.0</a>, which recompute selection and preference arithmetic the same way this one recomputes the shadow.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
