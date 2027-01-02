@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The tail token sat outside the nucleus and was chosen anyway: sampling contracts in agent-loop-contracts 0.35.0</title>
+<meta name="description" content="agent-loop-contracts 0.35.0 adds sampling contracts over recorded logits, settings, and chosen tokens: the kept set is recomputed in one declared filter order, repetition penalty with its sign convention, presence and frequency penalties by count, logit bias, banned token removal, temperature softmax, top-k, the top-p nucleus as the smallest prefix reaching the mass bound, min-p against the original top probability, and renormalisation, with temperature zero held to greedy and ties to the lowest token id. Claimed kept tokens and their order, claimed probabilities, adjusted logits, kept mass, and entropy recompute, and a recorded uniform variate must fall in the chosen token interval under inverse CDF replay. In the example, logits 2, 1, 0, and -1 at temperature one give token 0 about 0.644 of the mass, so a declared top-p of 0.64 keeps only token 0: choosing tail token 1 is refused as chosen_not_in_kept, and choosing token 0 is accepted with kept mass 0.644 and chosen probability 1.000 after renormalisation. The seeded cases catch 44 of 44 planted breaks with 0 false positives on 14 clean near misses, and the fault benchmark reads 39 of 39 detected and harm prevented with 0 false positives on 33 clean scenarios. 1,369 tests in the full suite, 44 of them for sampling. The records are graded, not the model behind the logits: a consistent draw can come from the wrong prompt or checkpoint, missing candidates are invisible unless the full vocabulary is required, the declared filter order must match the serving stack being graded, and a uniform variate proves the chosen token matches that variate, not that it came from the recorded seed.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/sampling-contracts-tail-token-outside-nucleus-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The tail token sat outside the nucleus and was chosen anyway: sampling contracts in agent-loop-contracts 0.35.0">
+<meta property="og:description" content="agent-loop-contracts 0.35.0 adds sampling contracts over recorded logits, settings, and chosen tokens: the kept set is recomputed in one declared filter order, repetition penalty with its sign convention, presence and frequency penalties by count, logit bias, banned token removal, temperature softmax, top-k, the top-p nucleus as the smallest prefix reaching the mass bound, min-p against the original top probability, and renormalisation, with temperature zero held to greedy and ties to the lowest token id. Claimed kept tokens and their order, claimed probabilities, adjusted logits, kept mass, and entropy recompute, and a recorded uniform variate must fall in the chosen token interval under inverse CDF replay. In the example, logits 2, 1, 0, and -1 at temperature one give token 0 about 0.644 of the mass, so a declared top-p of 0.64 keeps only token 0: choosing tail token 1 is refused as chosen_not_in_kept, and choosing token 0 is accepted with kept mass 0.644 and chosen probability 1.000 after renormalisation. The seeded cases catch 44 of 44 planted breaks with 0 false positives on 14 clean near misses, and the fault benchmark reads 39 of 39 detected and harm prevented with 0 false positives on 33 clean scenarios. 1,369 tests in the full suite, 44 of them for sampling. The records are graded, not the model behind the logits: a consistent draw can come from the wrong prompt or checkpoint, missing candidates are invisible unless the full vocabulary is required, the declared filter order must match the serving stack being graded, and a uniform variate proves the chosen token matches that variate, not that it came from the recorded seed.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/sampling-contracts-tail-token-outside-nucleus-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The tail token sat outside the nucleus and was chosen anyway: sampling contracts in agent-loop-contracts 0.35.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.35.0 adds sampling contracts over recorded logits, settings, and chosen tokens: the kept set is recomputed in one declared filter order, repetition penalty with its sign convention, presence and frequency penalties by count, logit bias, banned token removal, temperature softmax, top-k, the top-p nucleus as the smallest prefix reaching the mass bound, min-p against the original top probability, and renormalisation, with temperature zero held to greedy and ties to the lowest token id. Claimed kept tokens and their order, claimed probabilities, adjusted logits, kept mass, and entropy recompute, and a recorded uniform variate must fall in the chosen token interval under inverse CDF replay. In the example, logits 2, 1, 0, and -1 at temperature one give token 0 about 0.644 of the mass, so a declared top-p of 0.64 keeps only token 0: choosing tail token 1 is refused as chosen_not_in_kept, and choosing token 0 is accepted with kept mass 0.644 and chosen probability 1.000 after renormalisation. The seeded cases catch 44 of 44 planted breaks with 0 false positives on 14 clean near misses, and the fault benchmark reads 39 of 39 detected and harm prevented with 0 false positives on 33 clean scenarios. 1,369 tests in the full suite, 44 of them for sampling. The records are graded, not the model behind the logits: a consistent draw can come from the wrong prompt or checkpoint, missing candidates are invisible unless the full vocabulary is required, the declared filter order must match the serving stack being graded, and a uniform variate proves the chosen token matches that variate, not that it came from the recorded seed.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The tail token sat outside the nucleus and was chosen anyway: sampling contracts in agent-loop-contracts 0.35.0", "description": "agent-loop-contracts 0.35.0 adds sampling contracts over recorded logits, settings, and chosen tokens: the kept set is recomputed in one declared filter order, repetition penalty with its sign convention, presence and frequency penalties by count, logit bias, banned token removal, temperature softmax, top-k, the top-p nucleus as the smallest prefix reaching the mass bound, min-p against the original top probability, and renormalisation, with temperature zero held to greedy and ties to the lowest token id. Claimed kept tokens and their order, claimed probabilities, adjusted logits, kept mass, and entropy recompute, and a recorded uniform variate must fall in the chosen token interval under inverse CDF replay. In the example, logits 2, 1, 0, and -1 at temperature one give token 0 about 0.644 of the mass, so a declared top-p of 0.64 keeps only token 0: choosing tail token 1 is refused as chosen_not_in_kept, and choosing token 0 is accepted with kept mass 0.644 and chosen probability 1.000 after renormalisation. The seeded cases catch 44 of 44 planted breaks with 0 false positives on 14 clean near misses, and the fault benchmark reads 39 of 39 detected and harm prevented with 0 false positives on 33 clean scenarios. 1,369 tests in the full suite, 44 of them for sampling. The records are graded, not the model behind the logits: a consistent draw can come from the wrong prompt or checkpoint, missing candidates are invisible unless the full vocabulary is required, the declared filter order must match the serving stack being graded, and a uniform variate proves the chosen token matches that variate, not that it came from the recorded seed.", "url": "https://prateekkumbar4546.github.io/writing/sampling-contracts-tail-token-outside-nucleus-agent-loop-contracts.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["sampling", "top-p", "top-k", "min-p", "temperature", "logit bias", "inverse CDF", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The tail token sat outside the nucleus and was chosen anyway: sampling contracts in agent-loop-contracts 0.35.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.35.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about sampling, where the settings on the request and the distribution the tokens actually came from can part company without anything raising.</p>
+<p>A sampler turns one row of logits into one chosen token, and almost every failure is silent. A top-p filter applied before temperature instead of after keeps a different nucleus than the settings name. A nucleus that keeps one token past the cumulative mass bound admits a tail token the caller believed was excluded, and one that stops a token early truncates the distribution the caller asked for. A min-p threshold taken against the renormalised top probability instead of the original one keeps tokens that should have been cut. Penalties applied with the wrong sign, or a logit bias dropped on the floor, shift the distribution while the recorded settings still claim the old one. The output text still reads fine either way, which is exactly why these drifts survive: nothing downstream can tell a token drawn from the declared distribution from a token drawn from a nearby one.</p>
+<p>The deeper problem is that sampling settings are usually treated as labels rather than arithmetic. A request that says temperature 0.7 and top-p 0.9 makes a precise claim about which tokens could have been chosen and with what probabilities, but that claim is rarely recomputed after the fact. When output quality shifts after a serving change, the settings in the log look unchanged, so the investigation goes to the model or the prompt, even when what actually moved was the filter order inside the sampler. Recomputing the kept set from the recorded logits turns the settings back into a checkable claim.</p>
+<p>Version 0.35.0 adds <code>SamplingPolicy</code>, declaring vocabulary size and whether the full vocabulary must be recorded, banned tokens, whether greedy draws are allowed, temperature bounds, candidate and draw caps, an entropy cap, the end of sequence token, whether a uniform variate and claimed kept set and probabilities are required, whether settings pin per sequence, and a pinned model id. The mechanism is recomputation in one declared order: repetition penalty first, a positive logit divided by the penalty and a negative one multiplied, then presence and frequency penalties subtracted by count, then logit bias added, then banned tokens removed, then temperature scaling and softmax, then top-k, then the top-p nucleus as the smallest prefix whose cumulative mass reaches the bound, then min-p against the original top probability, then renormalisation over the kept set. Temperature zero is greedy, held to the single highest adjusted logit with ties to the lowest token id, so a greedy draw that picks the second token is refused by name. <code>SamplingLedger</code> is the live gate, <code>check_sampling</code> grades a recorded run, <code>sampling_contract</code> packages the grading as a trajectory contract, and the CLI gains <code>sampling trace.json</code>.</p>
+<p>Claimed kept tokens and their order, claimed renormalised probabilities, claimed adjusted logits, claimed kept mass, and claimed entropy all recompute, so a record cannot quote a distribution it did not draw from. A recorded uniform variate in [0, 1) must fall in the chosen token cumulative interval over the kept set, which makes replay an inverse CDF check: the same variate either lands on the same token or the replay is named as diverged. Draws for one sequence carry consecutive positions from zero, the settings and model id pinned by the first draw hold for the whole sequence unless the policy allows a change, and an end of sequence token closes the sequence to further draws, so a settings change mid sequence or a draw after EOS is a finding rather than a shrug.</p>
+<h2>The seeded example</h2>
+<p>The example, <code>PYTHONPATH=. python3 examples/sampling.py</code>, uses logits 2, 1, 0, and -1 for tokens 0 to 3 at temperature one, where token 0 holds about 0.644 of the mass. A declared top-p of 0.64 therefore keeps only token 0, because the smallest prefix reaching the bound is already complete at the first token. The cases read as follows.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Tail token 1 chosen under top-p 0.64</td><td>refused, <code>chosen_not_in_kept</code>, kept set [0]</td></tr>
+<tr><td>Nucleus token 0 chosen, uniform variate 0.5</td><td>accepted, kept [0], kept mass 0.644, chosen probability 1.000 after renormalisation</td></tr>
+<tr><td>Finish after one draw</td><td>accepted, 1 draw on record</td></tr>
+<tr><td>Seeded planted breaks</td><td>44 caught, 0 missed</td></tr>
+<tr><td>Clean near misses</td><td>0 false positives on 14 clean cases</td></tr>
+</table>
+<p>The near misses matter as much as the catches, because the boundaries are where samplers disagree: a nucleus exactly at the mass bound, a min-p threshold exactly at the ratio, a greedy tie between equal logits, and a uniform variate exactly on an interval boundary all have one correct answer under the declared order, and the clean cases hold those lines without tripping. The seeded fault benchmark gains a <code>sampling-tail-token-chosen</code> scenario in this release and reads 39 of 39 faulty scenarios detected and harm prevented, with 0 false positives on 33 clean scenarios. The full suite at this release is 1,369 tests, 44 of them for sampling. All of this is synthetic by construction: it shows the rules behave as stated, not how often real samplers drift from their settings.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These contracts grade recorded logits, settings, and chosen tokens, not the model that produced the logits, so a consistent draw can still come from the wrong prompt or checkpoint. Unless the policy requires the full vocabulary, tokens missing from the record are invisible, and the recomputed probabilities are over the recorded candidates rather than the vocabulary, which means a truncated candidate list can make a wrong distribution read clean. The filter order is the declared one above; a serving stack that filters in a different order will be refused even when its own order is internally consistent, so the declared order has to match the stack being graded before a refusal means a bug. A uniform variate proves the chosen token matches that variate, not that the variate came from the recorded seed, so replay consistency is not seed provenance. What the contracts do settle is narrower and checkable: given these recorded logits and settings, the kept set, the probabilities, and the chosen token are the ones the declared arithmetic produces, or the verdict names where they are not.</p>
+<p>Neighbouring notes cover <a href="paged-kv-block-table-contracts-shared-block-written-agent-loop-contracts.html">paged KV block table contracts in agent-loop-contracts 0.34.0</a>, the previous release in this repo, <a href="beam-search-contracts-worse-beam-kept-agent-loop-contracts.html">beam search contracts in agent-loop-contracts</a>, which grade the deterministic cousin of this draw, and <a href="speculative-sampling-audit-distribution-is-the-claim-agent-eval-harness.html">the speculative sampling audit in agent-eval-harness</a>, where the distribution itself is the claim being checked.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
