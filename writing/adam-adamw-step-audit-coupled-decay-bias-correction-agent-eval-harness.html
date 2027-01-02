@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The decay was coupled into the gradient under an AdamW claim and 160 steps disagreed: Adam and AdamW step audit in agent-eval-harness 0.40.0</title>
+<meta name="description" content="agent-eval-harness 0.40.0 adds an Adam and AdamW step audit that recomputes recorded optimiser steps from probe records under the declared recipe. Weight decay coupled into the gradient under an AdamW claim, bias correction dropped or restarted after a resume that restored the moments, epsilon inside the square root under an outside claim, decay applied to biases and norm gains declared outside the decay set, and a second moment run at the wrong beta2 each read unsound with the mismatched steps counted. Undeclared recipe fields read unknown only where they could change the recomputation, so zero weight decay makes the variant immaterial and an empty decay set makes the decay value immaterial. In the constructed example, 6 parameters over 40 steps at AdamW betas 0.9 and 0.95 read sound at mean absolute update 0.00295246 and largest normalised update 1.03584, while coupled decay under the AdamW claim mismatches 160 steps with largest error 0.228245. A seeded sweep of 12 fault families across 10 seeds each detected 120 of 120, with 10 clean record sets and 0 false positives, and the seeded fault benchmark catches 250 of 250. The full suite is 1,335 tests, 51 of them new. The records are constructed: nothing ran a trainer, and gradients, recorded values, and recorded moments are taken as given.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/adam-adamw-step-audit-coupled-decay-bias-correction-agent-eval-harness.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The decay was coupled into the gradient under an AdamW claim and 160 steps disagreed: Adam and AdamW step audit in agent-eval-harness 0.40.0">
+<meta property="og:description" content="agent-eval-harness 0.40.0 adds an Adam and AdamW step audit that recomputes recorded optimiser steps from probe records under the declared recipe. Weight decay coupled into the gradient under an AdamW claim, bias correction dropped or restarted after a resume that restored the moments, epsilon inside the square root under an outside claim, decay applied to biases and norm gains declared outside the decay set, and a second moment run at the wrong beta2 each read unsound with the mismatched steps counted. Undeclared recipe fields read unknown only where they could change the recomputation, so zero weight decay makes the variant immaterial and an empty decay set makes the decay value immaterial. In the constructed example, 6 parameters over 40 steps at AdamW betas 0.9 and 0.95 read sound at mean absolute update 0.00295246 and largest normalised update 1.03584, while coupled decay under the AdamW claim mismatches 160 steps with largest error 0.228245. A seeded sweep of 12 fault families across 10 seeds each detected 120 of 120, with 10 clean record sets and 0 false positives, and the seeded fault benchmark catches 250 of 250. The full suite is 1,335 tests, 51 of them new. The records are constructed: nothing ran a trainer, and gradients, recorded values, and recorded moments are taken as given.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/adam-adamw-step-audit-coupled-decay-bias-correction-agent-eval-harness.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The decay was coupled into the gradient under an AdamW claim and 160 steps disagreed: Adam and AdamW step audit in agent-eval-harness 0.40.0">
+<meta name="twitter:description" content="agent-eval-harness 0.40.0 adds an Adam and AdamW step audit that recomputes recorded optimiser steps from probe records under the declared recipe. Weight decay coupled into the gradient under an AdamW claim, bias correction dropped or restarted after a resume that restored the moments, epsilon inside the square root under an outside claim, decay applied to biases and norm gains declared outside the decay set, and a second moment run at the wrong beta2 each read unsound with the mismatched steps counted. Undeclared recipe fields read unknown only where they could change the recomputation, so zero weight decay makes the variant immaterial and an empty decay set makes the decay value immaterial. In the constructed example, 6 parameters over 40 steps at AdamW betas 0.9 and 0.95 read sound at mean absolute update 0.00295246 and largest normalised update 1.03584, while coupled decay under the AdamW claim mismatches 160 steps with largest error 0.228245. A seeded sweep of 12 fault families across 10 seeds each detected 120 of 120, with 10 clean record sets and 0 false positives, and the seeded fault benchmark catches 250 of 250. The full suite is 1,335 tests, 51 of them new. The records are constructed: nothing ran a trainer, and gradients, recorded values, and recorded moments are taken as given.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The decay was coupled into the gradient under an AdamW claim and 160 steps disagreed: Adam and AdamW step audit in agent-eval-harness 0.40.0", "description": "agent-eval-harness 0.40.0 adds an Adam and AdamW step audit that recomputes recorded optimiser steps from probe records under the declared recipe. Weight decay coupled into the gradient under an AdamW claim, bias correction dropped or restarted after a resume that restored the moments, epsilon inside the square root under an outside claim, decay applied to biases and norm gains declared outside the decay set, and a second moment run at the wrong beta2 each read unsound with the mismatched steps counted. Undeclared recipe fields read unknown only where they could change the recomputation, so zero weight decay makes the variant immaterial and an empty decay set makes the decay value immaterial. In the constructed example, 6 parameters over 40 steps at AdamW betas 0.9 and 0.95 read sound at mean absolute update 0.00295246 and largest normalised update 1.03584, while coupled decay under the AdamW claim mismatches 160 steps with largest error 0.228245. A seeded sweep of 12 fault families across 10 seeds each detected 120 of 120, with 10 clean record sets and 0 false positives, and the seeded fault benchmark catches 250 of 250. The full suite is 1,335 tests, 51 of them new. The records are constructed: nothing ran a trainer, and gradients, recorded values, and recorded moments are taken as given.", "url": "https://prateekkumbar4546.github.io/writing/adam-adamw-step-audit-coupled-decay-bias-correction-agent-eval-harness.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["Adam", "AdamW", "optimiser audit", "bias correction", "weight decay", "epsilon placement"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The decay was coupled into the gradient under an AdamW claim and 160 steps disagreed: Adam and AdamW step audit in agent-eval-harness 0.40.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/agent-eval-harness">agent-eval-harness</a> 0.40.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a config line training recipes state with confidence and verify almost never: AdamW, with these betas and this weight decay. The arithmetic behind that line fails quietly. Weight decay folded into the gradient is Adam with an L2 penalty rather than AdamW, and the two diverge most on the parameters with the smallest gradients. Bias correction dropped, or restarted after a resume that restored the moments, scales the early updates by the wrong factor. Epsilon inside the square root is a different optimiser from epsilon outside it once the second moment is small, which is where sparse and late training gradients live. And decay applied to biases and norm gains shrinks the tensors most recipes exclude, a little every step, while the config still reads no decay.</p>
+<p>Version 0.40.0 adds an Adam and AdamW step audit. It judges the claim from caller supplied probe records rather than from the config. Each parameter in the manifest carries a name, an element count, initial probe values, whether weight decay applies to it, and optionally the moments a resumed run restored. Each recorded step carries the step number, gradient probe values, the recorded values after the step, and optionally the recorded moments and the learning rate the step actually used.</p>
+<h2>How the recomputation works</h2>
+<p>The audit recomputes every step parameter by parameter under the declared recipe: the variant, <code>adam</code> with decay coupled through the gradient or <code>adamw</code> with decay decoupled and scaled by the learning rate, the declared betas with bias correction at the declared initial step plus the recorded step number, and epsilon placed outside the square root or inside it, added to the second moment before the root. Parameters declared outside the decay set feel neither form of decay. A resume declares the steps already taken through the initial step, so restored moments with a reset step count recompute against the wrong bias correction and disagree, which is exactly the fault that variant of resume produces in a real run.</p>
+<p>Recorded values or moments that disagree with the recomputation are faults, priced by mismatched steps, mismatched probe elements, and largest error. A recorded second moment below zero is a fault at any recipe, because no average of squares produces it. A step gap or repeat, a manifest parameter with no steps, a recorded learning rate against a declared fixed rate, and a claimed step count or mean update bound that does not recompute are faults as well. From zero moments there is one more check that needs no gradients at all: the normalised update carries a bound the declared betas allow at each step, by Cauchy-Schwarz on the two moment averages, and a recorded step past that bound, net of decoupled decay, was not produced by the declared betas at the recorded rate whatever the gradients were. Helpers expose the pieces on their own: <code>bias_correction</code>, <code>max_normalized_update</code>, <code>decay_shrinkage</code> for the factor decoupled decay alone leaves after a run of steps, <code>expected_adam_step</code>, and <code>steps_needed_for_floor</code>.</p>
+<p>Thin evidence reads <code>unknown</code>, never a pass. Recipe fields left undeclared read unknown only where they could change the recomputation: at zero weight decay the variant stops mattering, and with no parameters in the decay set the decay value does. Too few parameters, too few steps per parameter, and a step with no learning rate recorded or declared also read unknown. A proven fault reads <code>unsound</code> at any sample size, because one step that does not recompute is enough to settle the claim.</p>
+<h2>The constructed example and the seeded sweep</h2>
+<p>The example works a constructed manifest of 6 parameters over 40 steps at AdamW betas 0.9 and 0.95, weight decay 0.1 on the four weight matrices only, none on the norm gain or the bias. Re-running it gives:</p>
+<table>
+<thead><tr><th>Recorded steps</th><th>Verdict</th><th>Mismatched steps</th><th>Largest error</th></tr></thead>
+<tbody>
+<tr><td>Clean AdamW records</td><td>sound</td><td>0</td><td>0</td></tr>
+<tr><td>Decay coupled into the gradient under the AdamW claim</td><td>unsound</td><td>160</td><td>0.228245</td></tr>
+<tr><td>Bias correction dropped</td><td>unsound</td><td>240</td><td>0.00518155</td></tr>
+<tr><td>Decay on the norm gain and bias, declared outside the decay set</td><td>unsound</td><td>80</td><td>0.00867406</td></tr>
+<tr><td>Beta2 run at 0.999 under a 0.95 claim</td><td>unsound</td><td>234 values, 240 moment steps</td><td>0.00206794</td></tr>
+<tr><td>Epsilon inside the root under an outside claim, second moment comparable to epsilon</td><td>unsound</td><td>240</td><td>0.0958944</td></tr>
+<tr><td>Resume with moments restored but the step count reset</td><td>unsound</td><td>240</td><td>0.00530458</td></tr>
+<tr><td>Same resume with the step count declared</td><td>sound</td><td>0</td><td>0</td></tr>
+<tr><td>One skipped step</td><td>unsound</td><td>20</td><td>0.00309306</td></tr>
+<tr><td>Three parameters, and an undeclared recipe</td><td>unknown</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+<p>The clean records read sound at mean absolute update 0.00295246 and largest normalised update 1.03584. The coupled decay row is the one to sit with: the largest error is 0.228245 on probe values whose mean update is under 0.003, so the wrong variant is not a rounding difference, it is a different optimiser wearing the AdamW name.</p>
+<p>The seeded sweep in the tests runs 12 fault families across 10 seeds each, coupled decay, missing bias correction, decay on no-decay parameters, wrong beta2, epsilon inside the root, resume step reset, skipped step, duplicate step, missing parameter, shifted values, a wrong recorded learning rate, and an inflated step count claim. It detected 120 of 120, with 10 clean record sets reading sound and 0 false positives. The seeded fault benchmark for the whole harness grows to 250 faults and catches 250 of 250. The full suite is 1,335 tests, 51 of them new for this audit, and all of them pass.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. The records are constructed and seeded: nothing ran a trainer, no GPU was involved, and gradients, recorded values, and recorded moments are taken as given. The audit checks recorded probe values, not the training run. Gradients recorded from the wrong parameter, a schedule misreported in every record, and a fault touching only unrecorded probe elements all pass as long as the recorded arithmetic is consistent. Only the two named variants and the two epsilon placements are recomputed, so AMSGrad and decay that is not scaled by the learning rate must be declared as what they are rather than borrowed under an AdamW claim. Epsilon placement is only observable once the second moment is comparable to epsilon, and the tolerance has to sit below the size of one update to see a wrong update at all. A sound verdict here means the recorded steps recompute under the declared recipe. It does not mean the recipe was a good one, or that the run behind the records happened as described.</p>
+<p>Neighbouring notes cover <a href="ema-shadow-audit-wrong-decay-micro-step-cadence-agent-eval-harness.html">the EMA shadow audit in agent-eval-harness 0.39.0</a>, the previous release in this repo, and <a href="checkpoint-shard-audit-stale-shard-gap-overlap-agent-eval-harness.html">the checkpoint shard audit in agent-eval-harness 0.38.0</a>, where the optimiser state first appeared as something a checkpoint has to account for.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-eval-harness">github.com/prateekkumbar4546/agent-eval-harness</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
