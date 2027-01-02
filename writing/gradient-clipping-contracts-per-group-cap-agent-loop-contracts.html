@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Each group was clipped to the cap on its own and the direction changed: gradient clipping contracts in agent-loop-contracts 0.36.0</title>
+<meta name="description" content="agent-loop-contracts 0.36.0 adds gradient clipping contracts that grade a recorded clipping step against a declared max norm, norm type, error-if-nonfinite setting, loss scale, and clip-rate cap. Per-group norms are unscaled by the loss scale before the total norm is recomputed, the coefficient is min(1, max_norm / (total + eps)), and one shared coefficient must scale every group, so clipping each group to the cap on its own is refused as nonuniform group scaling because it changes the update direction. Non-finite norms follow the declared setting: skipped steps are recorded as skipped, and a step claimed as applied with a non-finite norm is refused. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, group norms 3.0 and 4.0 give a total norm of 5.000 and a coefficient of 0.200, per-group clipping to 1.0 and 1.0 is refused, and the shared-coefficient post norms 0.6 and 0.8 are accepted with post norm 1.000 and clip rate 1.000. Seeded cases catch 42 of 42 breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 40 of 40 faulty scenarios with 0 false positives on 34 clean scenarios. The full suite is 1,430 tests, 61 of them new. Recorded norms only: no tensors, trainer, backward pass, or GPU ran, so whether the recorded group norms are the norms of the gradients that really flowed is outside what these numbers can settle.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/gradient-clipping-contracts-per-group-cap-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="Each group was clipped to the cap on its own and the direction changed: gradient clipping contracts in agent-loop-contracts 0.36.0">
+<meta property="og:description" content="agent-loop-contracts 0.36.0 adds gradient clipping contracts that grade a recorded clipping step against a declared max norm, norm type, error-if-nonfinite setting, loss scale, and clip-rate cap. Per-group norms are unscaled by the loss scale before the total norm is recomputed, the coefficient is min(1, max_norm / (total + eps)), and one shared coefficient must scale every group, so clipping each group to the cap on its own is refused as nonuniform group scaling because it changes the update direction. Non-finite norms follow the declared setting: skipped steps are recorded as skipped, and a step claimed as applied with a non-finite norm is refused. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, group norms 3.0 and 4.0 give a total norm of 5.000 and a coefficient of 0.200, per-group clipping to 1.0 and 1.0 is refused, and the shared-coefficient post norms 0.6 and 0.8 are accepted with post norm 1.000 and clip rate 1.000. Seeded cases catch 42 of 42 breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 40 of 40 faulty scenarios with 0 false positives on 34 clean scenarios. The full suite is 1,430 tests, 61 of them new. Recorded norms only: no tensors, trainer, backward pass, or GPU ran, so whether the recorded group norms are the norms of the gradients that really flowed is outside what these numbers can settle.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/gradient-clipping-contracts-per-group-cap-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Each group was clipped to the cap on its own and the direction changed: gradient clipping contracts in agent-loop-contracts 0.36.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.36.0 adds gradient clipping contracts that grade a recorded clipping step against a declared max norm, norm type, error-if-nonfinite setting, loss scale, and clip-rate cap. Per-group norms are unscaled by the loss scale before the total norm is recomputed, the coefficient is min(1, max_norm / (total + eps)), and one shared coefficient must scale every group, so clipping each group to the cap on its own is refused as nonuniform group scaling because it changes the update direction. Non-finite norms follow the declared setting: skipped steps are recorded as skipped, and a step claimed as applied with a non-finite norm is refused. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, group norms 3.0 and 4.0 give a total norm of 5.000 and a coefficient of 0.200, per-group clipping to 1.0 and 1.0 is refused, and the shared-coefficient post norms 0.6 and 0.8 are accepted with post norm 1.000 and clip rate 1.000. Seeded cases catch 42 of 42 breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 40 of 40 faulty scenarios with 0 false positives on 34 clean scenarios. The full suite is 1,430 tests, 61 of them new. Recorded norms only: no tensors, trainer, backward pass, or GPU ran, so whether the recorded group norms are the norms of the gradients that really flowed is outside what these numbers can settle.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Each group was clipped to the cap on its own and the direction changed: gradient clipping contracts in agent-loop-contracts 0.36.0", "description": "agent-loop-contracts 0.36.0 adds gradient clipping contracts that grade a recorded clipping step against a declared max norm, norm type, error-if-nonfinite setting, loss scale, and clip-rate cap. Per-group norms are unscaled by the loss scale before the total norm is recomputed, the coefficient is min(1, max_norm / (total + eps)), and one shared coefficient must scale every group, so clipping each group to the cap on its own is refused as nonuniform group scaling because it changes the update direction. Non-finite norms follow the declared setting: skipped steps are recorded as skipped, and a step claimed as applied with a non-finite norm is refused. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, group norms 3.0 and 4.0 give a total norm of 5.000 and a coefficient of 0.200, per-group clipping to 1.0 and 1.0 is refused, and the shared-coefficient post norms 0.6 and 0.8 are accepted with post norm 1.000 and clip rate 1.000. Seeded cases catch 42 of 42 breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 40 of 40 faulty scenarios with 0 false positives on 34 clean scenarios. The full suite is 1,430 tests, 61 of them new. Recorded norms only: no tensors, trainer, backward pass, or GPU ran, so whether the recorded group norms are the norms of the gradients that really flowed is outside what these numbers can settle.", "url": "https://prateekkumbar4546.github.io/writing/gradient-clipping-contracts-per-group-cap-agent-loop-contracts.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["rollout weight sync", "reinforcement learning", "post-training", "staleness", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>Each group was clipped to the cap on its own and the direction changed: gradient clipping contracts in agent-loop-contracts 0.36.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.36.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a training claim that looks harmless in a log line: gradients were clipped to a max norm of 1.0. Global-norm clipping is one coefficient applied to every group. Clipping each group to the cap on its own also produces numbers at or below the cap, but it rotates the update, and nothing in a summary that only reports the post-clip norm can tell the two apart.</p>
+<p>Version 0.36.0 adds gradient clipping contracts that grade a recorded clipping step against what was declared: the max norm, the norm type, whether a non-finite norm is an error or a skipped step, the loss scale in mixed precision, and a cap on how often clipping may fire. The record states per-group norms before and after clipping, the coefficient that was applied, and whether the step was applied or skipped.</p>
+<p>The recomputation is exact. Recorded group norms are unscaled by the declared loss scale first, because a norm measured on scaled gradients is not the norm the cap was chosen for. The total norm is then recomputed from the unscaled group norms under the declared norm type, and the coefficient must equal min(1, max_norm / (total + eps)) within tolerance. One shared coefficient must explain every group's post norm. A record where each group was clipped to the cap separately fails as nonuniform group scaling, even though every post norm sits at the cap, because the relative weight of the groups changed.</p>
+<p>Non-finite handling follows the declaration instead of a guess. When the setting says a non-finite norm is an error, a step recorded as applied is refused. When skipping is declared, the step must be recorded as skipped, and the clip rate is computed over applied steps so a run that skips often cannot hide behind a low clip rate. Thin evidence returns <code>unknown</code> with the missing evidence named, never a pass: a record without group norms, without the declared max norm, or without a stated loss scale when scaling is in play does not grade.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/gradclip.py</code> has two groups, embed at norm 3.0 and blocks at norm 4.0, against a max norm of 1.0. The total norm recomputes to 5.000 and the coefficient to 0.200. A record that clipped each group to 1.0 on its own is refused as nonuniform group scaling. The honest record applies the shared 0.200 coefficient, giving post norms 0.6 and 0.8, a post norm of 1.000, and a clip rate of 1.000 for that step, and it is accepted.</p>
+<p>The seeded cases catch 42 of 42 planted breaks with 0 false positives on 12 clean near misses, the near misses including coefficients at the exact cap boundary and post norms that only just satisfy the shared-coefficient check. The fault benchmark detects 40 of 40 faulty scenarios, prevents the harm in 40 of 40, and raises 0 false positives on 34 clean scenarios. The full suite is 1,430 tests, 61 of them new for this contract, and all of them pass.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are recorded norms only: no tensors, no trainer, no backward pass, and no GPU ran. The contract grades whether the recorded group norms, coefficient, and post norms are mutually consistent with the declared clipping rule. Whether the recorded norms are the norms of the gradients that really flowed, whether a group missing from both the record and the declared set existed at all, and whether the declared coefficient convention matches the training stack in use are outside what these numbers can settle. A stack that defines the coefficient without the eps term, or that clips by value rather than by norm, needs that convention declared rather than assumed.</p>
+<p>Neighbouring notes cover <a href="sampling-contracts-tail-token-outside-nucleus-agent-loop-contracts.html">the sampling contracts in agent-loop-contracts 0.35.0</a>, the previous release in this repo, and <a href="rollout-weight-sync-contracts-worker-left-behind-holds.html">the rollout weight sync contracts in holds 0.30.0</a>.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
