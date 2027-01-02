@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pool was capped at 1.0 and the total stayed at 3.162 because the excluded bias kept its norm: gradient clipping policy contracts in agent-loop-runtime 0.35.0</title>
+<meta name="description" content="agent-loop-runtime 0.35.0 adds gradient clipping policy contracts that replay one declared set of tensors under five policies: no clip, global norm, per tensor norm, value clamp, and adaptive clipping. Excluded tensors are never scaled and never enter the pool norm, so pool norm and total norm after clipping are different numbers, and a global cap on the pool does not cap the total. In the worked example, one tensor spikes to norm 10.0, five sit at 1.5, and an excluded bias tensor sits at 3.0, with max_norm 1.0. Global norm brings the pool to 1.000 and the total to 3.162 at retained fraction 0.288 and direction cosine 0.564, and it is the only policy that passes. Per tensor norm leaves the pool at 2.449, value clamp retains 0.613 at cosine 0.952 but leaves the pool at 6.021, and adaptive clipping brings the total to 3.010 at cosine 0.326. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from no clip at retained 1.000 on a trusted step to global norm at retained 0.049 and cosine 1.000 under a pool cap with the direction required preserved, and global norm again with total after 11.226 against a pool cap of 1 when bias and norm tensors were excluded. Fault injection detected 150 of 150 trials, 60 of 60 clean near misses produced no false positives, and the full suite is 1,252 tests, 46 of them new. Declared records only: no model, optimizer, gradients, or GPU ran, so the audit checks recorded norms and coefficients, not the gradients a run actually clipped.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/gradient-clipping-policy-contracts-excluded-bias-total-norm-agent-loop-runtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The pool was capped at 1.0 and the total stayed at 3.162 because the excluded bias kept its norm: gradient clipping policy contracts in agent-loop-runtime 0.35.0">
+<meta property="og:description" content="agent-loop-runtime 0.35.0 adds gradient clipping policy contracts that replay one declared set of tensors under five policies: no clip, global norm, per tensor norm, value clamp, and adaptive clipping. Excluded tensors are never scaled and never enter the pool norm, so pool norm and total norm after clipping are different numbers, and a global cap on the pool does not cap the total. In the worked example, one tensor spikes to norm 10.0, five sit at 1.5, and an excluded bias tensor sits at 3.0, with max_norm 1.0. Global norm brings the pool to 1.000 and the total to 3.162 at retained fraction 0.288 and direction cosine 0.564, and it is the only policy that passes. Per tensor norm leaves the pool at 2.449, value clamp retains 0.613 at cosine 0.952 but leaves the pool at 6.021, and adaptive clipping brings the total to 3.010 at cosine 0.326. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from no clip at retained 1.000 on a trusted step to global norm at retained 0.049 and cosine 1.000 under a pool cap with the direction required preserved, and global norm again with total after 11.226 against a pool cap of 1 when bias and norm tensors were excluded. Fault injection detected 150 of 150 trials, 60 of 60 clean near misses produced no false positives, and the full suite is 1,252 tests, 46 of them new. Declared records only: no model, optimizer, gradients, or GPU ran, so the audit checks recorded norms and coefficients, not the gradients a run actually clipped.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/gradient-clipping-policy-contracts-excluded-bias-total-norm-agent-loop-runtime.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The pool was capped at 1.0 and the total stayed at 3.162 because the excluded bias kept its norm: gradient clipping policy contracts in agent-loop-runtime 0.35.0">
+<meta name="twitter:description" content="agent-loop-runtime 0.35.0 adds gradient clipping policy contracts that replay one declared set of tensors under five policies: no clip, global norm, per tensor norm, value clamp, and adaptive clipping. Excluded tensors are never scaled and never enter the pool norm, so pool norm and total norm after clipping are different numbers, and a global cap on the pool does not cap the total. In the worked example, one tensor spikes to norm 10.0, five sit at 1.5, and an excluded bias tensor sits at 3.0, with max_norm 1.0. Global norm brings the pool to 1.000 and the total to 3.162 at retained fraction 0.288 and direction cosine 0.564, and it is the only policy that passes. Per tensor norm leaves the pool at 2.449, value clamp retains 0.613 at cosine 0.952 but leaves the pool at 6.021, and adaptive clipping brings the total to 3.010 at cosine 0.326. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from no clip at retained 1.000 on a trusted step to global norm at retained 0.049 and cosine 1.000 under a pool cap with the direction required preserved, and global norm again with total after 11.226 against a pool cap of 1 when bias and norm tensors were excluded. Fault injection detected 150 of 150 trials, 60 of 60 clean near misses produced no false positives, and the full suite is 1,252 tests, 46 of them new. Declared records only: no model, optimizer, gradients, or GPU ran, so the audit checks recorded norms and coefficients, not the gradients a run actually clipped.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The pool was capped at 1.0 and the total stayed at 3.162 because the excluded bias kept its norm: gradient clipping policy contracts in agent-loop-runtime 0.35.0", "description": "agent-loop-runtime 0.35.0 adds gradient clipping policy contracts that replay one declared set of tensors under five policies: no clip, global norm, per tensor norm, value clamp, and adaptive clipping. Excluded tensors are never scaled and never enter the pool norm, so pool norm and total norm after clipping are different numbers, and a global cap on the pool does not cap the total. In the worked example, one tensor spikes to norm 10.0, five sit at 1.5, and an excluded bias tensor sits at 3.0, with max_norm 1.0. Global norm brings the pool to 1.000 and the total to 3.162 at retained fraction 0.288 and direction cosine 0.564, and it is the only policy that passes. Per tensor norm leaves the pool at 2.449, value clamp retains 0.613 at cosine 0.952 but leaves the pool at 6.021, and adaptive clipping brings the total to 3.010 at cosine 0.326. In the seeded eval at seed 42, each of six families chose its intended policy in 10 of 10 scenarios, from no clip at retained 1.000 on a trusted step to global norm at retained 0.049 and cosine 1.000 under a pool cap with the direction required preserved, and global norm again with total after 11.226 against a pool cap of 1 when bias and norm tensors were excluded. Fault injection detected 150 of 150 trials, 60 of 60 clean near misses produced no false positives, and the full suite is 1,252 tests, 46 of them new. Declared records only: no model, optimizer, gradients, or GPU ran, so the audit checks recorded norms and coefficients, not the gradients a run actually clipped.", "url": "https://prateekkumbar4546.github.io/writing/gradient-clipping-policy-contracts-excluded-bias-total-norm-agent-loop-runtime.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["gradient clipping", "global norm", "per tensor norm", "adaptive clipping", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The pool was capped at 1.0 and the total stayed at 3.162 because the excluded bias kept its norm: gradient clipping policy contracts in agent-loop-runtime 0.35.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">agent-loop-runtime</a> 0.35.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a training claim that hides in a clipping flag. Clipping decides how much of a gradient step survives, and the common mistakes are silent: training still runs, loss still moves, and the update that lands is not the update the configuration describes. A global cap computed over the wrong parameter list leaves the spiking tensors outside it. A per tensor cap read as a global cap lets the total norm grow with the square root of the tensor count. Value clamping rotates the update toward its small coordinates. Adaptive clipping only protects small weights when bias and norm parameters are excluded and the weight norm floor is the declared one.</p>
+<p>Version 0.35.0 adds gradient clipping policy contracts in pure Python, with no model, optimizer, gradients, or GPU. The caller declares tensors by name with an element count, gradient norm, largest absolute element, weight norm, and an excluded flag, plus the cap each policy needs. Five policies replay the same declaration: no clip, global norm with one coefficient over the included pool, per tensor norm, value clamp exact over a declared absolute value histogram and reported not runnable without one, and adaptive clipping capped at a declared ratio of the weight norm with a declared floor. Excluded tensors are never scaled and never enter the pool norm, so plans report pool and total norm separately, with retained fraction, direction cosine, clipped tensor and element counts, coefficient range, largest tensor norm and element after, excluded norm share, and, with a declared learning rate, update norm and the largest update to weight ratio.</p>
+<p>A contract bounds pool and total norm after, retained fraction, direction cosine, clipped tensors, largest tensor norm and element after, and update to weight ratio. It can require the direction preserved, it names every broken bound, and it rejects an empty contract. Policy choice keeps the passing policies and picks the one closest to a declared total norm target. That spread of bounds matters because the policy that retains the most is usually the one that rotates the direction the most, so retained fraction alone cannot grade a clipping policy, and a pool cap alone cannot either when excluded tensors carry norm the pool never sees.</p>
+<h2>The worked example</h2>
+<p>The worked example declares one spiking tensor at gradient norm 10.0, five tensors at 1.5, and an excluded bias tensor at 3.0, with max_norm 1.0, clip value 0.05, adaptive lambda 0.01, and learning rate 0.1. The contract caps the pool norm after at 1.0, requires direction cosine at least 0.5, and targets a total norm after of 3.0. Re-running the example gives:</p>
+<table>
+<thead><tr><th>Policy</th><th>Total after</th><th>Pool after</th><th>Retained</th><th>Cosine</th><th>Passes</th></tr></thead>
+<tbody>
+<tr><td>no clip</td><td>10.966</td><td>10.548</td><td>1.000</td><td>1.000</td><td>no</td></tr>
+<tr><td>global norm</td><td>3.162</td><td>1.000</td><td>0.288</td><td>0.564</td><td>yes</td></tr>
+<tr><td>per tensor norm</td><td>3.873</td><td>2.449</td><td>0.353</td><td>0.624</td><td>no</td></tr>
+<tr><td>value</td><td>6.727</td><td>6.021</td><td>0.613</td><td>0.952</td><td>no</td></tr>
+<tr><td>adaptive</td><td>3.010</td><td>0.245</td><td>0.274</td><td>0.326</td><td>no</td></tr>
+</tbody>
+</table>
+<p>Global norm is chosen, and it is the only policy that passes. The pool lands exactly on the 1.0 cap while the total stays at 3.162, because the excluded bias keeps its full norm of 3.0 under every policy. Reading the cap as a total norm promise would overstate what the step delivered by more than a factor of three. Per tensor norm contains the spike inside its own tensor, but six tensors each allowed up to 1.0 leave the pool at 2.449. Value clamp retains the most of any clipping policy here and keeps the direction closest, and still leaves the pool at 6.021, which is why retained fraction and cosine cannot substitute for the cap. Adaptive clipping gets the total closest to the 3.0 target and rotates the direction the most, to cosine 0.326. The audit then grades clean recorded steps from global norm as pass, and the same records with the excluded bias scaled to half its norm as fail, naming <code>excluded_tensor_clipped</code>: excluded tensor was scaled from 3 to 1.5. That is the silent failure that clips parameters the configuration said to leave alone.</p>
+<p>The audit grades one recorded step against the claimed policy. Missing, duplicated, and unknown tensors, norm before, coefficient, norm after, flag, and largest element mismatches, an excluded tensor scaled anyway, a norm above the promised cap, a coefficient that scales the gradient up, and claimed totals or cosine that do not match the records each get their own finding kind. A norm after left unrecorded reads <code>unknown</code>, as does a step with no records, so thin evidence never passes by default.</p>
+<h2>Evidence</h2>
+<p>In the seeded eval at seed 42, with 10 scenarios per family, each family chose its intended policy in every scenario. A trusted step chose no clip at retained 1.000, cosine 1.000, and total after 1.729. A spike under a pool cap with the direction required preserved chose global norm at retained 0.049, cosine 1.000, and total after 1.000, with 9.0 tensors clipped on average. Twenty moderate tensors chose per tensor norm at retained 0.497 and total after 4.472. Outlier elements chose value clamping at retained 0.708 and cosine 0.741. Small weights under an update to weight ratio bound chose adaptive clipping at retained 0.166 and total after 1.077. Excluded bias and norm tensors chose global norm at retained 0.735 with total after 11.226 against a pool cap of 1, which is the pool and total distinction at full size. Fault injection detected 150 of 150 trials across clean records and 14 named fault kinds, and 60 of 60 clean near misses produced no false positives. The full suite is 1,252 tests, 46 of them new for this contract, and all of them pass.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. This grades declared records, not a training run: tensors are declared norms, not gradients, and no model, optimizer, or GPU ran. One cap set covers the whole declaration, so per layer caps, schedules that tighten the cap over training, and loss scale interaction with mixed precision are outside the model. Value clamping is exact only over a declared absolute value histogram; without one it reports not runnable instead of approximating from the norm. Direction cosine is computed over the declared tensor norms, so it compares policies on that declaration rather than measuring the angle between real gradient vectors. And a run that recorded correct norms and coefficients while clipping a different parameter list in the optimizer cannot be caught from these records. Read the numbers as a policy gate and an audit check, not a training measurement.</p>
+<p>Neighbouring notes cover <a href="sequence-packing-contracts-padding-0-003-contaminated-agent-loop-runtime.html">the sequence packing contracts in agent-loop-runtime 0.34.0</a>, the previous release in this repo, and <a href="gradient-clipping-contracts-per-group-cap-agent-loop-contracts.html">the gradient clipping contracts in agent-loop-contracts 0.36.0</a>, which grade a recorded clipping step from the contracts side.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-runtime">github.com/prateekkumbar4546/agent-loop-runtime</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
