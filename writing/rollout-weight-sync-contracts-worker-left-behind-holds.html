@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One worker stayed on version 12 while the summary claimed the fleet reached 15: rollout weight sync contracts in holds 0.30.0</title>
+<meta name="description" content="holds 0.30.0 adds rollout weight sync contracts for reinforcement learning post-training that verify a declared sync record against stated model and tokenizer revisions, sync mode, rollout worker and shard counts, weight bytes per worker, maximum staleness, and initial version. A policy version is a trainer step count and syncs chain from the initial version to strictly newer versions without overlapping. Every worker receives every shard exactly once, shard bytes agree across workers and sum per worker to the stated weight bytes, and each shard checksum matches the trainer checksum for that shard. A worker applies a sync only after its last shard arrived, states the new version and the trainer checksum when it applies, and the sync completes when the last worker applies. A trajectory states the policy version its worker had applied when it started, so under async_pinned a trajectory spanning a sync keeps the old version, while under barrier no trajectory interval overlaps a sync window. Admission is exact: a trajectory is admitted exactly when the trainer step at admission minus its policy version sits between zero and the stated maximum staleness, and the sync count, final version per worker, admitted and dropped counts, largest and mean admitted staleness, and total bytes transferred recompute from the record. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, 3 rollout workers move from version 10 to 12 and then 15 with 4 shards per sync and 8,000,000 weight bytes per worker, 21 trajectories read 20 admitted and 1 dropped past a staleness bound of 2, largest admitted staleness is 2, mean admitted staleness is 1.55, final worker versions are 15, 15, and 15, and total bytes transferred recompute to 48,000,000. In the seeded eval, 300 seeded synthetic fleets with clean records pass 300 of 300 with 0 false positives, and a partial apply, stale work admitted, a wrong version claim, a flipped shard checksum, understated bytes transferred, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 81 of 81. The full suite is 787 tests, 37 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no trainer, rollout workers, or GPU ran, so whether the stated checksums are the checksums of the tensors that really moved, whether a worker really generated with the version it states, and whether the trainer really admitted the trajectories it states are outside what these numbers can settle.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/rollout-weight-sync-contracts-worker-left-behind-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="One worker stayed on version 12 while the summary claimed the fleet reached 15: rollout weight sync contracts in holds 0.30.0">
+<meta property="og:description" content="holds 0.30.0 adds rollout weight sync contracts for reinforcement learning post-training that verify a declared sync record against stated model and tokenizer revisions, sync mode, rollout worker and shard counts, weight bytes per worker, maximum staleness, and initial version. A policy version is a trainer step count and syncs chain from the initial version to strictly newer versions without overlapping. Every worker receives every shard exactly once, shard bytes agree across workers and sum per worker to the stated weight bytes, and each shard checksum matches the trainer checksum for that shard. A worker applies a sync only after its last shard arrived, states the new version and the trainer checksum when it applies, and the sync completes when the last worker applies. A trajectory states the policy version its worker had applied when it started, so under async_pinned a trajectory spanning a sync keeps the old version, while under barrier no trajectory interval overlaps a sync window. Admission is exact: a trajectory is admitted exactly when the trainer step at admission minus its policy version sits between zero and the stated maximum staleness, and the sync count, final version per worker, admitted and dropped counts, largest and mean admitted staleness, and total bytes transferred recompute from the record. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, 3 rollout workers move from version 10 to 12 and then 15 with 4 shards per sync and 8,000,000 weight bytes per worker, 21 trajectories read 20 admitted and 1 dropped past a staleness bound of 2, largest admitted staleness is 2, mean admitted staleness is 1.55, final worker versions are 15, 15, and 15, and total bytes transferred recompute to 48,000,000. In the seeded eval, 300 seeded synthetic fleets with clean records pass 300 of 300 with 0 false positives, and a partial apply, stale work admitted, a wrong version claim, a flipped shard checksum, understated bytes transferred, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 81 of 81. The full suite is 787 tests, 37 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no trainer, rollout workers, or GPU ran, so whether the stated checksums are the checksums of the tensors that really moved, whether a worker really generated with the version it states, and whether the trainer really admitted the trajectories it states are outside what these numbers can settle.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/rollout-weight-sync-contracts-worker-left-behind-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="One worker stayed on version 12 while the summary claimed the fleet reached 15: rollout weight sync contracts in holds 0.30.0">
+<meta name="twitter:description" content="holds 0.30.0 adds rollout weight sync contracts for reinforcement learning post-training that verify a declared sync record against stated model and tokenizer revisions, sync mode, rollout worker and shard counts, weight bytes per worker, maximum staleness, and initial version. A policy version is a trainer step count and syncs chain from the initial version to strictly newer versions without overlapping. Every worker receives every shard exactly once, shard bytes agree across workers and sum per worker to the stated weight bytes, and each shard checksum matches the trainer checksum for that shard. A worker applies a sync only after its last shard arrived, states the new version and the trainer checksum when it applies, and the sync completes when the last worker applies. A trajectory states the policy version its worker had applied when it started, so under async_pinned a trajectory spanning a sync keeps the old version, while under barrier no trajectory interval overlaps a sync window. Admission is exact: a trajectory is admitted exactly when the trainer step at admission minus its policy version sits between zero and the stated maximum staleness, and the sync count, final version per worker, admitted and dropped counts, largest and mean admitted staleness, and total bytes transferred recompute from the record. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, 3 rollout workers move from version 10 to 12 and then 15 with 4 shards per sync and 8,000,000 weight bytes per worker, 21 trajectories read 20 admitted and 1 dropped past a staleness bound of 2, largest admitted staleness is 2, mean admitted staleness is 1.55, final worker versions are 15, 15, and 15, and total bytes transferred recompute to 48,000,000. In the seeded eval, 300 seeded synthetic fleets with clean records pass 300 of 300 with 0 false positives, and a partial apply, stale work admitted, a wrong version claim, a flipped shard checksum, understated bytes transferred, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 81 of 81. The full suite is 787 tests, 37 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no trainer, rollout workers, or GPU ran, so whether the stated checksums are the checksums of the tensors that really moved, whether a worker really generated with the version it states, and whether the trainer really admitted the trajectories it states are outside what these numbers can settle.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "One worker stayed on version 12 while the summary claimed the fleet reached 15: rollout weight sync contracts in holds 0.30.0", "description": "holds 0.30.0 adds rollout weight sync contracts for reinforcement learning post-training that verify a declared sync record against stated model and tokenizer revisions, sync mode, rollout worker and shard counts, weight bytes per worker, maximum staleness, and initial version. A policy version is a trainer step count and syncs chain from the initial version to strictly newer versions without overlapping. Every worker receives every shard exactly once, shard bytes agree across workers and sum per worker to the stated weight bytes, and each shard checksum matches the trainer checksum for that shard. A worker applies a sync only after its last shard arrived, states the new version and the trainer checksum when it applies, and the sync completes when the last worker applies. A trajectory states the policy version its worker had applied when it started, so under async_pinned a trajectory spanning a sync keeps the old version, while under barrier no trajectory interval overlaps a sync window. Admission is exact: a trajectory is admitted exactly when the trainer step at admission minus its policy version sits between zero and the stated maximum staleness, and the sync count, final version per worker, admitted and dropped counts, largest and mean admitted staleness, and total bytes transferred recompute from the record. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, 3 rollout workers move from version 10 to 12 and then 15 with 4 shards per sync and 8,000,000 weight bytes per worker, 21 trajectories read 20 admitted and 1 dropped past a staleness bound of 2, largest admitted staleness is 2, mean admitted staleness is 1.55, final worker versions are 15, 15, and 15, and total bytes transferred recompute to 48,000,000. In the seeded eval, 300 seeded synthetic fleets with clean records pass 300 of 300 with 0 false positives, and a partial apply, stale work admitted, a wrong version claim, a flipped shard checksum, understated bytes transferred, and a revision mismatch are each detected in 300 of 300 cases. The seeded-bug benchmark catches 81 of 81. The full suite is 787 tests, 37 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no trainer, rollout workers, or GPU ran, so whether the stated checksums are the checksums of the tensors that really moved, whether a worker really generated with the version it states, and whether the trainer really admitted the trajectories it states are outside what these numbers can settle.", "url": "https://prateekkumbar4546.github.io/writing/rollout-weight-sync-contracts-worker-left-behind-holds.html", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["rollout weight sync", "reinforcement learning", "post-training", "staleness", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>One worker stayed on version 12 while the summary claimed the fleet reached 15: rollout weight sync contracts in holds 0.30.0</h1>
+    <p class="meta">January 1, 2027. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.30.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the weight sync claim in reinforcement learning post-training: which policy version each rollout worker actually generated with, and which trajectories the trainer was entitled to admit.</p>
+<p>A rollout fleet and a trainer drift apart by design. The trainer steps, the workers generate, and a weight sync is supposed to close the gap. The failures are quiet because every log line can look plausible on its own. A sync skips a version or replays one. A worker receives most shards, applies early, and generates with a mix of two versions. One worker never applies at all while the final version summary claims the fleet moved. A trajectory that started before a sync gets relabelled with the new version, so stale work reads as fresh. Admission then compounds the error in both directions: work past the staleness bound is admitted, or fresh work inside the bound is silently dropped, and neither shows up in a count that was never recomputed.</p>
+<p>Version 0.30.0 adds rollout weight sync contracts in <code>holds.frames</code>: <code>verify_rollout_weight_sync</code>, <code>rollout_weight_sync_ok</code>, <code>rollout_weight_sync_stats</code>, <code>rollout_weight_sync_contract</code>, and <code>check_rollout_weight_sync</code>. They verify a declared sync record against stated model and tokenizer revisions, sync mode, rollout worker and shard counts, weight bytes per worker, maximum staleness, and initial version. A policy version is a trainer step count, and syncs must chain from the initial version to strictly newer versions without overlapping, so a skipped or replayed version fails naming the sync.</p>
+<p>The shard and apply rules are exact. Every worker must receive every shard exactly once, the shard bytes for one shard index agreeing across workers and summing per worker to the stated weight bytes, with each shard checksum matching the trainer checksum for that shard. A worker applies a sync only after its last shard arrived and states the new version and the trainer checksum when it applies, and the sync completes when the last worker applies. Applying before the shards complete, generating with a mix of two versions, and one worker left on the old version while the final version summary claims the fleet moved all fail naming the worker.</p>
+<p>Trajectory version pinning depends on the stated mode, and the contract keeps the two modes distinct. A trajectory must state the policy version its worker had applied when it started. Under <code>async_pinned</code>, a trajectory spanning a sync keeps the old version, and relabelling it with the new one fails. Under <code>barrier</code>, no trajectory interval overlaps a sync window at all. Admission is exact in both modes: a trajectory is admitted exactly when the trainer step at admission minus its policy version sits between zero and the stated maximum staleness, so admitted stale work and silently dropped fresh work both fail naming the trajectory and its staleness. The sync count, final version per worker, admitted and dropped counts, largest and mean admitted staleness, and total bytes transferred must recompute from the record. Every violation found is named, not just the first.</p>
+<p>Thin evidence returns <code>unknown</code> with the missing evidence named, never a pass. That covers a record with no revision, mode, worker or shard count, weight bytes, staleness bound, initial version, syncs, trajectories, or summaries, a sync without its versions, checksums, times, shards, or workers, and a shard, worker, or trajectory without its fields. Malformed records fail instead: a duplicated or missing shard, worker, or trajectory id, a worker or shard outside the stated range, a bool where a count belongs, a negative time, or a trajectory ending before it starts. Partial or delta weight updates, version schemes that are not trainer step counts, and admission rules with sampling or prioritization are different policies and need a different contract.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/dataframe_contracts.py</code> has three rollout workers generating at version 10 while the trainer steps to 12 and then 15, four shards per sync, 8,000,000 weight bytes per worker, one trajectory spanning each sync pinned to the old version under <code>async_pinned</code>, and one stale trajectory dropped past the staleness bound of two. I re-ran the example, the seeded eval, the seeded-bug benchmark, and the full test suite for this note rather than copying the release numbers.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean record, 3 workers, versions 10 to 12 to 15, 4 shards per sync</td><td>pass, 2 syncs, 24 shard records, 21 trajectories, 20 admitted, 1 dropped, largest admitted staleness 2, mean admitted staleness 1.55, final worker versions 15, 15, and 15, total bytes transferred 48,000,000</td></tr>
+<tr><td>Last worker left on version 12 after the sync to 15</td><td>fail, partial apply and final versions mismatch, naming the worker</td></tr>
+<tr><td>Stale trajectory admitted past the bound of 2</td><td>fail, admitted stale, with admitted count, dropped count, and largest staleness summaries also mismatching</td></tr>
+<tr><td>Trajectory relabelled one version newer than its worker had applied at its start</td><td>fail, policy version not active at trajectory start</td></tr>
+<tr><td>One shard checksum flipped</td><td>fail, shard checksum mismatch against the trainer checksum</td></tr>
+<tr><td>Total bytes transferred stated at half the recomputed value</td><td>fail, total bytes mismatch</td></tr>
+<tr><td>Syncs removed from the record</td><td>unknown, thin evidence is not a pass</td></tr>
+</table>
+<p>The seeded eval in the tests builds 300 seeded synthetic fleets, 1 to 4 workers, 1 to 6 shards, either stated sync mode, staleness bounds 0 to 3, and 1 to 3 syncs. Clean records pass 300 of 300 with 0 false positives. Six fault families are each detected in 300 of 300 cases: a partial apply, stale work admitted, a wrong version claim, a flipped shard checksum, understated bytes transferred, and a revision mismatch. The seeded-bug benchmark grows to 81 faults with three rollout weight sync faults added, one worker left on the old version, stale work admitted past the bound, and a trajectory relabelled with a version its worker had not applied when it started, and my re-run catches 81 of 81. The full suite at this release is 787 tests, 37 of them new for these contracts, with 4 SMT tests skipped when z3-solver is absent, and those counts are from my re-run.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are declared and synthetic records only: no trainer, no rollout workers, and no GPU ran, and the eval versions, checksums, and times are synthetic. The contracts check that the record is internally consistent with the stated revisions, mode, geometry, and staleness bound. Whether the stated checksums are the checksums of the tensors that really moved, whether a worker really generated with the version it states, and whether the trainer really admitted the trajectories it states are outside what these numbers can settle, and the report note says so. What the contracts do settle is narrower and checkable from the record alone: the version chain has no skip or replay, every worker received every shard exactly once with agreeing bytes and checksums, no worker applied before its last shard arrived, trajectories carry the version active at their start under the stated mode, admission matches the staleness bound exactly, and every summary recomputes, or the verdict names where they did not.</p>
+<p>Neighbouring notes cover <a href="pipeline-parallel-schedule-contracts-gpipe-flush-labelled-1f1b-holds.html">the pipeline parallel schedule contracts in holds 0.29.0</a>, the previous release in this repo, and <a href="moe-routing-contracts-gate-weights-not-renormalized-holds.html">the mixture of experts routing contracts in holds 0.28.0</a>, which check declared training and routing records the same way this one checks the sync record.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
