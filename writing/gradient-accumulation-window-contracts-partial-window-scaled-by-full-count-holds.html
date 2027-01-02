@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The partial final window was scaled by four microbatches when only two ran: gradient accumulation window contracts in holds 0.31.0</title>
+<meta name="description" content="holds 0.31.0 adds gradient accumulation window contracts that verify a declared accumulation record against stated model and tokenizer revisions, normalization mode, accumulation steps, sequences per microbatch, maximum sequence length, base learning rate, warmup steps, maximum gradient norm, and initial optimizer step. Under token mean a microbatch weight is its valid tokens over the window valid tokens, and under microbatch mean it is one over the microbatches in the window, so averaging microbatch means over uneven token counts while claiming a token mean fails naming the microbatch. The denominator is the window that ran, never the stated accumulation count: a partial final window scales by its own microbatches and tokens, and a partial window anywhere but last fails as a dropped microbatch. Gradients must zero before each window, clipping runs once on the accumulated gradient after the last microbatch with coefficient min(1, maximum norm over the accumulated norm), and the optimizer steps exactly once per window after clipping at the linear warmup rate for that optimizer step. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, three full windows of four microbatches and a partial final window of two, eight sequences per microbatch under token mean, read pass with 14 microbatches, 4 optimizer steps, 42,567 valid tokens, 112 sequences, 1 partial window, 2 clipped windows, token mean loss 2.1986, final optimizer step 44, effective batch 32 sequences, and largest accumulated norm 2.5. In the seeded eval, 300 seeded synthetic runs with clean records pass 300 of 300 with 0 false positives, a norm exactly at the clip bound passes 300 of 300, and seven fault families are each detected in 300 of 300 cases with their named kinds. The seeded-bug benchmark catches 84 of 84. The full suite is 828 tests, 41 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no model, optimizer, or GPU ran, so whether the stated loss sums came from the stated tokens, whether gradients really accumulated without an early step, and whether the optimizer really stepped at the stated rate are outside what these numbers can settle.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/gradient-accumulation-window-contracts-partial-window-scaled-by-full-count-holds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The partial final window was scaled by four microbatches when only two ran: gradient accumulation window contracts in holds 0.31.0">
+<meta property="og:description" content="holds 0.31.0 adds gradient accumulation window contracts that verify a declared accumulation record against stated model and tokenizer revisions, normalization mode, accumulation steps, sequences per microbatch, maximum sequence length, base learning rate, warmup steps, maximum gradient norm, and initial optimizer step. Under token mean a microbatch weight is its valid tokens over the window valid tokens, and under microbatch mean it is one over the microbatches in the window, so averaging microbatch means over uneven token counts while claiming a token mean fails naming the microbatch. The denominator is the window that ran, never the stated accumulation count: a partial final window scales by its own microbatches and tokens, and a partial window anywhere but last fails as a dropped microbatch. Gradients must zero before each window, clipping runs once on the accumulated gradient after the last microbatch with coefficient min(1, maximum norm over the accumulated norm), and the optimizer steps exactly once per window after clipping at the linear warmup rate for that optimizer step. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, three full windows of four microbatches and a partial final window of two, eight sequences per microbatch under token mean, read pass with 14 microbatches, 4 optimizer steps, 42,567 valid tokens, 112 sequences, 1 partial window, 2 clipped windows, token mean loss 2.1986, final optimizer step 44, effective batch 32 sequences, and largest accumulated norm 2.5. In the seeded eval, 300 seeded synthetic runs with clean records pass 300 of 300 with 0 false positives, a norm exactly at the clip bound passes 300 of 300, and seven fault families are each detected in 300 of 300 cases with their named kinds. The seeded-bug benchmark catches 84 of 84. The full suite is 828 tests, 41 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no model, optimizer, or GPU ran, so whether the stated loss sums came from the stated tokens, whether gradients really accumulated without an early step, and whether the optimizer really stepped at the stated rate are outside what these numbers can settle.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/gradient-accumulation-window-contracts-partial-window-scaled-by-full-count-holds.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The partial final window was scaled by four microbatches when only two ran: gradient accumulation window contracts in holds 0.31.0">
+<meta name="twitter:description" content="holds 0.31.0 adds gradient accumulation window contracts that verify a declared accumulation record against stated model and tokenizer revisions, normalization mode, accumulation steps, sequences per microbatch, maximum sequence length, base learning rate, warmup steps, maximum gradient norm, and initial optimizer step. Under token mean a microbatch weight is its valid tokens over the window valid tokens, and under microbatch mean it is one over the microbatches in the window, so averaging microbatch means over uneven token counts while claiming a token mean fails naming the microbatch. The denominator is the window that ran, never the stated accumulation count: a partial final window scales by its own microbatches and tokens, and a partial window anywhere but last fails as a dropped microbatch. Gradients must zero before each window, clipping runs once on the accumulated gradient after the last microbatch with coefficient min(1, maximum norm over the accumulated norm), and the optimizer steps exactly once per window after clipping at the linear warmup rate for that optimizer step. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, three full windows of four microbatches and a partial final window of two, eight sequences per microbatch under token mean, read pass with 14 microbatches, 4 optimizer steps, 42,567 valid tokens, 112 sequences, 1 partial window, 2 clipped windows, token mean loss 2.1986, final optimizer step 44, effective batch 32 sequences, and largest accumulated norm 2.5. In the seeded eval, 300 seeded synthetic runs with clean records pass 300 of 300 with 0 false positives, a norm exactly at the clip bound passes 300 of 300, and seven fault families are each detected in 300 of 300 cases with their named kinds. The seeded-bug benchmark catches 84 of 84. The full suite is 828 tests, 41 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no model, optimizer, or GPU ran, so whether the stated loss sums came from the stated tokens, whether gradients really accumulated without an early step, and whether the optimizer really stepped at the stated rate are outside what these numbers can settle.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The partial final window was scaled by four microbatches when only two ran: gradient accumulation window contracts in holds 0.31.0", "description": "holds 0.31.0 adds gradient accumulation window contracts that verify a declared accumulation record against stated model and tokenizer revisions, normalization mode, accumulation steps, sequences per microbatch, maximum sequence length, base learning rate, warmup steps, maximum gradient norm, and initial optimizer step. Under token mean a microbatch weight is its valid tokens over the window valid tokens, and under microbatch mean it is one over the microbatches in the window, so averaging microbatch means over uneven token counts while claiming a token mean fails naming the microbatch. The denominator is the window that ran, never the stated accumulation count: a partial final window scales by its own microbatches and tokens, and a partial window anywhere but last fails as a dropped microbatch. Gradients must zero before each window, clipping runs once on the accumulated gradient after the last microbatch with coefficient min(1, maximum norm over the accumulated norm), and the optimizer steps exactly once per window after clipping at the linear warmup rate for that optimizer step. Thin evidence returns unknown with the missing evidence named, never a pass. In the worked example, three full windows of four microbatches and a partial final window of two, eight sequences per microbatch under token mean, read pass with 14 microbatches, 4 optimizer steps, 42,567 valid tokens, 112 sequences, 1 partial window, 2 clipped windows, token mean loss 2.1986, final optimizer step 44, effective batch 32 sequences, and largest accumulated norm 2.5. In the seeded eval, 300 seeded synthetic runs with clean records pass 300 of 300 with 0 false positives, a norm exactly at the clip bound passes 300 of 300, and seven fault families are each detected in 300 of 300 cases with their named kinds. The seeded-bug benchmark catches 84 of 84. The full suite is 828 tests, 41 of them new, with 4 SMT tests skipped when z3-solver is absent. Declared and synthetic records only: no model, optimizer, or GPU ran, so whether the stated loss sums came from the stated tokens, whether gradients really accumulated without an early step, and whether the optimizer really stepped at the stated rate are outside what these numbers can settle.", "url": "https://prateekkumbar4546.github.io/writing/gradient-accumulation-window-contracts-partial-window-scaled-by-full-count-holds.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["gradient accumulation", "training", "optimization", "loss normalization", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The partial final window was scaled by four microbatches when only two ran: gradient accumulation window contracts in holds 0.31.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/holds">holds</a> 0.31.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about the gradient accumulation claim in training: which microbatches made one optimizer step, how their losses were weighted, and whether clipping and the learning rate happened once per window or once per microbatch.</p>
+<p>Gradient accumulation looks like simple bookkeeping until the last window of an epoch runs short. Four microbatches were planned and two ran, and code that divides by the planned count instead of the window that ran quietly halves that step. The same class of error hides in uneven token counts: averaging microbatch mean losses gives a short, heavily padded microbatch the same vote as a full one, even when the run claims a token mean. Then the ordering errors compound it. Gradients are not zeroed before a window, so the previous step leaks in. Clipping runs per microbatch instead of once on the accumulated gradient, which changes the direction, not just the scale. The optimizer steps inside a window, or the schedule advances per microbatch, so the learning rate is ahead of the step it claims. Every log line can look plausible while the effective batch, the loss, and the update all disagree with the stated recipe.</p>
+<p>Version 0.31.0 adds gradient accumulation window contracts in <code>holds.frames</code>: <code>verify_gradient_accumulation</code>, <code>gradient_accumulation_ok</code>, <code>gradient_accumulation_stats</code>, <code>gradient_accumulation_contract</code>, and <code>check_gradient_accumulation</code>. They verify a declared accumulation record against stated model and tokenizer revisions, normalization mode, accumulation steps, sequences per microbatch, maximum sequence length, base learning rate, warmup steps, maximum gradient norm, and initial optimizer step.</p>
+<p>The weighting rule follows the stated mode exactly. Under <code>token_mean</code>, a microbatch weight is its valid tokens over the window valid tokens. Under <code>microbatch_mean</code>, it is one over the microbatches in the window. Averaging microbatch means over uneven token counts while claiming a token mean therefore fails naming the microbatch. The denominator is the window that ran, never the stated accumulation count: a partial final window scales by its own microbatches and tokens, and a partial window anywhere but last fails as a dropped microbatch.</p>
+<p>The ordering rules are just as exact. Gradients must zero after the previous step and before each window. Clipping runs once on the accumulated gradient after the last microbatch, with coefficient min(1, maximum norm over the accumulated norm), so a norm exactly at the bound passes with coefficient 1. The optimizer steps exactly once per window, after clipping, at the linear warmup rate stated for that optimizer step. Stepping or advancing the schedule per microbatch, clipping per microbatch, and skipping clipping past the bound all fail naming the window. Microbatch and window ids and optimizer steps run consecutively from the stated initial step, microbatch intervals do not overlap, and the window and microbatch counts, optimizer steps, total valid tokens and sequences, partial windows, token mean loss, final optimizer step, and effective batch sequences must recompute from the record. Every violation found is named, not just the first.</p>
+<p>Thin evidence returns <code>unknown</code> with the missing evidence named, never a pass. That covers a record with no revision, mode, accumulation count, geometry, rate, warmup, norm bound, initial step, windows, or summaries, and a window or microbatch without its fields. Malformed records fail instead: a window or microbatch id out of sequence, a bool where a count belongs, a negative loss or norm, or a microbatch ending at or before it starts. Loss normalization by sequence count with variable sequences per microbatch, accumulation across data parallel ranks, and schedules past linear warmup are different policies and need a different contract.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/dataframe_contracts.py</code> has three full windows of four microbatches and a partial final window of two, eight sequences per microbatch with varying valid tokens under token mean normalization, starting at optimizer step 40 with a base learning rate of 0.002, 50 warmup steps, and a maximum gradient norm of 1.0. Two windows clip and two do not. I re-ran the example, the seeded eval, the seeded-bug benchmark, and the full test suite for this note rather than copying the release numbers.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Clean record, windows of 4, 4, 4, and 2 microbatches, token mean</td><td>pass, 4 windows, 14 microbatches, 4 optimizer steps, 42,567 valid tokens, 112 sequences, 1 partial window, 2 clipped windows, token mean loss 2.1986, final optimizer step 44, effective batch 32 sequences, largest accumulated norm 2.5</td></tr>
+<tr><td>Partial final window scaled by the full count of four instead of the two that ran</td><td>fail, microbatch weight mismatch, scaled loss mismatch, and weight sum mismatch</td></tr>
+<tr><td>Optimizer stepped on the first microbatch inside a window</td><td>fail, premature optimizer step</td></tr>
+<tr><td>Clipping skipped on a window whose norm was 1.6 against a bound of 1.0</td><td>fail, clip coefficient mismatch and grad norm after clip mismatch</td></tr>
+<tr><td>Gradients not zeroed before the final window</td><td>fail, gradients not zeroed</td></tr>
+<tr><td>Learning rate stated 1.5 times the warmup rate for that step</td><td>fail, learning rate mismatch</td></tr>
+<tr><td>Mean loss understated by a factor of 0.9</td><td>fail, summary mismatch</td></tr>
+<tr><td>Accumulated norm exactly at the clip bound of 1.0</td><td>pass, coefficient 1.0, no false positive at the boundary</td></tr>
+<tr><td>Windows removed from the record</td><td>unknown, thin evidence is not a pass</td></tr>
+</table>
+<p>The seeded eval in the tests builds 300 seeded synthetic runs: 2 to 6 accumulation steps, 2 to 16 sequences per microbatch, either stated normalization, warmup from none to past the run, 1 to 4 full windows plus a partial final window in half the runs. Clean records pass 300 of 300 with 0 false positives, and a norm exactly at the clip bound passes 300 of 300. Seven fault families are each detected in 300 of 300 cases with their named kinds: a partial window scaled by the full count (microbatch weight mismatch), a premature optimizer step, skipped clipping (clip coefficient mismatch), gradients not zeroed, a learning rate ahead of the schedule (learning rate mismatch), an understated mean loss (summary mismatch), and a revision mismatch (model revision mismatch). The seeded-bug benchmark grows to 84 faults with three gradient accumulation faults added, a partial final window scaled by the full accumulation count, the optimizer stepping inside a window, and clipping skipped past the bound, and my re-run catches 84 of 84. The full suite at this release is 828 tests, 41 of them new for these contracts, with 4 SMT tests skipped when z3-solver is absent, and those counts are from my re-run.</p>
+<h2>Using it</h2>
+<pre><code>from holds.frames import verify_gradient_accumulation
+
+result = verify_gradient_accumulation(
+    record,
+    model_revision="model-v7",
+    tokenizer_revision="tok-v3",
+    normalization="token_mean",
+    accumulation_steps=4,
+    sequences_per_microbatch=8,
+    max_sequence_length=512,
+    base_learning_rate=0.002,
+    warmup_steps=50,
+    max_grad_norm=1.0,
+    initial_optimizer_step=40,
+)
+print(result["verdict"], result["stats"])</code></pre>
+<p>The record states each window with its microbatches, weights, scaled losses, zeroing, clipping, optimizer step, and learning rate, plus the summaries. The verdict is <code>pass</code>, <code>fail</code> with every violation named, or <code>unknown</code> with the missing evidence named.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are declared and synthetic records only: no model, no optimizer, and no GPU ran, and the eval losses, norms, and times are synthetic. The contracts check that the record is internally consistent with the stated revisions, normalization, geometry, warmup, and norm bound. Whether the stated loss sums came from the stated tokens, whether the gradients really accumulated without an early step, and whether the optimizer really stepped at the stated rate are outside what these numbers can settle, and the report note says so. What the contracts do settle is narrower and checkable from the record alone: each microbatch weight follows the stated normalization over the window that ran, a partial window scales by its own size and only appears last, gradients zero before each window, clipping runs once on the accumulated gradient with the exact coefficient, the optimizer steps once per window at the warmup rate for that step, and every summary recomputes, or the verdict names where they did not.</p>
+<p>Neighbouring notes cover <a href="rollout-weight-sync-contracts-worker-left-behind-holds.html">the rollout weight sync contracts in holds 0.30.0</a>, the previous release in this repo, and <a href="pipeline-parallel-schedule-contracts-gpipe-flush-labelled-1f1b-holds.html">the pipeline parallel schedule contracts in holds 0.29.0</a>, which check declared training records the same way this one checks the accumulation record.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/holds">github.com/prateekkumbar4546/holds</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
