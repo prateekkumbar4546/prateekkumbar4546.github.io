@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The decode token rotated by its local index and attended at the wrong angles: rotary position embedding contracts in agent-loop-contracts 0.37.0</title>
+<meta name="description" content="agent-loop-contracts 0.37.0 adds rotary position embedding contracts that grade a recorded token stream against a declared theta, layout, scaling mode, and cache offset. Each token records its local index, its absolute position, and the vector before rotation, and the claimed rotated vector, per pair cosines, sines, and angles, vector norm, and effective position must match a recomputation from the absolute position, cache offset plus local index, under the declared settings. A claimed rotation that matches the local index, the previous or next position, the reversed direction, the other dimension pairing, or the unscaled position is refused under that specific name instead of a generic mismatch, and positions must run consecutively from the declared cache offset. In the worked example, a decode chunk after a five token prefill sits at absolute position 5, the unrotated vector claimed as the rotation is refused as local_index_rotation, and the rotation at position 5 is accepted with next position 6. Seeded cases catch 45 of 45 planted breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 41 of 41 faulty scenarios with 0 false positives on 35 clean scenarios. The full suite is 1,487 tests, 57 of them new. Declared records only: no model, attention kernel, or KV cache ran, and the seeded faults are synthetic, so whether the recorded vectors came from the right layer, head, or projection is outside what these numbers can settle.">
+<link rel="canonical" href="https://prateekkumbar4546.github.io/writing/rope-contracts-local-index-rotation-agent-loop-contracts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Prateek Kumar Kumbar">
+<meta property="og:title" content="The decode token rotated by its local index and attended at the wrong angles: rotary position embedding contracts in agent-loop-contracts 0.37.0">
+<meta property="og:description" content="agent-loop-contracts 0.37.0 adds rotary position embedding contracts that grade a recorded token stream against a declared theta, layout, scaling mode, and cache offset. Each token records its local index, its absolute position, and the vector before rotation, and the claimed rotated vector, per pair cosines, sines, and angles, vector norm, and effective position must match a recomputation from the absolute position, cache offset plus local index, under the declared settings. A claimed rotation that matches the local index, the previous or next position, the reversed direction, the other dimension pairing, or the unscaled position is refused under that specific name instead of a generic mismatch, and positions must run consecutively from the declared cache offset. In the worked example, a decode chunk after a five token prefill sits at absolute position 5, the unrotated vector claimed as the rotation is refused as local_index_rotation, and the rotation at position 5 is accepted with next position 6. Seeded cases catch 45 of 45 planted breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 41 of 41 faulty scenarios with 0 false positives on 35 clean scenarios. The full suite is 1,487 tests, 57 of them new. Declared records only: no model, attention kernel, or KV cache ran, and the seeded faults are synthetic, so whether the recorded vectors came from the right layer, head, or projection is outside what these numbers can settle.">
+<meta property="og:url" content="https://prateekkumbar4546.github.io/writing/rope-contracts-local-index-rotation-agent-loop-contracts.html">
+<meta property="og:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:author" content="https://prateekkumbar4546.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The decode token rotated by its local index and attended at the wrong angles: rotary position embedding contracts in agent-loop-contracts 0.37.0">
+<meta name="twitter:description" content="agent-loop-contracts 0.37.0 adds rotary position embedding contracts that grade a recorded token stream against a declared theta, layout, scaling mode, and cache offset. Each token records its local index, its absolute position, and the vector before rotation, and the claimed rotated vector, per pair cosines, sines, and angles, vector norm, and effective position must match a recomputation from the absolute position, cache offset plus local index, under the declared settings. A claimed rotation that matches the local index, the previous or next position, the reversed direction, the other dimension pairing, or the unscaled position is refused under that specific name instead of a generic mismatch, and positions must run consecutively from the declared cache offset. In the worked example, a decode chunk after a five token prefill sits at absolute position 5, the unrotated vector claimed as the rotation is refused as local_index_rotation, and the rotation at position 5 is accepted with next position 6. Seeded cases catch 45 of 45 planted breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 41 of 41 faulty scenarios with 0 false positives on 35 clean scenarios. The full suite is 1,487 tests, 57 of them new. Declared records only: no model, attention kernel, or KV cache ran, and the seeded faults are synthetic, so whether the recorded vectors came from the right layer, head, or projection is outside what these numbers can settle.">
+<meta name="twitter:image" content="https://prateekkumbar4546.github.io/images/portrait-512.jpg">
+<meta name="theme-color" content="#fdfdfc">
+<link rel="icon" href="../images/portrait-512.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "The decode token rotated by its local index and attended at the wrong angles: rotary position embedding contracts in agent-loop-contracts 0.37.0", "description": "agent-loop-contracts 0.37.0 adds rotary position embedding contracts that grade a recorded token stream against a declared theta, layout, scaling mode, and cache offset. Each token records its local index, its absolute position, and the vector before rotation, and the claimed rotated vector, per pair cosines, sines, and angles, vector norm, and effective position must match a recomputation from the absolute position, cache offset plus local index, under the declared settings. A claimed rotation that matches the local index, the previous or next position, the reversed direction, the other dimension pairing, or the unscaled position is refused under that specific name instead of a generic mismatch, and positions must run consecutively from the declared cache offset. In the worked example, a decode chunk after a five token prefill sits at absolute position 5, the unrotated vector claimed as the rotation is refused as local_index_rotation, and the rotation at position 5 is accepted with next position 6. Seeded cases catch 45 of 45 planted breaks with 0 false positives on 12 clean near misses, and the fault benchmark detects 41 of 41 faulty scenarios with 0 false positives on 35 clean scenarios. The full suite is 1,487 tests, 57 of them new. Declared records only: no model, attention kernel, or KV cache ran, and the seeded faults are synthetic, so whether the recorded vectors came from the right layer, head, or projection is outside what these numbers can settle.", "url": "https://prateekkumbar4546.github.io/writing/rope-contracts-local-index-rotation-agent-loop-contracts.html", "datePublished": "2027-01-02", "author": {"@type": "Person", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/", "sameAs": ["https://orcid.org/0009-0004-3194-6672"]}, "publisher": {"@type": "Person", "name": "Prateek Kumar Kumbar"}, "image": "https://prateekkumbar4546.github.io/images/portrait-512.jpg", "isPartOf": {"@type": "WebSite", "name": "Prateek Kumar Kumbar", "url": "https://prateekkumbar4546.github.io/"}, "about": ["rotary position embedding", "RoPE", "KV cache", "inference", "contracts"]}
+</script>
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#ffffff; --text:#1a1c20; --muted:#5c636e;
+  --line:#e7e7e2; --accent:#1d5fd1; --chip:#f2f2ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101114; --surface:#17191e; --text:#eceef1; --muted:#a6adb8;
+  --line:#262a32; --accent:#84aaf2; --chip:#20242d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.4rem}
+header{border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:.95rem}
+main{padding:3.2rem 0 4.5rem}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.3rem;letter-spacing:-.015em;margin:2.4rem 0 .5rem}
+.meta{color:var(--muted);margin:0 0 2rem}
+p{margin:.8rem 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--chip);padding:.08rem .35rem;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.96rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  padding:1.8rem 0 2.4rem;color:var(--muted);font-size:.92rem}
+.foot nav{display:flex;gap:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">Prateek Kumar Kumbar</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/writing/">Writing</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <article>
+    <h1>The decode token rotated by its local index and attended at the wrong angles: rotary position embedding contracts in agent-loop-contracts 0.37.0</h1>
+    <p class="meta">January 2, 2027. About <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">agent-loop-contracts</a> 0.37.0. I work as a GenAI engineer, forward deployed engineer, and Senior Data Scientist, and this release is about a serving bug that never crashes: a decode step that rotates its query and key vectors by the local index inside the new chunk instead of the absolute position in the sequence. The first decoded token after a prefill then rotates as if it were position zero, attends to the cached keys at relative angles shifted by the whole cached prefix, and the output quietly degrades while every shape and norm still looks right.</p>
+<p>Version 0.37.0 adds rotary position embedding contracts that grade a recorded token and finish stream against what was declared: the theta frequency base, whether dimensions pair interleaved or half split, how many leading dimensions rotate in a partial rotary model, the long context scaling rule (none, linear position interpolation, or NTK aware base growth), a context cap, and the cache offset each chunk starts at. Each token records its sequence, its local index inside the chunk, its absolute position, the vector before rotation, and whatever the loop claims it produced: the rotated vector, the per pair cosines, sines, and angles, the vector norm, and the effective position after scaling.</p>
+<p>The recomputation starts from the absolute position, cache offset plus local index, never from the local index alone. Frequencies recompute as theta to the power of -2i over the rotary dimension for each pair, angles as effective position times frequency, and the rotated vector under the declared layout, with the pass through dimensions of a partial rotary model required to come out unchanged. Every claim must match that arithmetic within the declared tolerance. A norm check alone cannot do this work, because every one of the common mistakes is still a rotation and preserves the norm exactly.</p>
+<p>When a claimed rotation does not match, the gate tries the specific mistakes before settling for a generic mismatch. A rotation that matches the local index is refused as <code>local_index_rotation</code>, one that matches the previous or next position, the reversed direction, the other dimension pairing, or the unscaled position under a declared scaling rule is named the same way, and swapped cosines and sines and rotated pass through dimensions have their own names. The name matters because each mistake points at a different line of serving code: an offset dropped at chunk boundaries, an off by one against the cache length, a sign convention flipped between prefill and decode, or a checkpoint layout read the wrong way. Positions must also run consecutively from the declared cache offset, so a gap, a repeat, or a position that ignores the offset is refused, settings pin per sequence so theta, layout, and scaling cannot drift mid sequence, and a finish record must claim the token count and the last and next positions the stream actually reached, which is the cache length the next chunk has to start from.</p>
+<h2>The worked example</h2>
+<p>The worked example in <code>examples/rope.py</code> is a decode chunk that starts after a five token prefill, so its first token sits at absolute position 5 with local index 0. Claiming the unrotated vector as the rotation, which is what rotating by local index 0 produces, is refused as <code>local_index_rotation</code> at position 5. The rotation recomputed at absolute position 5 is accepted, with next position 6, and the finish record claiming one token, last position 5, and next position 6 is accepted against the recorded cache length.</p>
+<p>The seeded cases catch 45 of 45 planted breaks with 0 false positives on 12 clean near misses, the near misses including correct rotations at chunk boundaries and under declared scaling. The fault benchmark detects 41 of 41 faulty scenarios, prevents the harm in 41 of 41, and raises 0 false positives on 35 clean scenarios. The full suite is 1,487 tests, 57 of them new for this contract, and all of them pass. I re-ran the suite, the example, and the benchmark before writing these numbers down.</p>
+<h2>Limits</h2>
+<p>The limits belong next to the numbers. These are declared records only: no model, no attention kernel, and no KV cache ran, and the seeded faults are synthetic cases planted to grade the checker, not failures observed in a serving stack. The contract grades whether the recorded vectors and claims are mutually consistent with the declared rotation rule. Whether the recorded vector came from the right layer, head, or projection, whether the cached keys were rotated under the same settings the record declares, and whether attention then used these vectors at all are outside what these numbers can settle. A token missing from the record is invisible unless the finish claims expose it, and a stack using a different sign convention or a scaling rule this policy does not declare, such as a per pair ramp, will be refused even when its own arithmetic is internally consistent, so the convention has to be declared rather than assumed.</p>
+<p>Neighbouring notes cover <a href="gradient-clipping-contracts-per-group-cap-agent-loop-contracts.html">the gradient clipping contracts in agent-loop-contracts 0.36.0</a>, the previous release in this repo, and <a href="paged-kv-block-table-contracts-shared-block-written-agent-loop-contracts.html">the paged KV block table contracts in agent-loop-contracts 0.34.0</a>, which grade the cache side of the same decode path.</p>
+    <p>Code and docs: <a href="https://github.com/prateekkumbar4546/agent-loop-contracts">github.com/prateekkumbar4546/agent-loop-contracts</a>.</p>
+    <h2>More writing</h2>
+    <p>See the <a href="/writing/">writing index</a> for related notes, or the <a href="/publications.html">publications page</a>.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap foot">
+    <span><a href="/">Home</a></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/prateekkumbar4546">GitHub</a>
+      <a href="/#projects">Projects</a>
+      <a href="/writing/">Writing</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
